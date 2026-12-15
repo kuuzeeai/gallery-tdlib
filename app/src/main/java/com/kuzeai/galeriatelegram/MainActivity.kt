@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Medida.ctx = applicationContext
         TelegramAuth.iniciar(applicationContext)
         setContent {
             AppTheme {
