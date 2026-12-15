@@ -14,7 +14,7 @@
     <application
         android:networkSecurityConfig="@xml/red_local"
         android:icon="@mipmap/ic_launcher"
-        android:label="Gallery"
+        android:label="Gallery TDLib"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Tema.Inicio">
         <activity

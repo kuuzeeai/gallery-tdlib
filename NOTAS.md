@@ -1,5 +1,5 @@
-# galeria-telegram
-Repo GitHub: galeria-telegram. Kotlin + Jetpack Compose, ~12.4k líneas, arm64-v8a.
+# Gallery TDLib (antes galeria-telegram)
+Repo GitHub: gallery-tdlib. Kotlin + Jetpack Compose, ~12.4k líneas, arm64-v8a.
 Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 
 ## Hecho
