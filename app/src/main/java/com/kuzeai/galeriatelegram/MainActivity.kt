@@ -68,6 +68,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.graphicsLayer
@@ -136,8 +138,14 @@ private fun subtitulo(e: TelegramAuth.Estado): String = when (e) {
 
 /** Cada pestaña queda siempre lista; al cambiar solo se desvanece la nueva por encima de la anterior. */
 @Composable
-private fun CapaPestana(activa: Boolean, atras: Float = 0f, contenido: @Composable () -> Unit) {
-    val t = animateFloatAsState(if (activa) 1f else 0f, tween(220), label = "capa")
+private fun CapaPestana(activa: Boolean, atras: Float = 0f, crece: Boolean = false, contenido: @Composable () -> Unit) {
+    val t = animateFloatAsState(
+        if (activa) 1f else 0f,
+        if (crece) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow) else tween(220),
+        label = "capa"
+    )
+    var origen by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
+    if (crece) LaunchedEffect(activa) { if (activa) origen = OrigenToque.tomar() }
     Box(
         Modifier.fillMaxSize()
             .zIndex(if (activa) 1f else 0f)
@@ -150,6 +158,7 @@ private fun CapaPestana(activa: Boolean, atras: Float = 0f, contenido: @Composab
                     scaleY = e
                 }
             }
+            .then(if (crece) Modifier.crecimiento({ t.value }, { origen }) else Modifier)
             .fondoVivo()
             .pointerInput(Unit) {}
     ) {
@@ -198,6 +207,7 @@ fun Pantalla() {
     remember(ctx) { Papelera.iniciar(ctx) }
     val papelera by Papelera.estado.collectAsState()
     var verPapelera by remember { mutableStateOf(false) }
+    var verAlmacen by remember { mutableStateOf(false) }
     // Álbum al que se le están agregando fotos y videos con el botón + (null = cerrado)
     var agregarAAlbum by remember { mutableStateOf<String?>(null) }
     val visibles = remember(elementos, privados, papelera) {
@@ -342,10 +352,11 @@ fun Pantalla() {
                         alPrivada = { verPrivada = true },
                         alAgregar = { agregarAAlbum = it },
                         alPapelera = { verPapelera = true },
+                        alAlmacen = { verAlmacen = true },
                         alAjustes = { busqueda = false; verAjustes = true }
                     )
                 }
-                CapaPestana(!verAjustes && pestana == 2, progresoAtras) {
+                CapaPestana(!verAjustes && pestana == 2, progresoAtras, crece = true) {
                     PantallaFavoritos(
                         modifier = Modifier.fillMaxSize(),
                         elementos = visibles,
@@ -356,15 +367,10 @@ fun Pantalla() {
                         guardarAlbumes = guardarAlbumes
                     )
                 }
-                CapaPestana(verAjustes, progresoAtras) {
+                CapaPestana(verAjustes, progresoAtras, crece = true) {
                     Ajustes(
                         Modifier.fillMaxSize(),
-                        alVolver = { verAjustes = false },
-                        favoritos = favoritos,
-                        albumes = albumes,
-                        alRestaurar = aplicarRestaurado,
-                        alPapelera = { verPapelera = true },
-                        enPapelera = papelera.size
+                        alVolver = { verAjustes = false }
                     )
                 }
                 BarraInferior(
@@ -375,9 +381,9 @@ fun Pantalla() {
                     alBuscar = { busqueda = !busqueda },
                     modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f)
                 )
-                if (verPrivada) {
+                Crece(verPrivada, Modifier.zIndex(3f)) {
                     PantallaPrivada(
-                        modifier = Modifier.zIndex(3f),
+                        modifier = Modifier,
                         elementos = sinPapelera,
                         alCargar = alCargarPrivada,
                         privados = privados,
@@ -411,9 +417,9 @@ fun Pantalla() {
                         )
                     }
                 }
-                if (verCapturas) {
+                Crece(verCapturas, Modifier.zIndex(3f)) {
                     PantallaCapturas(
-                        modifier = Modifier.zIndex(3f),
+                        modifier = Modifier,
                         elementos = visibles,
                         alCargar = alCargarVisibles,
                         favoritos = favoritos,
@@ -423,10 +429,13 @@ fun Pantalla() {
                         alCerrar = { verCapturas = false }
                     )
                 }
-                if (verPapelera) {
+                Crece(verAlmacen, Modifier.zIndex(4f)) {
+                    PantallaAlmacenamiento(elementos = elementos, alCerrar = { verAlmacen = false })
+                }
+                Crece(verPapelera, Modifier.zIndex(4f)) {
                     // Al abrirla también se revisa si algo ya cumplió los 30 días
                     PantallaPapelera(
-                        modifier = Modifier.zIndex(4f),
+                        modifier = Modifier,
                         elementos = elementos,
                         papelera = papelera,
                         favoritos = favoritos,

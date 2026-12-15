@@ -47,12 +47,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun Ajustes(
     modifier: Modifier = Modifier,
-    alVolver: () -> Unit = {},
-    favoritos: Set<Long> = emptySet(),
-    albumes: Map<String, Set<Long>> = emptyMap(),
-    alRestaurar: (DatosGuardados) -> Unit = {},
-    alPapelera: () -> Unit = {},
-    enPapelera: Int = 0
+    alVolver: () -> Unit = {}
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var abierta by remember { mutableStateOf<String?>(null) }
@@ -89,7 +84,7 @@ fun Ajustes(
             TituloSeccion("Respaldo")
             TarjetaAjuste(
                 titulo = "Copia de seguridad",
-                resumen = "Subida automática, favoritos y descargas",
+                resumen = "Subida automática y descargas",
                 icono = R.drawable.ic_nube,
                 forma = MaterialShapes.Cookie9Sided.toShape(),
                 desplegable = true,
@@ -98,7 +93,6 @@ fun Ajustes(
             ) {
                 PanelSubida()
                 PanelAutomatico()
-                SubSeccion("Favoritos, álbumes y privada") { PanelDatos(favoritos, albumes, alRestaurar) }
                 SubSeccion("Descargar todo") { PanelRespaldo() }
             }
 
@@ -124,24 +118,6 @@ fun Ajustes(
                 alAlternar = { abierta = if (abierta == "reproduccion") null else "reproduccion" }
             ) {
                 PanelReproduccion()
-            }
-
-            TituloSeccion("Datos")
-            TarjetaAjuste(
-                titulo = "Papelera",
-                resumen = if (enPapelera == 0) "Vacía" else "$enPapelera elementos",
-                icono = R.drawable.ic_borrar,
-                forma = MaterialShapes.Cookie7Sided.toShape(),
-                desplegable = true,
-                abiertoFuera = abierta == "papelera",
-                alAlternar = { abierta = if (abierta == "papelera") null else "papelera" }
-            ) {
-                Text(
-                    if (enPapelera == 0) "Lo que elimines desde la galería se guarda aquí 30 días antes de borrarse de Telegram."
-                    else "Hay $enPapelera en la papelera. Se borran solos de Telegram a los 30 días.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                FilledTonalButton(onClick = alPapelera) { Text("Abrir papelera") }
             }
         }
     }

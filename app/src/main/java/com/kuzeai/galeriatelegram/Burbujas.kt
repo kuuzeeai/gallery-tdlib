@@ -35,6 +35,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -203,19 +205,23 @@ internal fun BurbujasColeccion(
 @Composable
 private fun Burbuja(datos: DatosBurbuja, activo: Boolean, ancha: Boolean, alTocar: () -> Unit) {
     val fuente = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    var centro by remember { mutableStateOf(Offset.Unspecified) }
     val presionada by fuente.collectIsPressedAsState()
     val hundida by animateFloatAsState(
         if (presionada) 0.9f else 1f,
         spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow), label = "hundida"
     )
     Surface(
-        onClick = alTocar,
+        onClick = { OrigenToque.ultimo = centro; alTocar() },
         interactionSource = fuente,
         shape = CircleShape,
         color = if (activo) MaterialTheme.colorScheme.surfaceContainerHighest
         else MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (activo) 8.dp else 0.dp,
-        modifier = Modifier.graphicsLayer { scaleX = hundida; scaleY = hundida }.fillMaxSize()
+        modifier = Modifier
+            .onGloballyPositioned { centro = it.boundsInWindow().center }
+            .graphicsLayer { scaleX = hundida; scaleY = hundida }
+            .fillMaxSize()
     ) {
         Box(Modifier.fillMaxSize()) {
             if (ancha) {

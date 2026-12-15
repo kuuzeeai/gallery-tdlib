@@ -39,6 +39,7 @@ fun Albumes(
     alFavoritos: () -> Unit = {},
     alPrivada: () -> Unit = {},
     alPapelera: () -> Unit = {},
+    alAlmacen: () -> Unit = {},
     alAjustes: () -> Unit = {},
     alAgregar: (String) -> Unit = {}
 ) {
@@ -58,6 +59,7 @@ fun Albumes(
             portadas = portadas,
             alPrivada = alPrivada,
             alPapelera = alPapelera,
+            alAlmacen = alAlmacen,
             alAjustes = alAjustes,
             alAbrir = { albumAbierto = it },
             alCrear = { n ->
@@ -110,11 +112,11 @@ private fun ListaAlbumes(
     alFavoritos: () -> Unit = {},
     alPrivada: () -> Unit = {},
     alPapelera: () -> Unit = {},
+    alAlmacen: () -> Unit = {},
     alAjustes: () -> Unit = {}
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var creando by remember { mutableStateOf(false) }
-    var verAlmacen by remember { mutableStateOf(false) }
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
 
@@ -153,7 +155,7 @@ private fun ListaAlbumes(
                         "capturas" to DatosBurbuja(R.drawable.ic_captura, "Capturas", alCapturas),
                         "privada" to DatosBurbuja(R.drawable.ic_candado, "Carpeta privada", alPrivada),
                         "papelera" to DatosBurbuja(R.drawable.ic_borrar, "Papelera", alPapelera),
-                        "almacen" to DatosBurbuja(R.drawable.ic_almacen, "Almacenamiento") { verAlmacen = true },
+                        "almacen" to DatosBurbuja(R.drawable.ic_almacen, "Almacenamiento", alAlmacen),
                         "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, "Ajustes", alAjustes)
                     ),
                     alOrdenar = alOrdenarBurbujas,
@@ -162,7 +164,6 @@ private fun ListaAlbumes(
             }
         }
     }
-    if (verAlmacen) VentanaAlmacenamiento { verAlmacen = false }
     if (creando) {
         AlertDialog(
             onDismissRequest = { creando = false },

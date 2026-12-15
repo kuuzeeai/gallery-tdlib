@@ -1,8 +1,9 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.kuzeai.galeriatelegram
 
 import android.text.format.Formatter
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -12,16 +13,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,23 +40,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Ventana del acceso "Almacenamiento" de Álbumes: anillo con el uso del teléfono y el detalle. */
+/** Resumen de lo que hay en el canal de Telegram: cuántas fotos y videos, y cuánto pesa cada tipo. */
+private class ResumenTelegram(val fotos: Int, val videos: Int, val pesoFotos: Long, val pesoVideos: Long, val pesados: List<ItemGaleria>)
+
+private fun resumir(lista: List<ItemGaleria>): ResumenTelegram {
+    var f = 0; var v = 0; var pf = 0L; var pv = 0L
+    for (e in lista) {
+        if (e.esVideo) { v++; pv += e.tamano } else { f++; pf += e.tamano }
+    }
+    return ResumenTelegram(f, v, pf, pv, lista.filter { it.tamano > 0L }.sortedByDescending { it.tamano }.take(5))
+}
+
+/** Pantalla de Almacenamiento (se abre desde su burbuja de Álbumes): el teléfono y lo que hay en Telegram. */
 @Composable
-fun VentanaAlmacenamiento(alCerrar: () -> Unit) {
+fun PantallaAlmacenamiento(elementos: List<ItemGaleria>?, alCerrar: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
+    BackHandler { alCerrar() }
     var datos by remember { mutableStateOf(Espacio.leer()) }
     var liberable by remember { mutableStateOf<Long?>(null) }
     val cambios = Liberar.cambios.intValue
+    val resumen = remember(elementos) { resumir(elementos ?: emptyList()) }
 
     LaunchedEffect(cambios) {
         datos = withContext(Dispatchers.IO) { Espacio.leer() }
@@ -70,44 +97,149 @@ fun VentanaAlmacenamiento(alCerrar: () -> Unit) {
     val colorLiberable = c.tertiary
     val colorLibre = c.secondaryContainer
     val porcentaje = (usado * 100L / total).toInt()
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    ModalBottomSheet(onDismissRequest = alCerrar) {
+    Column(modifier.fillMaxSize().fondoVivo().nestedScroll(scroll.nestedScrollConnection)) {
+        LargeFlexibleTopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            ),
+            title = { Text("Almacenamiento", style = MaterialTheme.typography.headlineLargeEmphasized) },
+            navigationIcon = {
+                FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.padding(start = 8.dp).size(52.dp)) {
+                    Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                }
+            },
+            scrollBehavior = scroll
+        )
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 48.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Almacenamiento", style = MaterialTheme.typography.titleLarge)
-            Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val grosor = 22.dp.toPx()
-                    val tam = Size(size.width - grosor, size.height - grosor)
-                    val esquina = Offset(grosor / 2f, grosor / 2f)
-                    drawArc(colorLibre, 0f, 360f, false, esquina, tam, style = Stroke(grosor))
-                    if (fOcupado > 0.002f) {
-                        drawArc(colorOcupado, -90f, 360f * fOcupado, false, esquina, tam, style = Stroke(grosor))
+            // El teléfono
+            Tarjeta(Modifier.aparece(0)) {
+                Text("Este teléfono", style = MaterialTheme.typography.titleMedium)
+                Box(Modifier.size(200.dp).align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val grosor = 22.dp.toPx()
+                        val tam = Size(size.width - grosor, size.height - grosor)
+                        val esquina = Offset(grosor / 2f, grosor / 2f)
+                        drawArc(colorLibre, 0f, 360f, false, esquina, tam, style = Stroke(grosor))
+                        if (fOcupado > 0.002f) {
+                            drawArc(colorOcupado, -90f, 360f * fOcupado, false, esquina, tam, style = Stroke(grosor))
+                        }
+                        if (fLiberable > 0.002f) {
+                            drawArc(colorLiberable, -90f + 360f * fOcupado, 360f * fLiberable, false, esquina, tam, style = Stroke(grosor))
+                        }
                     }
-                    if (fLiberable > 0.002f) {
-                        drawArc(colorLiberable, -90f + 360f * fOcupado, 360f * fLiberable, false, esquina, tam, style = Stroke(grosor))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("$porcentaje%", style = MaterialTheme.typography.headlineLarge)
+                        Text("usado", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$porcentaje%", style = MaterialTheme.typography.headlineLarge)
-                    Text("usado", style = MaterialTheme.typography.bodyMedium)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FilaAlmacen(colorOcupado, "Ocupado", Formatter.formatShortFileSize(ctx, ocupado))
+                    if (lib > 0L) FilaAlmacen(colorLiberable, "Por liberar", Formatter.formatShortFileSize(ctx, lib))
+                    FilaAlmacen(colorLibre, "Disponible", Formatter.formatShortFileSize(ctx, libre))
+                    FilaAlmacen(Color.Transparent, "Total", Formatter.formatShortFileSize(ctx, total))
                 }
             }
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilaAlmacen(colorOcupado, "Ocupado", Formatter.formatShortFileSize(ctx, ocupado))
-                if (lib > 0L) {
-                    FilaAlmacen(colorLiberable, "Por liberar", Formatter.formatShortFileSize(ctx, lib))
+
+            // Telegram: fotos y videos
+            Tarjeta(Modifier.aparece(1)) {
+                Text("En tu canal de Telegram", style = MaterialTheme.typography.titleMedium)
+                if (elementos == null) {
+                    Text("Cargando…", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                } else {
+                    val n = resumen.fotos + resumen.videos
+                    val pesoTotal = resumen.pesoFotos + resumen.pesoVideos
+                    Text(
+                        if (pesoTotal > 0L) "$n archivos · ${Formatter.formatShortFileSize(ctx, pesoTotal)}" else "$n archivos",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    val usaPeso = resumen.pesoFotos > 0L && resumen.pesoVideos > 0L
+                    val base = if (usaPeso) (resumen.pesoFotos + resumen.pesoVideos).toFloat() else n.toFloat().coerceAtLeast(1f)
+                    val parteFotos = (if (usaPeso) resumen.pesoFotos.toFloat() else resumen.fotos.toFloat()) / base
+                    val animada by animateFloatAsState(parteFotos, resorte, label = "parteFotos")
+                    Row(Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(14.dp)).background(c.tertiary)) {
+                        Box(Modifier.fillMaxHeight().weight(animada.coerceIn(0.001f, 0.999f)).background(c.primary))
+                        Box(Modifier.fillMaxHeight().weight((1f - animada).coerceIn(0.001f, 0.999f)))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        DatoTipo(Modifier.weight(1f), c.primary, R.drawable.ic_galeria, "Fotos", resumen.fotos,
+                            if (resumen.pesoFotos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoFotos) else null)
+                        DatoTipo(Modifier.weight(1f), c.tertiary, R.drawable.ic_play, "Videos", resumen.videos,
+                            if (resumen.pesoVideos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoVideos) else null)
+                    }
                 }
-                FilaAlmacen(colorLibre, "Disponible", Formatter.formatShortFileSize(ctx, libre))
-                FilaAlmacen(Color.Transparent, "Total", Formatter.formatShortFileSize(ctx, total))
             }
-            BotonLimpiar()
-            PanelLiberar()
-            Text("Carpetas del dispositivo", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
-            PanelCarpetas()
+
+            // Lo que más pesa
+            if (resumen.pesados.isNotEmpty()) {
+                Tarjeta(Modifier.aparece(2)) {
+                    Text("Lo que más pesa", style = MaterialTheme.typography.titleMedium)
+                    val maximo = resumen.pesados.first().tamano.toFloat().coerceAtLeast(1f)
+                    resumen.pesados.forEach { e ->
+                        val frac by animateFloatAsState(e.tamano / maximo, resorte, label = "pesado")
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    painterResource(if (e.esVideo) R.drawable.ic_play else R.drawable.ic_galeria), null,
+                                    Modifier.size(18.dp), tint = if (e.esVideo) c.tertiary else c.primary
+                                )
+                                Text(
+                                    e.nombre, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                                )
+                                Text(Formatter.formatShortFileSize(ctx, e.tamano), style = MaterialTheme.typography.labelLarge)
+                            }
+                            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.secondaryContainer)) {
+                                Box(
+                                    Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0.02f, 1f)).clip(CircleShape)
+                                        .background(if (e.esVideo) c.tertiary else c.primary)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Herramientas
+            Tarjeta(Modifier.aparece(3)) {
+                BotonLimpiar()
+                PanelLiberar()
+            }
+            Tarjeta(Modifier.aparece(4)) {
+                Text("Carpetas del dispositivo", style = MaterialTheme.typography.titleMedium)
+                PanelCarpetas()
+            }
+        }
+    }
+}
+
+@Composable
+private fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(32.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = contenido)
+    }
+}
+
+@Composable
+private fun DatoTipo(modifier: Modifier, color: Color, icono: Int, titulo: String, cantidad: Int, peso: String?) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(Modifier.size(36.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icono), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.surface)
+            }
+            Text("$cantidad", style = MaterialTheme.typography.headlineMedium)
+            Text(titulo, style = MaterialTheme.typography.bodyMedium)
+            if (peso != null) Text(peso, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
