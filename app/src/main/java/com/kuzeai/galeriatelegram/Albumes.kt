@@ -114,6 +114,7 @@ private fun ListaAlbumes(
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var creando by remember { mutableStateOf(false) }
+    var verAlmacen by remember { mutableStateOf(false) }
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
 
@@ -152,6 +153,7 @@ private fun ListaAlbumes(
                         "capturas" to DatosBurbuja(R.drawable.ic_captura, "Capturas", alCapturas),
                         "privada" to DatosBurbuja(R.drawable.ic_candado, "Carpeta privada", alPrivada),
                         "papelera" to DatosBurbuja(R.drawable.ic_borrar, "Papelera", alPapelera),
+                        "almacen" to DatosBurbuja(R.drawable.ic_almacen, "Almacenamiento") { verAlmacen = true },
                         "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, "Ajustes", alAjustes)
                     ),
                     alOrdenar = alOrdenarBurbujas,
@@ -160,6 +162,7 @@ private fun ListaAlbumes(
             }
         }
     }
+    if (verAlmacen) VentanaAlmacenamiento { verAlmacen = false }
     if (creando) {
         AlertDialog(
             onDismissRequest = { creando = false },

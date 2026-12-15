@@ -3,6 +3,7 @@ Repo GitHub: gallery-tdlib. Kotlin + Jetpack Compose, ~12.4k líneas, arm64-v8a.
 Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 
 ## Hecho
+- 15-dic: burbuja Almacenamiento en Álbumes (ventana con anillo, VentanaAlmacenamiento.kt); Ajustes por secciones y un panel abierto a la vez; carpeta privada abre el teclado sola. Sin probar en celular.
 - Medición temporal hecha y retirada.
 - Revisión inicial para migrar partes a Rust (sin cambios de código aún).
 

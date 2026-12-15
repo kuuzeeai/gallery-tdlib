@@ -54,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -201,7 +202,8 @@ private fun CampoClave(
     transformacion: VisualTransformation = PasswordVisualTransformation(),
     extremo: (@Composable () -> Unit)? = null,
     accion: ImeAction = ImeAction.Done,
-    alAccion: (() -> Unit)? = null
+    alAccion: (() -> Unit)? = null,
+    foco: androidx.compose.ui.focus.FocusRequester? = null
 ) {
     TextField(
         value = valor,
@@ -219,7 +221,7 @@ private fun CampoClave(
             focusedContainerColor = fondo,
             unfocusedContainerColor = fondo
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().then(if (foco != null) Modifier.focusRequester(foco) else Modifier)
     )
 }
 
@@ -233,6 +235,13 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
     val foco = LocalFocusManager.current
     val enviar: () -> Unit = { error = alEnviar(clave, repetir) }
     val siguiente: () -> Unit = { foco.moveFocus(FocusDirection.Down) }
+    val pedirFoco = remember { androidx.compose.ui.focus.FocusRequester() }
+    val teclado = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(150)
+        pedirFoco.requestFocus()
+        teclado?.show()
+    }
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -254,6 +263,7 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
         Spacer(Modifier.height(20.dp))
         CampoClave(
             valor = clave,
+            foco = pedirFoco,
             alCambiar = { clave = it; error = null },
             etiqueta = "Contraseña",
             fondo = MaterialTheme.colorScheme.surfaceContainerHigh,

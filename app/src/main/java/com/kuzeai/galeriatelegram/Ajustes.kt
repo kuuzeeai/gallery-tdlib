@@ -55,6 +55,7 @@ fun Ajustes(
     enPapelera: Int = 0
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    var abierta by remember { mutableStateOf<String?>(null) }
     Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
@@ -84,38 +85,56 @@ fun Ajustes(
             ) {
                 PerfilCuenta()
             }
+
+            TituloSeccion("Respaldo")
             TarjetaAjuste(
                 titulo = "Copia de seguridad",
+                resumen = "Subida automática, favoritos y descargas",
                 icono = R.drawable.ic_nube,
                 forma = MaterialShapes.Cookie9Sided.toShape(),
-                desplegable = true
+                desplegable = true,
+                abiertoFuera = abierta == "copia",
+                alAlternar = { abierta = if (abierta == "copia") null else "copia" }
             ) {
                 PanelSubida()
                 PanelAutomatico()
                 SubSeccion("Favoritos y álbumes") { PanelDatos(favoritos, albumes, alRestaurar) }
                 SubSeccion("Descargar todo") { PanelRespaldo() }
             }
+
+            TituloSeccion("Personalizar")
             TarjetaAjuste(
                 titulo = "Apariencia",
+                resumen = "Colores, tema y animaciones",
                 icono = R.drawable.ic_galeria,
                 forma = MaterialShapes.Sunny.toShape(),
-                desplegable = true
+                desplegable = true,
+                abiertoFuera = abierta == "apariencia",
+                alAlternar = { abierta = if (abierta == "apariencia") null else "apariencia" }
             ) {
                 PanelApariencia()
             }
             TarjetaAjuste(
                 titulo = "Reproducción",
+                resumen = "Video y gestos del visor",
                 icono = R.drawable.ic_play,
                 forma = MaterialShapes.Cookie12Sided.toShape(),
-                desplegable = true
+                desplegable = true,
+                abiertoFuera = abierta == "reproduccion",
+                alAlternar = { abierta = if (abierta == "reproduccion") null else "reproduccion" }
             ) {
                 PanelReproduccion()
             }
+
+            TituloSeccion("Espacio")
             TarjetaAjuste(
                 titulo = "Almacenamiento",
+                resumen = "Liberar espacio y carpetas del dispositivo",
                 icono = R.drawable.ic_almacen,
                 forma = MaterialShapes.Sunny.toShape(),
-                desplegable = true
+                desplegable = true,
+                abiertoFuera = abierta == "almacen",
+                alAlternar = { abierta = if (abierta == "almacen") null else "almacen" }
             ) {
                 BarraAlmacenamiento()
                 BotonLimpiar()
@@ -124,9 +143,12 @@ fun Ajustes(
             }
             TarjetaAjuste(
                 titulo = "Papelera",
+                resumen = if (enPapelera == 0) "Vacía" else "$enPapelera elementos",
                 icono = R.drawable.ic_borrar,
                 forma = MaterialShapes.Cookie7Sided.toShape(),
-                desplegable = true
+                desplegable = true,
+                abiertoFuera = abierta == "papelera",
+                alAlternar = { abierta = if (abierta == "papelera") null else "papelera" }
             ) {
                 Text(
                     if (enPapelera == 0) "Lo que elimines desde la galería se guarda aquí 30 días antes de borrarse de Telegram."
@@ -174,6 +196,17 @@ private fun SubSeccion(titulo: String, contenido: @Composable () -> Unit) {
     }
 }
 
+/** Título pequeño que agrupa varias tarjetas de ajustes. */
+@Composable
+private fun TituloSeccion(texto: String) {
+    Text(
+        texto,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp)
+    )
+}
+
 @Composable
 private fun TarjetaAjuste(
     titulo: String? = null,
@@ -181,10 +214,16 @@ private fun TarjetaAjuste(
     forma: Shape = MaterialShapes.Cookie12Sided.toShape(),
     tonoFuerte: Boolean = false,
     desplegable: Boolean = false,
+    resumen: String? = null,
+    abiertoFuera: Boolean? = null,
+    alAlternar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    var abierto by remember { mutableStateOf(!desplegable) }
+    var abiertoLocal by remember { mutableStateOf(!desplegable) }
+    val abierto = abiertoFuera ?: abiertoLocal
+    val alternar: () -> Unit = { if (alAlternar != null) alAlternar() else abiertoLocal = !abiertoLocal }
+    val giro by animateFloatAsState(if (abierto) 90f else -90f, label = "flechaTarjeta")
     Surface(
         shape = RoundedCornerShape(32.dp),
         color = if (tonoFuerte) c.primaryContainer else c.surfaceContainerHigh,
@@ -198,7 +237,7 @@ private fun TarjetaAjuste(
             if (titulo != null && icono != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = if (desplegable) Modifier.fillMaxWidth().clickable { abierto = !abierto } else Modifier
+                    modifier = if (desplegable) Modifier.fillMaxWidth().clickable { alternar() } else Modifier
                 ) {
                     Box(
                         Modifier.size(52.dp).background(
@@ -212,11 +251,22 @@ private fun TarjetaAjuste(
                             tint = if (tonoFuerte) c.onPrimary else c.onSecondaryContainer
                         )
                     }
-                    Text(
-                        titulo,
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        modifier = Modifier.padding(start = 16.dp)
-                    )
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                        Text(titulo, style = MaterialTheme.typography.titleLargeEmphasized)
+                        if (resumen != null) {
+                            Text(
+                                resumen,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (desplegable) {
+                        Icon(
+                            painterResource(R.drawable.ic_atras), null,
+                            Modifier.size(24.dp).graphicsLayer { rotationZ = giro }
+                        )
+                    }
                 }
             }
             if (desplegable) {

@@ -55,14 +55,18 @@ internal class DatosBurbuja(val icono: Int, val texto: String, val alTocar: () -
 
 /** Orden de las burbujas, guardado en el teléfono. */
 object OrdenBurbujas {
-    val porDefecto = listOf("favoritos", "capturas", "privada", "papelera", "ajustes")
+    val porDefecto = listOf("favoritos", "capturas", "privada", "papelera", "almacen", "ajustes")
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
 
     fun leer(ctx: Context): List<String> {
         val guardado = (prefs(ctx).getString("orden_burbujas", null) ?: "")
             .split(',').filter { it in porDefecto }.distinct()
-        return guardado + porDefecto.filter { it !in guardado }
+        if ("almacen" in guardado || guardado.isEmpty()) return guardado + porDefecto.filter { it !in guardado }
+        // Quien ya tenía un orden guardado: el acceso nuevo queda debajo de la carpeta privada
+        val base = guardado.toMutableList()
+        base.add((base.indexOf("privada").takeIf { it >= 0 }?.plus(2) ?: base.size).coerceAtMost(base.size), "almacen")
+        return base + porDefecto.filter { it !in base }
     }
 
     fun guardar(ctx: Context, orden: List<String>) {
