@@ -82,6 +82,24 @@ object Privada {
 
     fun tieneClave(ctx: Context): Boolean = prefs(ctx).getString("privada_hash", null) != null
 
+    /** Sube de versión cuando cambia la contraseña, para que el respaldo se guarde de nuevo. */
+    val version = androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** Resumen y sal de la contraseña (nunca la contraseña), para guardarlos en el respaldo. */
+    fun claveGuardada(ctx: Context): Pair<String, String>? {
+        val p = prefs(ctx)
+        val h = p.getString("privada_hash", null) ?: return null
+        val s = p.getString("privada_sal", null) ?: return null
+        return h to s
+    }
+
+    /** Teléfono nuevo: recupera la contraseña del respaldo, solo si aquí aún no hay una. */
+    fun restaurarClave(ctx: Context, hash: String, sal: String) {
+        if (tieneClave(ctx)) return
+        prefs(ctx).edit().putString("privada_sal", sal).putString("privada_hash", hash).apply()
+        version.intValue++
+    }
+
     fun definirClave(ctx: Context, clave: String) {
         val bytes = ByteArray(16)
         SecureRandom().nextBytes(bytes)
@@ -90,6 +108,7 @@ object Privada {
             .putString("privada_sal", sal)
             .putString("privada_hash", resumen(sal, clave))
             .apply()
+        version.intValue++
     }
 
     fun verificar(ctx: Context, clave: String): Boolean {

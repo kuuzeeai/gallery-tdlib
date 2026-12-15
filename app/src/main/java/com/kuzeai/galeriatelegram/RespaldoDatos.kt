@@ -17,10 +17,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Favoritos y álbumes tal como se guardan en el respaldo. */
-class DatosGuardados(val favoritos: Set<Long>, val albumes: Map<String, Set<Long>>)
+class DatosGuardados(
+    val favoritos: Set<Long>,
+    val albumes: Map<String, Set<Long>>,
+    val privada: Set<Long> = emptySet(),
+    val claveHash: String? = null,
+    val claveSal: String? = null
+)
 
 /**
- * Respaldo de favoritos y álbumes: un archivo JSON diminuto dentro de tu canal «Mi Galería».
+ * Respaldo de favoritos, álbumes y carpeta privada (qué fotos son privadas y el resumen de la contraseña, nunca la contraseña): un archivo JSON diminuto dentro de tu canal «Mi Galería».
  * No aparece en la galería (no es foto ni video). Solo se conserva la copia más reciente.
  * Al iniciar sesión en un teléfono nuevo, la app lo busca y lo restaura.
  */
@@ -38,7 +44,13 @@ object RespaldoDatos {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
 
-    internal fun serializar(favoritos: Set<Long>, albumes: Map<String, Set<Long>>): String {
+    internal fun serializar(
+        favoritos: Set<Long>,
+        albumes: Map<String, Set<Long>>,
+        privada: Set<Long> = emptySet(),
+        claveHash: String? = null,
+        claveSal: String? = null
+    ): String {
         val o = JSONObject()
         o.put("v", 1)
         val f = JSONArray()
@@ -51,6 +63,13 @@ object RespaldoDatos {
             al.put(nombre, a)
         }
         o.put("albumes", al)
+        val p = JSONArray()
+        privada.sorted().forEach { p.put(it) }
+        o.put("privada", p)
+        if (claveHash != null && claveSal != null) {
+            o.put("clave_hash", claveHash)
+            o.put("clave_sal", claveSal)
+        }
         return o.toString()
     }
 
@@ -69,7 +88,14 @@ object RespaldoDatos {
                 alb[k] = ids
             }
         }
-        DatosGuardados(fav, alb)
+        val priv = HashSet<Long>()
+        val pa = o.optJSONArray("privada")
+        if (pa != null) for (i in 0 until pa.length()) priv.add(pa.getLong(i))
+        DatosGuardados(
+            fav, alb, priv,
+            o.optString("clave_hash").ifEmpty { null },
+            o.optString("clave_sal").ifEmpty { null }
+        )
     } catch (e: Exception) {
         null
     }
@@ -82,7 +108,7 @@ object RespaldoDatos {
     ): DatosGuardados {
         val alb = LinkedHashMap<String, Set<Long>>(albumes)
         for ((nombre, ids) in datos.albumes) alb[nombre] = (alb[nombre] ?: emptySet()) + ids
-        return DatosGuardados(favoritos + datos.favoritos, alb)
+        return DatosGuardados(favoritos + datos.favoritos, alb, datos.privada, datos.claveHash, datos.claveSal)
     }
 
     /** Copias del archivo en el canal, de la más nueva a la más vieja. */
@@ -147,12 +173,14 @@ object RespaldoDatos {
         albumes: Map<String, Set<Long>>,
         forzar: Boolean = false
     ): String? = cerrojo.withLock {
-        val json = serializar(favoritos, albumes)
+        val priv = Privada.leer(ctx)
+        val clave = Privada.claveGuardada(ctx)
+        val json = serializar(favoritos, albumes, priv, clave?.first, clave?.second)
         val huella = json.hashCode().toString() + ":" + json.length
         val previa = prefs(ctx).getString("datos_huella", null)
         if (!forzar) {
             if (previa == huella) return@withLock null
-            if (previa == null && favoritos.isEmpty() && albumes.isEmpty()) return@withLock null
+            if (previa == null && favoritos.isEmpty() && albumes.isEmpty() && priv.isEmpty() && clave == null) return@withLock null
         }
         val c = TelegramAuth.cliente ?: return@withLock "Telegram no está listo"
         val canal = try { buscarCanalExistente(ctx, c) } catch (e: Exception) { null }

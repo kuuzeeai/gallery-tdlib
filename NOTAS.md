@@ -3,6 +3,7 @@ Repo GitHub: gallery-tdlib. Kotlin + Jetpack Compose, ~12.4k líneas, arm64-v8a.
 Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 
 ## Hecho
+- 15-dic: Almacenamiento (burbuja en Álbumes) ahora tiene liberar, limpiar y carpetas; ya no está en Ajustes. La carpeta privada (ids + hash de la clave) se respalda en el mismo JSON de favoritos y álbumes, se sube sola a los 20 s del cambio y borra la copia anterior.
 - 15-dic: burbuja Almacenamiento en Álbumes (ventana con anillo, VentanaAlmacenamiento.kt); Ajustes por secciones y un panel abierto a la vez; carpeta privada abre el teclado sola. Sin probar en celular.
 - Medición temporal hecha y retirada.
 - Revisión inicial para migrar partes a Rust (sin cambios de código aún).

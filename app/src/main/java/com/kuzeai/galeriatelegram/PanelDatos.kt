@@ -37,7 +37,7 @@ fun PanelDatos(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         Text(
-            "Tus favoritos y álbumes se guardan solos en tu canal «Mi Galería» (un archivo diminuto que no aparece en la galería). " +
+            "Tus favoritos, álbumes y carpeta privada se guardan solos en tu canal «Mi Galería» (un archivo diminuto que no aparece en la galería). " +
                 "Si cambias de celular, se recuperan al iniciar sesión.",
             style = MaterialTheme.typography.bodyLarge
         )

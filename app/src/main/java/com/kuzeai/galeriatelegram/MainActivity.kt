@@ -246,6 +246,10 @@ fun Pantalla() {
         favoritos = junto.favoritos
         Favoritos.guardar(ctx, junto.favoritos)
         guardarAlbumes(junto.albumes)
+        if (datos.privada.isNotEmpty()) guardarPrivados(privados + datos.privada)
+        val hashClave = datos.claveHash
+        val salClave = datos.claveSal
+        if (hashClave != null && salClave != null) Privada.restaurarClave(ctx, hashClave, salClave)
     }
 
     // Teléfono nuevo: al iniciar sesión se buscan los favoritos y álbumes guardados en tu canal.
@@ -254,7 +258,7 @@ fun Pantalla() {
     LaunchedEffect(estado) {
         if (estado !is TelegramAuth.Estado.Listo) return@LaunchedEffect
         val prefs = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
-        if (prefs.getBoolean("datos_restaurados", false) || favoritos.isNotEmpty() || albumes.isNotEmpty()) {
+        if (prefs.getBoolean("datos_restaurados", false) || favoritos.isNotEmpty() || albumes.isNotEmpty() || privados.isNotEmpty()) {
             prefs.edit().putBoolean("datos_restaurados", true).apply()
             datosListos = true
             return@LaunchedEffect
@@ -273,7 +277,7 @@ fun Pantalla() {
         }
     }
     // Cada cambio en favoritos o álbumes se guarda en tu canal a los 20 segundos
-    LaunchedEffect(favoritos, albumes, datosListos) {
+    LaunchedEffect(favoritos, albumes, privados, Privada.version.intValue, datosListos) {
         if (!datosListos) return@LaunchedEffect
         delay(20_000)
         RespaldoDatos.subir(ctx, favoritos, albumes)

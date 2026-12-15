@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -71,7 +73,7 @@ fun VentanaAlmacenamiento(alCerrar: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = alCerrar) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
@@ -102,11 +104,10 @@ fun VentanaAlmacenamiento(alCerrar: () -> Unit) {
                 FilaAlmacen(colorLibre, "Disponible", Formatter.formatShortFileSize(ctx, libre))
                 FilaAlmacen(Color.Transparent, "Total", Formatter.formatShortFileSize(ctx, total))
             }
-            Text(
-                "Para liberar espacio entra en Ajustes > Almacenamiento.",
-                style = MaterialTheme.typography.bodySmall,
-                color = c.onSurfaceVariant
-            )
+            BotonLimpiar()
+            PanelLiberar()
+            Text("Carpetas del dispositivo", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+            PanelCarpetas()
         }
     }
 }

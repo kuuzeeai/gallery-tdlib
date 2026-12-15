@@ -98,7 +98,7 @@ fun Ajustes(
             ) {
                 PanelSubida()
                 PanelAutomatico()
-                SubSeccion("Favoritos y álbumes") { PanelDatos(favoritos, albumes, alRestaurar) }
+                SubSeccion("Favoritos, álbumes y privada") { PanelDatos(favoritos, albumes, alRestaurar) }
                 SubSeccion("Descargar todo") { PanelRespaldo() }
             }
 
@@ -126,21 +126,7 @@ fun Ajustes(
                 PanelReproduccion()
             }
 
-            TituloSeccion("Espacio")
-            TarjetaAjuste(
-                titulo = "Almacenamiento",
-                resumen = "Liberar espacio y carpetas del dispositivo",
-                icono = R.drawable.ic_almacen,
-                forma = MaterialShapes.Sunny.toShape(),
-                desplegable = true,
-                abiertoFuera = abierta == "almacen",
-                alAlternar = { abierta = if (abierta == "almacen") null else "almacen" }
-            ) {
-                BarraAlmacenamiento()
-                BotonLimpiar()
-                PanelLiberar()
-                SubSeccion("Carpetas del dispositivo") { PanelCarpetas() }
-            }
+            TituloSeccion("Datos")
             TarjetaAjuste(
                 titulo = "Papelera",
                 resumen = if (enPapelera == 0) "Vacía" else "$enPapelera elementos",
