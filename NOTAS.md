@@ -3,7 +3,7 @@ Repo GitHub: galeria-telegram. Kotlin + Jetpack Compose, ~12.4k líneas, arm64-v
 Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 
 ## Hecho
-- Añadida medición temporal en Miniaturas.kt/MainActivity.kt.
+- Medición temporal hecha y retirada.
 - Revisión inicial para migrar partes a Rust (sin cambios de código aún).
 
 ## Candidatos a Rust (núcleo nativo vía JNI/UniFFI, UI sigue en Kotlin)
@@ -11,8 +11,10 @@ Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 2. Privada.kt / Subidor.kt: cifrado y hash
 3. EditorRender.kt: procesado de imagen
 
+## Medición (15-dic, n=40)
+- red/TDLib=61ms, decodificación=24ms por miniatura. La decodificación es ~28 %; BitmapFactory ya es nativo, así que Rust ganaría poco. Conclusión: no migrar miniaturas por ahora.
+
 ## Falta
-- Medición temporal en curso (Medida.kt + Toast cada 40 miniaturas: red/TDLib vs decodificación). Anotar resultado y quitar Medida.kt.
 - Medir primero dónde está el cuello de botella real.
 - Añadir cargo-ndk al build (GitHub Actions).
 

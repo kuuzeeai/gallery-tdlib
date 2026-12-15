@@ -224,11 +224,8 @@ object Miniaturas {
 
     private suspend fun bitmapInterna(c: TdlClient, fileId: Int, lado: Int, guardar: Boolean, ajustar: Boolean): Bitmap? {
         if (guardar) cache.get(fileId)?.let { return it }
-        val t0 = Medida.ahora()
         val ruta = rutaArchivo(c, fileId) ?: return null
-        val t1 = Medida.ahora()
         val b = limite.withPermit { withContext(Dispatchers.IO) { decodificar(ruta, lado, ajustar) } }
-        Medida.registrar(t1 - t0, Medida.ahora() - t1)
         if (b != null && guardar) cache.put(fileId, b)
         return b
     }
