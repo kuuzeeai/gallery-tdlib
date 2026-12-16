@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,24 +57,37 @@ import kotlinx.coroutines.withContext
 /** Resumen de lo que hay en el canal de Telegram: cuántas fotos y videos, y cuánto pesa cada tipo. */
 private class ResumenTelegram(val fotos: Int, val videos: Int, val pesoFotos: Long, val pesoVideos: Long, val pesados: List<ItemGaleria>)
 
-private fun resumir(lista: List<ItemGaleria>): ResumenTelegram {
+/** Los conteos y el peso cuentan todo el canal; la lista de lo que más pesa NO incluye la carpeta privada ni la papelera. */
+private fun resumir(lista: List<ItemGaleria>, visibles: List<ItemGaleria>): ResumenTelegram {
     var f = 0; var v = 0; var pf = 0L; var pv = 0L
     for (e in lista) {
         if (e.esVideo) { v++; pv += e.tamano } else { f++; pf += e.tamano }
     }
-    return ResumenTelegram(f, v, pf, pv, lista.filter { it.tamano > 0L }.sortedByDescending { it.tamano }.take(5))
+    return ResumenTelegram(f, v, pf, pv, visibles.filter { it.tamano > 0L }.sortedByDescending { it.tamano }.take(5))
 }
 
 /** Pantalla de Almacenamiento (se abre desde su burbuja de Álbumes): el teléfono y lo que hay en Telegram. */
 @Composable
-fun PantallaAlmacenamiento(elementos: List<ItemGaleria>?, alCerrar: () -> Unit, modifier: Modifier = Modifier) {
+fun PantallaAlmacenamiento(
+    elementos: List<ItemGaleria>?,
+    visibles: List<ItemGaleria>?,
+    alCargar: (List<ItemGaleria>) -> Unit,
+    favoritos: Set<Long>,
+    alFavorito: (ItemGaleria) -> Unit,
+    albumes: Map<String, Set<Long>>,
+    guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
+    alCerrar: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     BackHandler { alCerrar() }
     var datos by remember { mutableStateOf(Espacio.leer()) }
     var liberable by remember { mutableStateOf<Long?>(null) }
     val cambios = Liberar.cambios.intValue
-    val resumen = remember(elementos) { resumir(elementos ?: emptyList()) }
+    val resumen = remember(elementos, visibles) { resumir(elementos ?: emptyList(), visibles ?: emptyList()) }
+    var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
+    var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
 
     LaunchedEffect(cambios) {
         datos = withContext(Dispatchers.IO) { Espacio.leer() }
@@ -99,7 +113,8 @@ fun PantallaAlmacenamiento(elementos: List<ItemGaleria>?, alCerrar: () -> Unit, 
     val porcentaje = (usado * 100L / total).toInt()
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    Column(modifier.fillMaxSize().fondoVivo().nestedScroll(scroll.nestedScrollConnection)) {
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().fondoVivo().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
@@ -183,23 +198,37 @@ fun PantallaAlmacenamiento(elementos: List<ItemGaleria>?, alCerrar: () -> Unit, 
                     val maximo = resumen.pesados.first().tamano.toFloat().coerceAtLeast(1f)
                     resumen.pesados.forEach { e ->
                         val frac by animateFloatAsState(e.tamano / maximo, resorte, label = "pesado")
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    painterResource(if (e.esVideo) R.drawable.ic_play else R.drawable.ic_galeria), null,
-                                    Modifier.size(18.dp), tint = if (e.esVideo) c.tertiary else c.primary
-                                )
-                                Text(
-                                    e.nombre, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-                                )
-                                Text(Formatter.formatShortFileSize(ctx, e.tamano), style = MaterialTheme.typography.labelLarge)
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .clickable { navegables = resumen.pesados; abierto = e },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(Modifier.size(56.dp)) {
+                                Miniatura(e, 256, true, Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)))
+                                if (e.esVideo) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_play), null,
+                                        Modifier.align(Alignment.BottomStart).padding(3.dp).size(18.dp)
+                                            .background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(3.dp),
+                                        tint = Color.White
+                                    )
+                                }
                             }
-                            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.secondaryContainer)) {
-                                Box(
-                                    Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0.02f, 1f)).clip(CircleShape)
-                                        .background(if (e.esVideo) c.tertiary else c.primary)
-                                )
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        e.nombre, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                    )
+                                    Text(Formatter.formatShortFileSize(ctx, e.tamano), style = MaterialTheme.typography.labelLarge)
+                                }
+                                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.secondaryContainer)) {
+                                    Box(
+                                        Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0.02f, 1f)).clip(CircleShape)
+                                            .background(if (e.esVideo) c.tertiary else c.primary)
+                                    )
+                                }
                             }
                         }
                     }
@@ -216,6 +245,30 @@ fun PantallaAlmacenamiento(elementos: List<ItemGaleria>?, alCerrar: () -> Unit, 
                 PanelCarpetas()
             }
         }
+    }
+    abierto?.let { item ->
+        Visor(
+            item = item,
+            lista = navegables,
+            alBorrado = { borrado ->
+                val i = navegables.indexOfFirst { it.id == borrado.id }
+                val resto = navegables.filter { it.id != borrado.id }
+                alCargar((visibles ?: emptyList()).filter { it.id != borrado.id })
+                navegables = resto
+                abierto = resto.getOrNull(minOf(i, resto.lastIndex))
+            },
+            favoritos = favoritos,
+            alFavorito = alFavorito,
+            carpetas = albumes,
+            alAlternar = { n, x ->
+                val dentro = albumes[n] ?: emptySet()
+                guardarAlbumes(albumes + (n to (if (x.id in dentro) dentro - x.id else dentro + x.id)))
+            },
+            alNueva = { n, x ->
+                guardarAlbumes(albumes + (n to ((albumes[n] ?: emptySet()) + x.id)))
+            }
+        ) { abierto = null }
+    }
     }
 }
 

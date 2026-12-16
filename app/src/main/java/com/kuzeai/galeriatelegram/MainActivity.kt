@@ -469,7 +469,16 @@ fun Pantalla() {
                 }
                 Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida(1) { verBienvenida = false } }
                 Crece(verAlmacen, Modifier.zIndex(4f)) {
-                    PantallaAlmacenamiento(elementos = elementos, alCerrar = { verAlmacen = false })
+                    PantallaAlmacenamiento(
+                        elementos = elementos,
+                        visibles = visibles,
+                        alCargar = alCargarVisibles,
+                        favoritos = favoritos,
+                        alFavorito = alFavorito,
+                        albumes = albumes,
+                        guardarAlbumes = guardarAlbumes,
+                        alCerrar = { verAlmacen = false }
+                    )
                 }
                 Crece(verPapelera, Modifier.zIndex(4f)) {
                     // Al abrirla también se revisa si algo ya cumplió los 30 días
