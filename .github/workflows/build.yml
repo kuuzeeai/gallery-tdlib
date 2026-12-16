@@ -43,14 +43,15 @@ jobs:
           name: Gallery-${{ env.V }}
           path: Gallery-${{ env.V }}.apk
       - name: Publicar release (solo el APK)
-        if: github.event_name == 'workflow_dispatch' && inputs.publicar && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publicar)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$V"
-          git tag -f "$TAG"
-          git push -f origin "$TAG"
           if gh release view "$TAG" > /dev/null 2>&1; then
+            if [ "${{ github.event_name }}" = "push" ]; then echo "El release $TAG ya existe; no se reemplaza"; exit 0; fi
+            git tag -f "$TAG"
+            git push -f origin "$TAG"
             gh release upload "$TAG" "Gallery-$V.apk" --clobber
           else
             gh release create "$TAG" "Gallery-$V.apk" --title "Gallery TDLib $TAG" --notes "APK de Gallery $V" --latest
