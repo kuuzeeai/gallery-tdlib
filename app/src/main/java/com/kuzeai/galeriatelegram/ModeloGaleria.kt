@@ -133,7 +133,7 @@ internal suspend fun cargarItemsEstricto(canal: Long, c: TdlClient): List<ItemGa
 
 private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): List<ItemGaleria> {
     val abierto = c.getChat(chatId = canal)
-    if (estricto && abierto !is TdlResult.Success) throw FalloCarga("No se pudo abrir el canal")
+    if (estricto && abierto !is TdlResult.Success) throw FalloCarga(txt(R.string.s_could_not_open_the_channel))
     val lista = ArrayList<ItemGaleria>()
     var ultimo = 0L
     while (lista.size < 5000) {
@@ -141,7 +141,7 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
             chatId = canal, fromMessageId = ultimo, offset = 0, limit = 100, onlyLocal = false
         )
         if (r !is TdlResult.Success) {
-            if (estricto) throw FalloCarga("No se pudo leer el canal")
+            if (estricto) throw FalloCarga(txt(R.string.s_could_not_read_the_channel))
             break
         }
         val msgs = r.result.messages.filterNotNull()

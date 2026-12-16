@@ -125,12 +125,12 @@ internal fun SelectorFondo() {
     val ctx = LocalContext.current
     val actual = Fondo.modo(ctx)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("Apagado", "Del día", "Pantalla", "En vivo").forEachIndexed { i, nombre ->
+        listOf(txt(R.string.s_off), txt(R.string.s_of_the_day), txt(R.string.s_screen), txt(R.string.s_live)).forEachIndexed { i, nombre ->
             VistaFondo(Modifier.weight(1f), nombre, i, actual == i) { Fondo.fijar(ctx, i) }
         }
     }
     Text(
-        "Colores suaves detrás de tus fotos, sacados de las miniaturas. «En vivo» se mueve despacio.",
+        txt(R.string.s_soft_colors_behind_your_phot),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

@@ -97,11 +97,11 @@ internal fun ItemMenuExpresivo(
  * (ahí eliges si va en la pantalla de inicio, en la de bloqueo o en ambas).
  */
 internal suspend fun ponerFondoDePantalla(ctx: Context, item: ItemGaleria) {
-    Toast.makeText(ctx, "Preparando el fondo de pantalla…", Toast.LENGTH_SHORT).show()
+    Toast.makeText(ctx, txt(R.string.s_preparing_wallpaper), Toast.LENGTH_SHORT).show()
     val c = TelegramAuth.cliente
     val ruta = if (c != null) Miniaturas.rutaArchivo(c, item.archivoId) else null
     if (ruta == null) {
-        Toast.makeText(ctx, "No se pudo preparar la foto", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_photo), Toast.LENGTH_SHORT).show()
         return
     }
     val uri = try {
@@ -115,7 +115,7 @@ internal suspend fun ponerFondoDePantalla(ctx: Context, item: ItemGaleria) {
             FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", destino)
         }
     } catch (e: Exception) {
-        Toast.makeText(ctx, "No se pudo preparar la foto", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_photo), Toast.LENGTH_SHORT).show()
         return
     }
     // 1.º el recortador oficial de Android; 2.º, si no existe, el selector "Usar como…"
@@ -134,8 +134,8 @@ internal suspend fun ponerFondoDePantalla(ctx: Context, item: ItemGaleria) {
             putExtra("mimeType", "image/*")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        ctx.startActivity(Intent.createChooser(usarComo, "Usar como fondo de pantalla"))
+        ctx.startActivity(Intent.createChooser(usarComo, txt(R.string.s_use_as_wallpaper)))
     } catch (e: Exception) {
-        Toast.makeText(ctx, "Este teléfono no permite poner el fondo desde aquí", Toast.LENGTH_LONG).show()
+        Toast.makeText(ctx, txt(R.string.s_this_phone_does_not_allow_se), Toast.LENGTH_LONG).show()
     }
 }

@@ -120,10 +120,10 @@ fun PantallaAlmacenamiento(
                 containerColor = Color.Transparent,
                 scrolledContainerColor = Color.Transparent
             ),
-            title = { Text("Almacenamiento", style = MaterialTheme.typography.headlineLargeEmphasized) },
+            title = { Text(txt(R.string.s_storage2), style = MaterialTheme.typography.headlineLargeEmphasized) },
             navigationIcon = {
                 FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.padding(start = 8.dp).size(52.dp)) {
-                    Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                    Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
             },
             scrollBehavior = scroll
@@ -135,7 +135,7 @@ fun PantallaAlmacenamiento(
         ) {
             // El teléfono
             Tarjeta(Modifier.aparece(0)) {
-                Text("Este teléfono", style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.s_this_phone), style = MaterialTheme.typography.titleMedium)
                 Box(Modifier.size(200.dp).align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxSize()) {
                         val grosor = 22.dp.toPx()
@@ -155,23 +155,23 @@ fun PantallaAlmacenamiento(
                     }
                 }
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FilaAlmacen(colorOcupado, "Ocupado", Formatter.formatShortFileSize(ctx, ocupado))
-                    if (lib > 0L) FilaAlmacen(colorLiberable, "Por liberar", Formatter.formatShortFileSize(ctx, lib))
-                    FilaAlmacen(colorLibre, "Disponible", Formatter.formatShortFileSize(ctx, libre))
-                    FilaAlmacen(Color.Transparent, "Total", Formatter.formatShortFileSize(ctx, total))
+                    FilaAlmacen(colorOcupado, txt(R.string.s_used), Formatter.formatShortFileSize(ctx, ocupado))
+                    if (lib > 0L) FilaAlmacen(colorLiberable, txt(R.string.s_to_free_up2), Formatter.formatShortFileSize(ctx, lib))
+                    FilaAlmacen(colorLibre, txt(R.string.s_available2), Formatter.formatShortFileSize(ctx, libre))
+                    FilaAlmacen(Color.Transparent, txt(R.string.s_total), Formatter.formatShortFileSize(ctx, total))
                 }
             }
 
             // Telegram: fotos y videos
             Tarjeta(Modifier.aparece(1)) {
-                Text("En tu canal de Telegram", style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.s_in_your_telegram_channel), style = MaterialTheme.typography.titleMedium)
                 if (elementos == null) {
-                    Text("Cargando…", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    Text(txt(R.string.s_loading), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 } else {
                     val n = resumen.fotos + resumen.videos
                     val pesoTotal = resumen.pesoFotos + resumen.pesoVideos
                     Text(
-                        if (pesoTotal > 0L) "$n archivos · ${Formatter.formatShortFileSize(ctx, pesoTotal)}" else "$n archivos",
+                        if (pesoTotal > 0L) txt(R.string.s_0_files_1, n, Formatter.formatShortFileSize(ctx, pesoTotal)) else txt(R.string.s_0_files2, n),
                         style = MaterialTheme.typography.headlineSmall
                     )
                     val usaPeso = resumen.pesoFotos > 0L && resumen.pesoVideos > 0L
@@ -183,9 +183,9 @@ fun PantallaAlmacenamiento(
                         Box(Modifier.fillMaxHeight().weight((1f - animada).coerceIn(0.001f, 0.999f)))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        DatoTipo(Modifier.weight(1f), c.primary, R.drawable.ic_galeria, "Fotos", resumen.fotos,
+                        DatoTipo(Modifier.weight(1f), c.primary, R.drawable.ic_galeria, txt(R.string.s_photos), resumen.fotos,
                             if (resumen.pesoFotos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoFotos) else null)
-                        DatoTipo(Modifier.weight(1f), c.tertiary, R.drawable.ic_play, "Videos", resumen.videos,
+                        DatoTipo(Modifier.weight(1f), c.tertiary, R.drawable.ic_play, txt(R.string.s_videos), resumen.videos,
                             if (resumen.pesoVideos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoVideos) else null)
                     }
                 }
@@ -194,7 +194,7 @@ fun PantallaAlmacenamiento(
             // Lo que más pesa
             if (resumen.pesados.isNotEmpty()) {
                 Tarjeta(Modifier.aparece(2)) {
-                    Text("Lo que más pesa", style = MaterialTheme.typography.titleMedium)
+                    Text(txt(R.string.s_largest_items), style = MaterialTheme.typography.titleMedium)
                     val maximo = resumen.pesados.first().tamano.toFloat().coerceAtLeast(1f)
                     resumen.pesados.forEach { e ->
                         val frac by animateFloatAsState(e.tamano / maximo, resorte, label = "pesado")
@@ -241,7 +241,7 @@ fun PantallaAlmacenamiento(
                 PanelLiberar()
             }
             Tarjeta(Modifier.aparece(4)) {
-                Text("Carpetas del dispositivo", style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.s_device_folders), style = MaterialTheme.typography.titleMedium)
                 PanelCarpetas()
             }
         }

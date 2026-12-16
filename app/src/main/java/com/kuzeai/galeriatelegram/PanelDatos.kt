@@ -37,35 +37,35 @@ fun PanelDatos(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         Text(
-            "Tus favoritos, álbumes y carpeta privada se guardan solos en tu canal «Mi Galería» (un archivo diminuto que no aparece en la galería). " +
-                "Si cambias de celular, se recuperan al iniciar sesión.",
+            txt(R.string.s_your_favorites_albums_and_pr) +
+                txt(R.string.s_if_you_change_phones_they_co),
             style = MaterialTheme.typography.bodyLarge
         )
         FilledTonalButton(
             onClick = {
                 alcance.launch {
                     ocupado = true
-                    mensaje = "Guardando…"
+                    mensaje = txt(R.string.s_saving)
                     val error = RespaldoDatos.subir(ctx, favoritos, albumes, forzar = true)
-                    mensaje = error ?: "Guardado en tu canal"
+                    mensaje = error ?: txt(R.string.s_saved_to_your_channel)
                     ocupado = false
                 }
             },
             enabled = !ocupado,
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight)
-        ) { Text("Guardar ahora") }
+        ) { Text(txt(R.string.s_save_now)) }
         FilledTonalButton(
             onClick = {
                 alcance.launch {
                     ocupado = true
-                    mensaje = "Buscando la copia…"
+                    mensaje = txt(R.string.s_looking_for_the_backup)
                     when (val r = RespaldoDatos.restaurar(ctx)) {
                         is RespaldoDatos.Resultado.Hallado -> {
                             alRestaurar(r.datos)
-                            mensaje = "Recuperados ${r.datos.favoritos.size} favoritos y ${r.datos.albumes.size} álbumes"
+                            mensaje = txt(R.string.s_recovered_0_favorites_and_1, r.datos.favoritos.size, r.datos.albumes.size)
                         }
-                        is RespaldoDatos.Resultado.NoHay -> mensaje = "No hay ninguna copia en tu canal todavía"
+                        is RespaldoDatos.Resultado.NoHay -> mensaje = txt(R.string.s_there_is_no_backup_in_your_c)
                         is RespaldoDatos.Resultado.Fallo -> mensaje = r.motivo
                     }
                     ocupado = false
@@ -74,7 +74,7 @@ fun PanelDatos(
             enabled = !ocupado,
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight)
-        ) { Text("Restaurar desde Telegram") }
+        ) { Text(txt(R.string.s_restore_from_telegram)) }
         mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
 }

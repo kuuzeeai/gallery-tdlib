@@ -150,7 +150,7 @@ fun PantallaPapelera(
     val insignias = remember(lista, papelera) {
         lista.associate {
             val d = Papelera.diasRestantes(papelera[it.id] ?: 0L)
-            it.id to (if (d == 0) "Hoy" else "$d d")
+            it.id to (if (d == 0) txt(R.string.s_today) else "$d d")
         }
     }
     BackHandler { if (marcados.isNotEmpty()) marcados = emptySet() else alCerrar() }
@@ -173,9 +173,9 @@ fun PantallaPapelera(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("La papelera está vacía", style = MaterialTheme.typography.titleLargeEmphasized)
+                            Text(txt(R.string.s_the_trash_is_empty), style = MaterialTheme.typography.titleLargeEmphasized)
                             Text(
-                                "Lo que elimines de la galería aparecerá aquí durante ${Papelera.DIAS} días.",
+                                txt(R.string.s_what_you_delete_from_the_gal, Papelera.DIAS),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -189,15 +189,15 @@ fun PantallaPapelera(
                         insignias = insignias,
                         cabecera = {
                             Column(Modifier.fillMaxWidth().padding(start = 4.dp, top = 72.dp, bottom = 12.dp)) {
-                                Text("Papelera", style = MaterialTheme.typography.headlineLargeEmphasized)
+                                Text(txt(R.string.s_trash), style = MaterialTheme.typography.headlineLargeEmphasized)
                                 Text(
                                     textoCantidad(lista.size),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    "Se borran solos de Telegram a los ${Papelera.DIAS} días." +
-                                        (masProximo?.let { " El más próximo, en $it " + if (it == 1) "día." else "días." } ?: ""),
+                                    txt(R.string.s_items_are_removed_from_teleg, Papelera.DIAS) +
+                                        (masProximo?.let { txt(R.string.s_next_one_in_0, it) + if (it == 1) txt(R.string.s_day) else txt(R.string.s_days) } ?: ""),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -220,36 +220,36 @@ fun PantallaPapelera(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = alCerrar) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = "Cerrar papelera")
+                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close_trash))
                         }
                         Text(
-                            if (elegidos.isEmpty()) "Papelera" else "${elegidos.size}",
+                            if (elegidos.isEmpty()) txt(R.string.s_trash) else "${elegidos.size}",
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f).padding(start = 4.dp)
                         )
                         TextButton(
                             enabled = lista.isNotEmpty(),
                             onClick = { marcados = lista.map { it.id }.toSet() }
-                        ) { Text("Todo") }
+                        ) { Text(txt(R.string.s_all)) }
                         FilledTonalButton(
                             enabled = elegidos.isNotEmpty(),
                             onClick = {
                                 Papelera.quitar(ctx, elegidos)
                                 Toast.makeText(
                                     ctx,
-                                    if (elegidos.size == 1) "Restaurado" else "${elegidos.size} restaurados",
+                                    if (elegidos.size == 1) txt(R.string.s_restored) else txt(R.string.s_0_restored, elegidos.size),
                                     Toast.LENGTH_SHORT
                                 ).show()
                                 marcados = emptySet()
                             }
-                        ) { Text("Restaurar") }
+                        ) { Text(txt(R.string.s_restore)) }
                         IconButton(
                             enabled = lista.isNotEmpty() && !trabajando,
                             onClick = { confirmar = if (elegidos.isEmpty()) lista.map { it.id }.toSet() else elegidos }
                         ) {
                             Icon(
                                 painterResource(R.drawable.ic_borrar),
-                                contentDescription = if (elegidos.isEmpty()) "Vaciar papelera" else "Borrar definitivamente"
+                                contentDescription = if (elegidos.isEmpty()) txt(R.string.s_empty_trash) else txt(R.string.s_delete_permanently)
                             )
                         }
                     }
@@ -263,14 +263,14 @@ fun PantallaPapelera(
             onDismissRequest = { confirmar = null },
             title = {
                 Text(
-                    if (ids.size == 1) "¿Borrar 1 elemento para siempre?"
-                    else "¿Borrar ${ids.size} elementos para siempre?"
+                    if (ids.size == 1) txt(R.string.s_delete_1_item_forever)
+                    else txt(R.string.s_delete_0_items_forever, ids.size)
                 )
             },
             text = {
                 Text(
-                    "Se borrarán de tu canal de Telegram. No se puede deshacer. " +
-                        "Las copias que tengas en el celular no se tocan."
+                    txt(R.string.s_they_will_be_deleted_from_yo) +
+                        txt(R.string.s_copies_on_your_phone_are_not)
                 )
             },
             confirmButton = {
@@ -287,23 +287,23 @@ fun PantallaPapelera(
                         Toast.makeText(
                             ctx,
                             when {
-                                borrados.isEmpty() -> "No se pudo borrar"
-                                borrados.size == ids.size -> "Borrado definitivamente"
-                                else -> "Se borraron ${borrados.size} de ${ids.size}"
+                                borrados.isEmpty() -> txt(R.string.s_could_not_delete)
+                                borrados.size == ids.size -> txt(R.string.s_permanently_deleted)
+                                else -> txt(R.string.s_deleted_0_of_1, borrados.size, ids.size)
                             },
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                }) { Text("Borrar") }
+                }) { Text(txt(R.string.s_delete2)) }
             },
-            dismissButton = { TextButton(onClick = { confirmar = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { confirmar = null }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 
     if (trabajando) {
         DialogoApp(
             onDismissRequest = {},
-            title = { Text("Borrando") },
+            title = { Text(txt(R.string.s_deleting)) },
             text = { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) },
             confirmButton = {}
         )

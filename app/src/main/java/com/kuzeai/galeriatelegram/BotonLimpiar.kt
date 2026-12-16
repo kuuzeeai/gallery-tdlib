@@ -30,7 +30,7 @@ fun BotonLimpiar() {
                 resultado = null
                 alcance.launch {
                     val ok = Limpieza.todo()
-                    resultado = if (ok) "Caché limpia. Ya puedes cerrar la app." else "No se pudo limpiar"
+                    resultado = if (ok) txt(R.string.s_cache_cleared_you_can_close) else txt(R.string.s_could_not_clear)
                     Liberar.cambios.intValue++
                     trabajando = false
                 }
@@ -38,9 +38,9 @@ fun BotonLimpiar() {
             enabled = !trabajando,
             shapes = androidx.compose.material3.ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-        ) { Text(if (trabajando) "Limpiando…" else "Limpiar caché") }
+        ) { Text(if (trabajando) txt(R.string.s_clearing) else txt(R.string.s_clear_cache)) }
         Text(
-            resultado ?: "Úsalo antes de cerrar la app. Borra portadas y archivos temporales; tus fotos originales no se tocan.",
+            resultado ?: txt(R.string.s_use_it_before_closing_the_ap),
             style = MaterialTheme.typography.bodyMedium
         )
     }

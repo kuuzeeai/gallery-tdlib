@@ -92,32 +92,32 @@ fun PanelLiberar() {
         ActivityResultContracts.StartIntentSenderForResult()
     ) { r ->
         mensaje = if (r.resultCode == Activity.RESULT_OK) {
-            "Listo: se liberaron " + Formatter.formatShortFileSize(ctx, lote.sumOf { it.bytes }) +
-                " (" + lote.size + " archivos). Si quedan más, pulsa otra vez."
-        } else "No se borró nada."
+            txt(R.string.s_done_freed) + Formatter.formatShortFileSize(ctx, lote.sumOf { it.bytes }) +
+                " (" + lote.size + txt(R.string.s_files_if_there_are_more_tap)
+        } else txt(R.string.s_nothing_was_deleted)
         Liberar.cambios.intValue++
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(
             onClick = {
                 if (!Liberar.puedeBorrar()) {
-                    mensaje = "Esta función necesita Android 11 o superior."
+                    mensaje = txt(R.string.s_this_feature_needs_android_1)
                 } else {
                     buscando = true
                     mensaje = null
                     alcance.launch {
                         val r = withContext(Dispatchers.IO) { Liberar.buscar(ctx) }
                         buscando = false
-                        if (r.isEmpty()) mensaje = "No hay archivos subidos que liberar." else lista = r
+                        if (r.isEmpty()) mensaje = txt(R.string.s_there_are_no_uploaded_files) else lista = r
                     }
                 }
             },
             enabled = !buscando,
             shapes = androidx.compose.material3.ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-        ) { Text(if (buscando) "Buscando…" else "Liberar espacio") }
+        ) { Text(if (buscando) txt(R.string.s_searching) else txt(R.string.s_free_up_space2)) }
         Text(
-            mensaje ?: "Borra del celular solo lo que Telegram ya confirmó. Android te pedirá permiso.",
+            mensaje ?: txt(R.string.s_deletes_from_the_phone_only),
             style = MaterialTheme.typography.bodyMedium
         )
     }
@@ -126,15 +126,15 @@ fun PanelLiberar() {
         val tanda = pendientes.take(Liberar.TANDA)
         DialogoApp(
             onDismissRequest = { lista = null },
-            title = { Text("¿Liberar espacio?") },
+            title = { Text(txt(R.string.s_free_up_space)) },
             text = {
                 Text(
-                    "Se borrarán de tu celular " + tanda.size + " archivos (" +
+                    txt(R.string.s_these_will_be_deleted_from_y) + tanda.size + txt(R.string.s_files) +
                         Formatter.formatShortFileSize(ctx, tanda.sumOf { it.bytes }) +
-                        ") que ya están guardados en Telegram. " +
-                        "El borrado en el celular es definitivo. " +
-                        "Si alguno ya no está en tu canal, ya no quedaría ninguna copia. " +
-                        "Hay " + pendientes.size + " en total; se borran en tandas de " + Liberar.TANDA + "."
+                        txt(R.string.s_already_saved_in_telegram) +
+                        txt(R.string.s_deleting_from_the_phone_is_p) +
+                        txt(R.string.s_if_any_is_no_longer_in_your) +
+                        txt(R.string.s_there_are) + pendientes.size + txt(R.string.s_in_total_they_are_deleted_in) + Liberar.TANDA + "."
                 )
             },
             confirmButton = {
@@ -143,9 +143,9 @@ fun PanelLiberar() {
                     lote = tanda
                     val pi = Liberar.pedirBorrado(ctx, tanda)
                     if (pi != null) lanzador.launch(IntentSenderRequest.Builder(pi.intentSender).build())
-                }) { Text("Borrar") }
+                }) { Text(txt(R.string.s_delete2)) }
             },
-            dismissButton = { TextButton(onClick = { lista = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { lista = null }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 }

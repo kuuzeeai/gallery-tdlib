@@ -163,41 +163,41 @@ internal fun PantallaPermisos(alCerrar: () -> Unit) {
 
     Column(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}.statusBarsPadding().navigationBarsPadding()) {
         Text(
-            "Paso ${i + 1} de ${pasos.size}", style = MaterialTheme.typography.titleSmall,
+            txt(R.string.s_step_0_of_1, i + 1, pasos.size), style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 16.dp)
         )
         Box(Modifier.weight(1f)) {
             when (paso) {
                 Paso.FOTOS -> PaginaTexto(
                     R.drawable.ic_galeria, MaterialShapes.Sunny.toShape(),
-                    "Tus fotos y videos", "Para mostrarlos y subirlos. Elige «Permitir todo»."
+                    txt(R.string.s_your_photos_and_videos), txt(R.string.s_to_show_and_upload_them_choo)
                 )
                 Paso.AVISOS -> PaginaTexto(
                     R.drawable.ic_check, MaterialShapes.Cookie9Sided.toShape(),
-                    "Notificaciones", "Para que veas el avance de las subidas."
+                    txt(R.string.s_notifications), txt(R.string.s_so_you_can_see_upload_progre)
                 )
                 Paso.BATERIA -> PaginaTexto(
                     R.drawable.ic_play, MaterialShapes.Cookie12Sided.toShape(),
-                    "Batería sin restricciones", "Para que Android no cierre la app mientras sube en segundo plano."
+                    txt(R.string.s_unrestricted_battery), txt(R.string.s_so_android_doesn_t_close_the)
                 )
                 Paso.INICIO -> PaginaTexto(
                     R.drawable.ic_candado, MaterialShapes.Sunny.toShape(),
-                    "Inicio automático", "En Xiaomi y Redmi actívalo para Gallery; la app no puede hacerlo sola."
+                    txt(R.string.s_autostart), txt(R.string.s_on_xiaomi_and_redmi_turn_it)
                 )
                 Paso.AUTO -> PaginaTexto(
                     R.drawable.ic_nube, MaterialShapes.Cookie9Sided.toShape(),
-                    "Subida automática",
-                    if (fotos) "Tus fotos y videos se suben solos a tu canal, solo con Wi-Fi. Puedes cambiarlo en Ajustes."
-                    else "Primero necesita permiso para ver tus fotos y videos."
+                    txt(R.string.s_automatic_upload),
+                    if (fotos) txt(R.string.s_your_photos_and_videos_uploa)
+                    else txt(R.string.s_it_first_needs_permission_to)
                 )
             }
         }
         val texto = when (paso) {
-            Paso.FOTOS -> if (dado) "Siguiente" else if (fotosNegado) "Abrir ajustes" else "Permitir"
-            Paso.AVISOS -> if (dado) "Siguiente" else if (avisosNegado || Build.VERSION.SDK_INT < 33) "Abrir ajustes" else "Permitir"
-            Paso.BATERIA -> if (dado) "Siguiente" else "Permitir"
-            Paso.INICIO -> if (inicioAbierto) "Siguiente" else "Abrir ajustes"
-            Paso.AUTO -> if (fotos) "Activar subida automática" else "Permitir fotos"
+            Paso.FOTOS -> if (dado) txt(R.string.s_next) else if (fotosNegado) txt(R.string.s_open_settings) else txt(R.string.s_allow)
+            Paso.AVISOS -> if (dado) txt(R.string.s_next) else if (avisosNegado || Build.VERSION.SDK_INT < 33) txt(R.string.s_open_settings) else txt(R.string.s_allow)
+            Paso.BATERIA -> if (dado) txt(R.string.s_next) else txt(R.string.s_allow)
+            Paso.INICIO -> if (inicioAbierto) txt(R.string.s_next) else txt(R.string.s_open_settings)
+            Paso.AUTO -> if (fotos) txt(R.string.s_turn_on_automatic_upload) else txt(R.string.s_allow_photos)
         }
         Button(
             onClick = {
@@ -220,6 +220,6 @@ internal fun PantallaPermisos(alCerrar: () -> Unit) {
         TextButton(
             onClick = { siguiente() },
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp)
-        ) { Text("Ahora no") }
+        ) { Text(txt(R.string.s_not_now)) }
     }
 }

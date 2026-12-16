@@ -35,7 +35,7 @@ fun PantallaFavoritos(
         )
         val cabecera: @Composable () -> Unit = {
             Column(Modifier.fillMaxWidth().padding(start = 4.dp, top = 40.dp, bottom = 12.dp)) {
-                Text("Favoritos", style = MaterialTheme.typography.headlineLargeEmphasized)
+                Text(txt(R.string.s_favorites), style = MaterialTheme.typography.headlineLargeEmphasized)
                 Text(
                     textoCantidad(lista.size),
                     style = MaterialTheme.typography.bodyLarge,
@@ -53,9 +53,9 @@ fun PantallaFavoritos(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("Aún no tienes favoritos", style = MaterialTheme.typography.titleLargeEmphasized)
+                            Text(txt(R.string.s_no_favorites_yet), style = MaterialTheme.typography.titleLargeEmphasized)
                             Text(
-                                "Abre una foto o video y toca el corazón.",
+                                txt(R.string.s_open_a_photo_or_video_and_ta),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }

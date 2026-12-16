@@ -41,11 +41,11 @@ object IconoApp {
 
     // El primero es el predeterminado (el del manifest viene habilitado).
     val OPCIONES = listOf(
-        Opcion("Blanco", "IconoBlanco", R.drawable.ic_vista_blanco),
-        Opcion("Negro", "IconoNegro", R.drawable.ic_vista_negro),
-        Opcion("Azul", "IconoAzul", R.drawable.ic_vista_azul),
-        Opcion("Rosa", "IconoRosa", R.drawable.ic_vista_rosa),
-        Opcion("Noche", "IconoNoche", R.drawable.ic_vista_noche)
+        Opcion(txt(R.string.s_white), "IconoBlanco", R.drawable.ic_vista_blanco),
+        Opcion(txt(R.string.s_black), "IconoNegro", R.drawable.ic_vista_negro),
+        Opcion(txt(R.string.s_blue), "IconoAzul", R.drawable.ic_vista_azul),
+        Opcion(txt(R.string.s_pink), "IconoRosa", R.drawable.ic_vista_rosa),
+        Opcion(txt(R.string.s_night), "IconoNoche", R.drawable.ic_vista_noche)
     )
 
     private fun componente(ctx: Context, o: Opcion) = ComponentName(ctx, "com.kuzeai.galeriatelegram.${o.alias}")
@@ -107,7 +107,7 @@ internal fun SelectorIcono() {
         }
     }
     Text(
-        "El cambio puede tardar unos segundos en verse en la pantalla de inicio y en algunos teléfonos la app se cierra al aplicarlo.",
+        txt(R.string.s_the_change_may_take_a_few_se),
         style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant
     )
 }

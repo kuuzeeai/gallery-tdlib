@@ -51,31 +51,31 @@ fun PanelSubida() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (!permiso) {
             Text(
-                "Para subir tus fotos y videos, la app necesita ver tu galería y mostrar una notificación. Elige «Permitir todo».",
+                txt(R.string.s_to_upload_your_photos_and_vi),
                 style = MaterialTheme.typography.bodyLarge
             )
             Button(
                 onClick = { pedir.launch(permisosAPedir()) },
                 shapes = androidx.compose.material3.ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-            ) { Text("Dar permiso") }
+            ) { Text(txt(R.string.s_grant_permission)) }
         } else {
             if (p.total > 0) {
                 androidx.compose.material3.LinearWavyProgressIndicator(
                     progress = { p.subidos.toFloat() / p.total },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Subidos ${p.subidos} de ${p.total}", style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.s_uploaded_0_of_1, p.subidos, p.total), style = MaterialTheme.typography.titleMedium)
             }
             if (p.errores > 0) {
-                Text("Con error: ${p.errores}", style = MaterialTheme.typography.bodyMedium)
+                Text(txt(R.string.s_failed_0, p.errores), style = MaterialTheme.typography.bodyMedium)
             }
             if (p.actual.isNotEmpty()) {
-                Text("Subiendo: ${p.actual}", style = MaterialTheme.typography.bodyMedium)
+                Text(txt(R.string.s_uploading_0, p.actual), style = MaterialTheme.typography.bodyMedium)
             }
             p.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Text(
-                "Sigue subiendo aunque salgas de la app. Mejor con Wi-Fi.",
+                txt(R.string.s_keeps_uploading_even_if_you),
                 style = MaterialTheme.typography.bodySmall
             )
             Button(
@@ -84,7 +84,7 @@ fun PanelSubida() {
                 },
                 shapes = androidx.compose.material3.ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-            ) { Text(if (p.corriendo) "Pausar" else "Subir todo") }
+            ) { Text(if (p.corriendo) txt(R.string.s_pause) else txt(R.string.s_upload_all)) }
         }
     }
 }

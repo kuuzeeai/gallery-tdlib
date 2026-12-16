@@ -138,12 +138,12 @@ class TrabajoSubida(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         val app = applicationContext
         val m = app.getSystemService(NotificationManager::class.java)
         m.createNotificationChannel(
-            NotificationChannel("subida", "Subida a Telegram", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel("subida", txt(R.string.s_upload_to_telegram), NotificationManager.IMPORTANCE_LOW)
         )
         val n: Notification = Notification.Builder(app, "subida")
             .setSmallIcon(android.R.drawable.stat_sys_upload)
             .setContentTitle("Gallery")
-            .setContentText("Subiendo archivos nuevos…")
+            .setContentText(txt(R.string.s_uploading_new_files))
             .setOngoing(true)
             .build()
         return if (Build.VERSION.SDK_INT >= 29) {
@@ -185,7 +185,7 @@ fun PanelAutomatico() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Subir automáticamente lo nuevo",
+                txt(R.string.s_upload_new_items_automatical),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -203,7 +203,7 @@ fun PanelAutomatico() {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Solo con Wi-Fi",
+                txt(R.string.s_wi_fi_only),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f)
             )
@@ -216,7 +216,7 @@ fun PanelAutomatico() {
             )
         }
         Text(
-            "Sube todas tus fotos y videos, y detecta los nuevos para subirlos solo, sin abrir la app. Se suben archivos de hasta 2 GB (el límite de Telegram).",
+            txt(R.string.s_uploads_all_your_photos_and),
             style = MaterialTheme.typography.bodySmall
         )
     }

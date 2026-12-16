@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    androidResources { generateLocaleConfig = true }
     namespace = "com.kuzeai.galeriatelegram"
     compileSdk = 37
 

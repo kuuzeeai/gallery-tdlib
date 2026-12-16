@@ -74,7 +74,7 @@ fun PanelCarpetas() {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         Text(
-            "Elige qué carpetas del teléfono NO se suben nunca de forma automática.",
+            txt(R.string.s_choose_which_phone_folders_a),
             style = MaterialTheme.typography.bodyLarge
         )
         FilledTonalButton(
@@ -89,13 +89,13 @@ fun PanelCarpetas() {
             enabled = !buscando,
             shapes = androidx.compose.material3.ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-        ) { Text(if (buscando) "Buscando…" else if (lista == null) "Ver mis carpetas" else "Actualizar lista") }
+        ) { Text(if (buscando) txt(R.string.s_searching) else if (lista == null) txt(R.string.s_see_my_folders) else txt(R.string.s_refresh_list)) }
 
         val l = lista
         if (l != null) {
             if (l.isEmpty()) {
                 Text(
-                    "No encontré carpetas con fotos o videos. Revisa que la app tenga permiso para ver tu galería.",
+                    txt(R.string.s_no_folders_with_photos_or_vi),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -105,9 +105,9 @@ fun PanelCarpetas() {
                     Column(Modifier.weight(1f)) {
                         Text(File(f.ruta).name, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            (if (f.cantidad == 1) "1 archivo" else "${f.cantidad} archivos") +
+                            (if (f.cantidad == 1) txt(R.string.s_1_file) else txt(R.string.s_0_files, f.cantidad)) +
                                 " · " + f.ruta.removePrefix("/storage/emulated/0/") +
-                                if (ignorada) " · Ignorada" else "",
+                                if (ignorada) txt(R.string.s_ignored) else "",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -124,7 +124,7 @@ fun PanelCarpetas() {
                 }
             }
             Text(
-                "Interruptor activado = esa carpeta se ignora. Lo que ya se subió antes se queda en tu canal.",
+                txt(R.string.s_switch_on_that_folder_is_ign),
                 style = MaterialTheme.typography.bodySmall
             )
         }

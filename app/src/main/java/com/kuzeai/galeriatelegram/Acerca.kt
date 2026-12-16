@@ -65,17 +65,17 @@ internal fun PantallaAcerca(alCerrar: () -> Unit, cerrarSesion: suspend () -> St
     var trabajando by remember { mutableStateOf(false) }
     var fallo by remember { mutableStateOf<String?>(null) }
     PantallaAjuste(
-        "Acerca de", "Gallery · versión ${BuildConfig.VERSION_NAME}",
+        txt(R.string.s_about), txt(R.string.s_gallery_version_0, BuildConfig.VERSION_NAME),
         R.drawable.ic_info, MaterialShapes.Cookie9Sided.toShape(), alCerrar
     ) {
-        SeccionAjuste("Aplicación") {
-            FilaAcerca(R.drawable.ic_info, "Gallery", "Versión ${BuildConfig.VERSION_NAME}")
-            FilaAcerca(R.drawable.ic_compartir, "Código en GitHub", "kuuzeeai/gallery-tdlib · dale una estrella para apoyar") {
+        SeccionAjuste(txt(R.string.s_app)) {
+            FilaAcerca(R.drawable.ic_info, "Gallery", txt(R.string.s_version_0, BuildConfig.VERSION_NAME))
+            FilaAcerca(R.drawable.ic_compartir, txt(R.string.s_code_on_github), txt(R.string.s_kuuzeeai_gallery_tdlib_give)) {
                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
             }
         }
-        SeccionAjuste("Cuenta", indice = 1) {
-            FilaAcerca(R.drawable.ic_cerrar, "Cerrar sesión", "Sube tu copia y sale de esta cuenta", peligro = true) {
+        SeccionAjuste(txt(R.string.s_account), indice = 1) {
+            FilaAcerca(R.drawable.ic_cerrar, txt(R.string.s_sign_out), txt(R.string.s_uploads_your_backup_and_leav), peligro = true) {
                 fallo = null
                 confirmar = true
             }
@@ -85,18 +85,18 @@ internal fun PantallaAcerca(alCerrar: () -> Unit, cerrarSesion: suspend () -> St
     if (confirmar) {
         DialogoApp(
             onDismissRequest = { if (!trabajando) confirmar = false },
-            title = { Text("Cerrar sesión") },
+            title = { Text(txt(R.string.s_sign_out)) },
             text = {
                 if (trabajando) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator()
-                        Text("Subiendo tu copia…")
+                        Text(txt(R.string.s_uploading_your_backup))
                     }
                 } else {
                     Text(
-                        "Primero se sube tu copia a tu canal (favoritos, álbumes, privada, papelera, perfil y ajustes). " +
-                            "Después se cierra la sesión y se borran los datos de este teléfono. " +
-                            "Tus fotos y videos siguen en tu canal, y al volver a entrar todo se restaura."
+                        txt(R.string.s_first_your_backup_is_uploade) +
+                            txt(R.string.s_then_you_are_signed_out_and) +
+                            txt(R.string.s_your_photos_and_videos_stay)
                     )
                 }
             },
@@ -114,9 +114,9 @@ internal fun PantallaAcerca(alCerrar: () -> Unit, cerrarSesion: suspend () -> St
                             }
                         }
                     }
-                ) { Text("Cerrar sesión", color = c.error) }
+                ) { Text(txt(R.string.s_sign_out), color = c.error) }
             },
-            dismissButton = { TextButton(enabled = !trabajando, onClick = { confirmar = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(enabled = !trabajando, onClick = { confirmar = false }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 }

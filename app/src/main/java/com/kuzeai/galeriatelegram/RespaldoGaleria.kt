@@ -57,7 +57,7 @@ private suspend fun guardar(ctx: Context, e: Elemento, ruta: String): Boolean =
             }
             val uri = ctx.contentResolver.insert(coleccion(e), valores) ?: return@withContext false
             creado = uri
-            val salida = ctx.contentResolver.openOutputStream(uri) ?: throw IOException("sin salida")
+            val salida = ctx.contentResolver.openOutputStream(uri) ?: throw IOException(txt(R.string.s_no_output))
             salida.use { out -> File(ruta).inputStream().use { it.copyTo(out, 256 * 1024) } }
             // Se registra como ya subido (no se vuelve a subir) y protegido de «Liberar espacio»
             val id = ContentUris.parseId(uri)
@@ -75,7 +75,7 @@ private suspend fun guardar(ctx: Context, e: Elemento, ruta: String): Boolean =
 
 internal suspend fun bajarAGaleria(ctx: Context, c: TdlClient, items: List<Elemento>) {
     if (Build.VERSION.SDK_INT < 29) {
-        Respaldo.aviso("Necesita Android 10 o superior. Usa la opción .zip")
+        Respaldo.aviso(txt(R.string.s_needs_android_10_or_later_us))
         return
     }
     var ok = 0
@@ -100,9 +100,9 @@ internal suspend fun bajarAGaleria(ctx: Context, c: TdlClient, items: List<Eleme
         }
         Respaldo.estado.update { it.copy(hechos = ok + omitidos, errores = errores) }
         if (seguidos >= 5) {
-            Respaldo.aviso("Se detuvo: demasiados errores seguidos (¿sin espacio o sin red?)")
+            Respaldo.aviso(txt(R.string.s_stopped_too_many_errors_in_a))
             return
         }
     }
-    Respaldo.aviso("Terminado: $ok descargados, $omitidos ya estaban, $errores con error")
+    Respaldo.aviso(txt(R.string.s_finished_0_downloaded_1_alre, ok, omitidos, errores))
 }

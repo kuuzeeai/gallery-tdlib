@@ -58,13 +58,13 @@ fun Ajustes(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
-            title = { Text("Ajustes", style = MaterialTheme.typography.headlineLargeEmphasized) },
+            title = { Text(txt(R.string.s_settings), style = MaterialTheme.typography.headlineLargeEmphasized) },
             navigationIcon = {
                 FilledTonalIconButton(
                     onClick = alVolver,
                     modifier = Modifier.padding(start = 8.dp).size(52.dp)
                 ) {
-                    Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                    Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
             },
             actions = {
@@ -72,7 +72,7 @@ fun Ajustes(
                     onClick = { alAbrir("acerca") },
                     modifier = Modifier.padding(end = 8.dp).size(52.dp)
                 ) {
-                    Icon(painterResource(R.drawable.ic_info), contentDescription = "Acerca de")
+                    Icon(painterResource(R.drawable.ic_info), contentDescription = txt(R.string.s_about))
                 }
             },
             scrollBehavior = scroll
@@ -86,14 +86,14 @@ fun Ajustes(
         ) {
             TarjetaPerfilAjustes { alAbrir("perfil") }
 
-            TituloSeccion("Respaldo")
-            FilaAbrir("Copia de seguridad", "Subida automática y descargas", R.drawable.ic_nube,
+            TituloSeccion(txt(R.string.s_backup2))
+            FilaAbrir(txt(R.string.s_backup), txt(R.string.s_automatic_upload_and_downloa), R.drawable.ic_nube,
                 MaterialShapes.Cookie9Sided.toShape()) { alAbrir("copia") }
 
-            TituloSeccion("Personalizar")
-            FilaAbrir("Apariencia", "Tema, paleta, fondo e icono", R.drawable.ic_galeria,
+            TituloSeccion(txt(R.string.s_customize))
+            FilaAbrir(txt(R.string.s_appearance), txt(R.string.s_theme_palette_background_and), R.drawable.ic_galeria,
                 MaterialShapes.Sunny.toShape()) { alAbrir("apariencia") }
-            FilaAbrir("Reproducción", "Video y gestos del visor", R.drawable.ic_play,
+            FilaAbrir(txt(R.string.s_playback), txt(R.string.s_video_and_viewer_gestures), R.drawable.ic_play,
                 MaterialShapes.Cookie12Sided.toShape()) { alAbrir("reproduccion") }
         }
     }

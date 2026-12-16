@@ -19,7 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-internal fun textoCantidad(n: Int) = if (n == 1) "1 elemento" else "$n elementos"
+internal fun textoCantidad(n: Int) = if (n == 1) txt(R.string.s_1_item) else txt(R.string.s_0_items, n)
 
 /** Sección Álbumes: lista de álbumes con portada de 4 miniaturas y, al entrar, su contenido. */
 @Composable
@@ -132,8 +132,8 @@ private fun ListaAlbumes(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
-            title = { Text("Álbumes", style = MaterialTheme.typography.headlineLargeEmphasized) },
-            subtitle = { Text(if (nombres.size == 1) "1 álbum" else "${nombres.size} álbumes") },
+            title = { Text(txt(R.string.s_albums), style = MaterialTheme.typography.headlineLargeEmphasized) },
+            subtitle = { Text(if (nombres.size == 1) txt(R.string.s_1_album) else txt(R.string.s_0_albums, nombres.size)) },
             scrollBehavior = scroll
         )
         LazyVerticalGrid(
@@ -157,12 +157,12 @@ private fun ListaAlbumes(
                 BurbujasColeccion(
                     orden = ordenBurbujas,
                     burbujas = mapOf(
-                        "favoritos" to DatosBurbuja(R.drawable.ic_corazon_lleno, "Favoritos", alFavoritos),
-                        "capturas" to DatosBurbuja(R.drawable.ic_captura, "Capturas", alCapturas),
-                        "privada" to DatosBurbuja(R.drawable.ic_candado, "Carpeta privada", alPrivada),
-                        "papelera" to DatosBurbuja(R.drawable.ic_borrar, "Papelera", alPapelera),
-                        "almacen" to DatosBurbuja(R.drawable.ic_almacen, "Almacenamiento", alAlmacen),
-                        "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, "Ajustes", alAjustes)
+                        "favoritos" to DatosBurbuja(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), alFavoritos),
+                        "capturas" to DatosBurbuja(R.drawable.ic_captura, txt(R.string.s_screenshots), alCapturas),
+                        "privada" to DatosBurbuja(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
+                        "papelera" to DatosBurbuja(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
+                        "almacen" to DatosBurbuja(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
+                        "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
                     ),
                     alOrdenar = alOrdenarBurbujas,
                     modifier = Modifier.padding(top = 4.dp)
@@ -173,22 +173,22 @@ private fun ListaAlbumes(
     if (creando) {
         DialogoApp(
             onDismissRequest = { creando = false },
-            title = { Text("Crear álbum") },
+            title = { Text(txt(R.string.s_create_album)) },
             text = {
                 OutlinedTextField(
                     value = nombre,
                     onValueChange = { nombre = it },
                     singleLine = true,
-                    label = { Text("Nombre del álbum") }
+                    label = { Text(txt(R.string.s_album_name)) }
                 )
             },
             confirmButton = {
                 TextButton(
                     enabled = nombre.isNotBlank(),
                     onClick = { alCrear(nombre.trim()); creando = false }
-                ) { Text("Crear") }
+                ) { Text(txt(R.string.s_create)) }
             },
-            dismissButton = { TextButton(onClick = { creando = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { creando = false }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 }
@@ -292,7 +292,7 @@ private fun TarjetaCrear(alTocar: () -> Unit) {
             }
         }
         Text(
-            "Crear álbum",
+            txt(R.string.s_create_album),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(start = 4.dp, top = 8.dp)
         )
@@ -346,18 +346,18 @@ private fun DetalleAlbum(
                     onClick = atras,
                     modifier = Modifier.padding(start = 8.dp).size(52.dp)
                 ) {
-                    Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                    Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
             },
             actions = {
                 IconButton(onClick = alAgregar) {
-                    Icon(painterResource(R.drawable.ic_agregar), contentDescription = "Agregar al álbum")
+                    Icon(painterResource(R.drawable.ic_agregar), contentDescription = txt(R.string.s_add_to_album))
                 }
                 IconButton(onClick = { texto = nombre; dialogo = 1 }) {
-                    Icon(painterResource(R.drawable.ic_editar), contentDescription = "Renombrar álbum")
+                    Icon(painterResource(R.drawable.ic_editar), contentDescription = txt(R.string.s_rename_album))
                 }
                 IconButton(onClick = { dialogo = 2 }) {
-                    Icon(painterResource(R.drawable.ic_borrar), contentDescription = "Eliminar álbum")
+                    Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_album2))
                 }
             },
             scrollBehavior = scroll
@@ -369,9 +369,9 @@ private fun DetalleAlbum(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Álbum vacío", style = MaterialTheme.typography.titleLargeEmphasized)
+                    Text(txt(R.string.s_empty_album), style = MaterialTheme.typography.titleLargeEmphasized)
                     Text(
-                        "Toca + para agregar fotos y videos de tu galería.",
+                        txt(R.string.s_tap_to_add_photos_and_videos),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -395,33 +395,33 @@ private fun DetalleAlbum(
     if (dialogo == 1) {
         DialogoApp(
             onDismissRequest = { dialogo = 0 },
-            title = { Text("Renombrar álbum") },
+            title = { Text(txt(R.string.s_rename_album)) },
             text = {
                 OutlinedTextField(
                     value = texto,
                     onValueChange = { texto = it },
                     singleLine = true,
-                    label = { Text("Nombre del álbum") }
+                    label = { Text(txt(R.string.s_album_name)) }
                 )
             },
             confirmButton = {
                 TextButton(
                     enabled = texto.isNotBlank(),
                     onClick = { dialogo = 0; alRenombrar(texto.trim()) }
-                ) { Text("Guardar") }
+                ) { Text(txt(R.string.s_save)) }
             },
-            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text(txt(R.string.s_cancel)) } }
         )
     }
     if (dialogo == 2) {
         DialogoApp(
             onDismissRequest = { dialogo = 0 },
-            title = { Text("¿Eliminar álbum?") },
-            text = { Text("Se elimina el álbum «$nombre». Las fotos y los videos no se borran.") },
+            title = { Text(txt(R.string.s_delete_album)) },
+            text = { Text(txt(R.string.s_the_album_0_will_be_deleted, nombre)) },
             confirmButton = {
-                TextButton(onClick = { dialogo = 0; alEliminar() }) { Text("Eliminar") }
+                TextButton(onClick = { dialogo = 0; alEliminar() }) { Text(txt(R.string.s_delete)) }
             },
-            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 

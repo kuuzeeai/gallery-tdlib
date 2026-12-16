@@ -23,7 +23,7 @@ private const val MAX_ENTRADAS = 60_000
 
 private fun nombreUnico(e: Elemento, usados: MutableSet<String>): String {
     val limpio = e.nombre.replace('/', '_').replace('\\', '_').ifBlank { "archivo" }
-    val dir = if (e.esVideo) "Videos" else "Fotos"
+    val dir = if (e.esVideo) txt(R.string.s_videos) else txt(R.string.s_photos)
     val base = limpio.substringBeforeLast('.', limpio)
     val ext = limpio.substringAfterLast('.', "")
     var nombre = "$dir/$limpio"
@@ -64,9 +64,9 @@ internal suspend fun bajarAZip(ctx: Context, c: TdlClient, items: List<Elemento>
                     parte++
                     val doc = DocumentsContract.createDocument(
                         cr, raiz, "application/zip", "TeleGaleria_${sello}_parte$parte.zip"
-                    ) ?: throw IOException("No se pudo crear el .zip en esa carpeta")
+                    ) ?: throw IOException(txt(R.string.s_could_not_create_the_zip_in))
                     val out = cr.openOutputStream(doc)
-                        ?: throw IOException("No se pudo escribir en esa carpeta")
+                        ?: throw IOException(txt(R.string.s_could_not_write_to_that_fold))
                     val nuevo = ZipOutputStream(BufferedOutputStream(out, 256 * 1024))
                     nuevo.setLevel(Deflater.NO_COMPRESSION)
                     zip = nuevo
@@ -90,12 +90,12 @@ internal suspend fun bajarAZip(ctx: Context, c: TdlClient, items: List<Elemento>
             Limpieza.borrarSeguro(c, e.fileId)
             Respaldo.estado.update { it.copy(hechos = ok, errores = errores) }
             if (seguidos >= 5) {
-                Respaldo.aviso("Se detuvo: demasiados errores seguidos (¿sin red?)")
+                Respaldo.aviso(txt(R.string.s_stopped_too_many_errors_in_a2))
                 return
             }
         }
     } finally {
         try { zip?.close() } catch (_: Exception) {}
     }
-    Respaldo.aviso("Terminado: $ok guardados en $parte archivo(s) .zip, $errores con error")
+    Respaldo.aviso(txt(R.string.s_finished_0_saved_in_1_zip_fi, ok, parte, errores))
 }

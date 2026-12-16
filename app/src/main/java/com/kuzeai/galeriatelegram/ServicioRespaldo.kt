@@ -29,7 +29,7 @@ class ServicioRespaldo : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         crearCanal()
-        val inicial = construir("Preparando…", 0, 0, true)
+        val inicial = construir(txt(R.string.s_preparing), 0, 0, true)
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(ID, inicial, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -42,9 +42,9 @@ class ServicioRespaldo : Service() {
                 val actualizar = launch {
                     Respaldo.estado.collect { p ->
                         val texto = if (p.total > 0) {
-                            "Descargados ${p.hechos} de ${p.total}"
+                            txt(R.string.s_downloaded_0_of_1, p.hechos, p.total)
                         } else {
-                            p.mensaje ?: "Preparando…"
+                            p.mensaje ?: txt(R.string.s_preparing)
                         }
                         notificar(construir(texto, p.total, p.hechos, true))
                     }
@@ -52,7 +52,7 @@ class ServicioRespaldo : Service() {
                 Respaldo.esperar()
                 actualizar.cancel()
                 val fin = Respaldo.estado.value
-                notificar(construir(fin.mensaje ?: "Terminado", 0, 0, false))
+                notificar(construir(fin.mensaje ?: txt(R.string.s_finished), 0, 0, false))
                 stopForeground(STOP_FOREGROUND_DETACH)
                 stopSelf()
             }
@@ -76,7 +76,7 @@ class ServicioRespaldo : Service() {
 
     private fun crearCanal() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CANAL, "Descarga total", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CANAL, txt(R.string.s_total_download), NotificationManager.IMPORTANCE_LOW)
         )
     }
 

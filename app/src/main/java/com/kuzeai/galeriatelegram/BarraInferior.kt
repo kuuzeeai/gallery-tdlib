@@ -67,8 +67,8 @@ fun BarraInferior(
                 horizontalArrangement = Arrangement.spacedBy(3.42.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Pestana(R.drawable.ic_galeria, "Galería", seleccion == 0) { alElegir(0) }
-                Pestana(R.drawable.ic_album, "Álbumes", seleccion == 1) { alElegir(1) }
+                Pestana(R.drawable.ic_galeria, txt(R.string.s_gallery), seleccion == 0) { alElegir(0) }
+                Pestana(R.drawable.ic_album, txt(R.string.s_albums), seleccion == 1) { alElegir(1) }
                 // Favoritos ya no está en la barra: se entra desde Álbumes
             }
         }
@@ -96,7 +96,7 @@ fun BarraInferior(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painterResource(R.drawable.ic_buscar),
-                        contentDescription = "Buscar",
+                        contentDescription = txt(R.string.s_search),
                         modifier = Modifier.size(20.52.dp)
                     )
                 }

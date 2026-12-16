@@ -21,14 +21,14 @@ internal fun agruparPorDia(lista: List<ItemGaleria>): List<GrupoDia> {
 
 /** «Hoy», «Ayer» o «Miércoles 12 de noviembre» (con el año si no es el actual). */
 internal fun tituloDia(dia: LocalDate, hoy: LocalDate = LocalDate.now()): String {
-    if (dia == hoy) return "Hoy"
-    if (dia == hoy.minusDays(1)) return "Ayer"
-    val patron = if (dia.year == hoy.year) "EEEE d 'de' MMMM" else "EEEE d 'de' MMMM 'de' yyyy"
-    return dia.format(DateTimeFormatter.ofPattern(patron, Locale("es")))
+    if (dia == hoy) return txt(R.string.s_today)
+    if (dia == hoy.minusDays(1)) return txt(R.string.s_yesterday)
+    val patron = if (dia.year == hoy.year) txt(R.string.s_eeee_mmmm_d) else txt(R.string.s_eeee_mmmm_d_yyyy)
+    return dia.format(DateTimeFormatter.ofPattern(patron, Locale(txt(R.string.lang))))
         .replaceFirstChar { it.uppercase() }
 }
 
 /** «Noviembre 2026»: lo que muestra la barra al arrastrarla. */
 internal fun etiquetaMes(dia: LocalDate): String =
-    dia.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("es")))
+    dia.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale(txt(R.string.lang))))
         .replaceFirstChar { it.uppercase() }

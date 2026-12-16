@@ -172,7 +172,7 @@ internal fun EditorPerfil(
             contentAlignment = Alignment.Center
         ) {
             if (foto != null) {
-                Image(foto.asImageBitmap(), "Foto de perfil", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Image(foto.asImageBitmap(), txt(R.string.s_profile_photo), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
                 Text(inicial, style = MaterialTheme.typography.displayMedium, color = c.onPrimaryContainer)
             }
@@ -186,7 +186,7 @@ internal fun EditorPerfil(
         OutlinedTextField(
             value = nombre,
             onValueChange = { if (it.length <= 30) alNombre(it) },
-            label = { Text("Tu nombre") },
+            label = { Text(txt(R.string.s_your_name)) },
             singleLine = true,
             shape = RoundedCornerShape(24.dp),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
@@ -287,31 +287,31 @@ internal fun PantallaBienvenida(modo: Int, alTerminar: () -> Unit) {
                     TextButton(onClick = {
                         if (modo == 0) PerfilLocal.marcarIntro(ctx) else PerfilLocal.marcarBienvenida(ctx)
                         alTerminar()
-                    }) { Text("Omitir") }
+                    }) { Text(txt(R.string.s_skip)) }
                 }
             }
             HorizontalPager(pager, Modifier.weight(1f)) { pagina ->
                 when (ids[pagina]) {
                     0 -> PaginaTexto(
                         R.drawable.ic_galeria, MaterialShapes.Sunny.toShape(),
-                        "Tu galería privada",
-                        "Tus fotos y videos viven en tu propio canal de Telegram. Solo tú los ves."
+                        txt(R.string.s_your_private_gallery),
+                        txt(R.string.s_your_photos_and_videos_live)
                     )
                     1 -> PaginaTexto(
                         R.drawable.ic_nube, MaterialShapes.Cookie9Sided.toShape(),
-                        "Todo se respalda solo",
-                        "Si cambias de teléfono, al iniciar sesión vuelve todo."
+                        txt(R.string.s_everything_is_backed_up),
+                        txt(R.string.s_if_you_change_phones_everyth)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            FilaInfo(R.drawable.ic_corazon, "Favoritos y álbumes", "Se suben solos a tu canal", 3)
-                            FilaInfo(R.drawable.ic_candado, "Carpeta privada", "Protegida con tu clave", 4)
-                            FilaInfo(R.drawable.ic_editar, "Tu perfil", "Foto y nombre también se guardan", 5)
+                            FilaInfo(R.drawable.ic_corazon, txt(R.string.s_favorites_and_albums), txt(R.string.s_uploaded_to_your_channel), 3)
+                            FilaInfo(R.drawable.ic_candado, txt(R.string.s_private_folder), txt(R.string.s_protected_with_your_password), 4)
+                            FilaInfo(R.drawable.ic_editar, txt(R.string.s_your_profile), txt(R.string.s_photo_and_name_are_saved_too), 5)
                         }
                     }
                     else -> PaginaTexto(
                         R.drawable.ic_editar, MaterialShapes.Cookie12Sided.toShape(),
-                        "Hazla tuya",
-                        "Elige tu foto y tu nombre. Puedes cambiarlos después en Ajustes."
+                        txt(R.string.s_make_it_yours),
+                        txt(R.string.s_choose_your_photo_and_name_y)
                     ) {
                         Surface(shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().aparece(3)) {
                             EditorPerfil(
@@ -341,7 +341,7 @@ internal fun PantallaBienvenida(modo: Int, alTerminar: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp).height(56.dp)
             ) {
-                Text(if (pager.currentPage < paginas - 1) "Siguiente" else if (modo == 0) "Comenzar" else "Empezar", style = MaterialTheme.typography.titleMedium)
+                Text(if (pager.currentPage < paginas - 1) txt(R.string.s_next) else if (modo == 0) txt(R.string.s_get_started) else txt(R.string.s_start2), style = MaterialTheme.typography.titleMedium)
             }
         }
     }

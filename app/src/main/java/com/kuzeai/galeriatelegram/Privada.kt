@@ -184,8 +184,8 @@ fun PantallaPrivada(
                 alEnviar = { clave, repetida ->
                     if (!tieneClave) {
                         when {
-                            clave.isEmpty() -> "Escribe una contraseña"
-                            clave != repetida -> "Las contraseñas no coinciden"
+                            clave.isEmpty() -> txt(R.string.s_type_a_password)
+                            clave != repetida -> txt(R.string.s_passwords_don_t_match)
                             else -> {
                                 Privada.definirClave(ctx, clave)
                                 tieneClave = true
@@ -197,7 +197,7 @@ fun PantallaPrivada(
                         desbloqueada = true
                         null
                     } else {
-                        "Contraseña incorrecta"
+                        txt(R.string.s_wrong_password2)
                     }
                 },
                 alCerrar = alCerrar
@@ -269,14 +269,14 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
         Icon(painterResource(R.drawable.ic_candado), contentDescription = null, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(16.dp))
         Text(
-            if (nueva) "Crea tu carpeta privada" else "Carpeta privada",
+            if (nueva) txt(R.string.s_create_your_private_folder) else txt(R.string.s_private_folder),
             style = MaterialTheme.typography.titleLargeEmphasized
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (nueva) "Elige una contraseña. Puede ser lo que quieras, de cualquier largo. " +
-                "Si la olvidas no se puede recuperar."
-            else "Escribe tu contraseña para entrar.",
+            if (nueva) txt(R.string.s_choose_a_password_anything_y) +
+                txt(R.string.s_if_you_forget_it_it_can_t_be)
+            else txt(R.string.s_type_your_password_to_enter),
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(20.dp))
@@ -284,10 +284,10 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
             valor = clave,
             foco = pedirFoco,
             alCambiar = { clave = it; error = null },
-            etiqueta = "Contraseña",
+            etiqueta = txt(R.string.s_password),
             fondo = MaterialTheme.colorScheme.surfaceContainerHigh,
             transformacion = transformacion,
-            extremo = { TextButton(onClick = { ver = !ver }) { Text(if (ver) "Ocultar" else "Ver") } },
+            extremo = { TextButton(onClick = { ver = !ver }) { Text(if (ver) txt(R.string.s_hide) else txt(R.string.s_view)) } },
             accion = if (nueva) ImeAction.Next else ImeAction.Done,
             alAccion = if (nueva) siguiente else enviar
         )
@@ -298,7 +298,7 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
                 alCambiar = { repetir = it; error = null },
                 accion = ImeAction.Done,
                 alAccion = enviar,
-                etiqueta = "Repite la contraseña",
+                etiqueta = txt(R.string.s_repeat_the_password),
                 fondo = MaterialTheme.colorScheme.surfaceContainerHigh,
                 transformacion = transformacion
             )
@@ -309,9 +309,9 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
         }
         Spacer(Modifier.height(20.dp))
         FilledTonalButton(onClick = { error = alEnviar(clave, repetir) }) {
-            Text(if (nueva) "Guardar y entrar" else "Entrar")
+            Text(if (nueva) txt(R.string.s_save_and_enter) else txt(R.string.s_enter))
         }
-        TextButton(onClick = alCerrar) { Text("Cancelar") }
+        TextButton(onClick = alCerrar) { Text(txt(R.string.s_cancel)) }
     }
 }
 
@@ -348,7 +348,7 @@ private fun ContenidoPrivada(
                 verticalAlignment = Alignment.Top
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Privada", style = MaterialTheme.typography.headlineLargeEmphasized)
+                    Text(txt(R.string.s_private), style = MaterialTheme.typography.headlineLargeEmphasized)
                     Text(
                         textoCantidad(lista.size),
                         style = MaterialTheme.typography.bodyLarge,
@@ -358,7 +358,7 @@ private fun ContenidoPrivada(
                 FilledTonalIconButton(onClick = { cambiarClave = true }, modifier = Modifier.size(44.46.dp)) {
                     Icon(
                         painterResource(R.drawable.ic_ajustes),
-                        contentDescription = "Cambiar contraseña",
+                        contentDescription = txt(R.string.s_change_password),
                         modifier = Modifier.size(20.52.dp)
                     )
                 }
@@ -366,7 +366,7 @@ private fun ContenidoPrivada(
                 FilledTonalIconButton(onClick = { agregando = true }, modifier = Modifier.size(44.46.dp)) {
                     Icon(
                         painterResource(R.drawable.ic_agregar),
-                        contentDescription = "Agregar de la galería",
+                        contentDescription = txt(R.string.s_add_from_gallery),
                         modifier = Modifier.size(20.52.dp)
                     )
                 }
@@ -374,7 +374,7 @@ private fun ContenidoPrivada(
                 FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(44.46.dp)) {
                     Icon(
                         painterResource(R.drawable.ic_candado),
-                        contentDescription = "Bloquear y salir",
+                        contentDescription = txt(R.string.s_lock_and_exit),
                         modifier = Modifier.size(20.52.dp)
                     )
                 }
@@ -390,9 +390,9 @@ private fun ContenidoPrivada(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("Aquí no hay nada todavía", style = MaterialTheme.typography.titleLargeEmphasized)
+                            Text(txt(R.string.s_nothing_here_yet), style = MaterialTheme.typography.titleLargeEmphasized)
                             Text(
-                                "Toca + para mover fotos y videos de tu galería a esta carpeta.",
+                                txt(R.string.s_tap_to_move_photos_and_video),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -413,8 +413,8 @@ private fun ContenidoPrivada(
                         alCambiarPrivados(privados - sacados.map { it.id }.toSet())
                         Toast.makeText(
                             ctx,
-                            if (sacados.size == 1) "Sacado de la carpeta privada"
-                            else "${sacados.size} sacados de la carpeta privada",
+                            if (sacados.size == 1) txt(R.string.s_removed_from_private_folder)
+                            else txt(R.string.s_0_removed_from_private_folde, sacados.size),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -457,7 +457,7 @@ private fun ContenidoPrivada(
                 agregando = false
                 Toast.makeText(
                     ctx,
-                    if (ids.size == 1) "Movido a la carpeta privada" else "${ids.size} movidos a la carpeta privada",
+                    if (ids.size == 1) txt(R.string.s_moved_to_private_folder) else txt(R.string.s_0_moved_to_private_folder, ids.size),
                     Toast.LENGTH_SHORT
                 ).show()
             },
@@ -470,19 +470,19 @@ private fun ContenidoPrivada(
         var repetida by remember { mutableStateOf("") }
         DialogoApp(
             onDismissRequest = { cambiarClave = false },
-            title = { Text("Cambiar contraseña") },
+            title = { Text(txt(R.string.s_change_password)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CampoClave(
                         valor = nueva,
                         alCambiar = { nueva = it },
-                        etiqueta = "Contraseña nueva",
+                        etiqueta = txt(R.string.s_new_password),
                         fondo = MaterialTheme.colorScheme.surfaceContainerHighest
                     )
                     CampoClave(
                         valor = repetida,
                         alCambiar = { repetida = it },
-                        etiqueta = "Repite la contraseña",
+                        etiqueta = txt(R.string.s_repeat_the_password),
                         fondo = MaterialTheme.colorScheme.surfaceContainerHighest
                     )
                 }
@@ -493,11 +493,11 @@ private fun ContenidoPrivada(
                     onClick = {
                         Privada.definirClave(ctx, nueva)
                         cambiarClave = false
-                        Toast.makeText(ctx, "Contraseña cambiada", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, txt(R.string.s_password_changed), Toast.LENGTH_SHORT).show()
                     }
-                ) { Text("Guardar") }
+                ) { Text(txt(R.string.s_save)) }
             },
-            dismissButton = { TextButton(onClick = { cambiarClave = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { cambiarClave = false }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 }
@@ -508,9 +508,9 @@ internal fun SelectorPrivada(
     elementos: List<ItemGaleria>?,
     privados: Set<Long>,
     favoritos: Set<Long>,
-    titulo: String = "Mover a privada",
-    subtitulo: String = "Toca las fotos y videos que quieras esconder.",
-    boton: String = "Mover",
+    titulo: String = txt(R.string.s_move_to_private),
+    subtitulo: String = txt(R.string.s_tap_the_photos_and_videos_yo2),
+    boton: String = txt(R.string.s_move),
     alAgregar: (Set<Long>) -> Unit,
     alCerrar: () -> Unit
 ) {
@@ -562,14 +562,14 @@ internal fun SelectorPrivada(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = alCerrar) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = "Cancelar")
+                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_cancel))
                         }
                         Text(
                             "${marcados.size}",
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f).padding(start = 4.dp)
                         )
-                        TextButton(onClick = { marcados = disponibles.map { it.id }.toSet() }) { Text("Todo") }
+                        TextButton(onClick = { marcados = disponibles.map { it.id }.toSet() }) { Text(txt(R.string.s_all)) }
                         FilledTonalButton(
                             enabled = marcados.isNotEmpty(),
                             onClick = { alAgregar(marcados) }

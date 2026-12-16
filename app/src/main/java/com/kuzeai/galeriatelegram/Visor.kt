@@ -255,7 +255,7 @@ private fun PaginaVisor(
                                     if (retomar > 0) {
                                         seekTo(retomar)
                                         Toast.makeText(
-                                            ctxPagina, "Continuando desde ${tiempo(retomar)}", Toast.LENGTH_SHORT
+                                            ctxPagina, txt(R.string.s_resuming_from_0, tiempo(retomar)), Toast.LENGTH_SHORT
                                         ).show()
                                     } else if (!automatica) seekTo(1)
                                     if (automatica) start()
@@ -342,7 +342,7 @@ private fun PaginaVisor(
         )
 
         if (fallo) {
-            Text("No se pudo abrir", color = Color.White, modifier = Modifier.align(Alignment.Center))
+            Text(txt(R.string.s_could_not_open), color = Color.White, modifier = Modifier.align(Alignment.Center))
         } else if ((item.esVideo && activa && ruta == null) || (!item.esVideo && grande == null && gifRuta == null)) {
             Column(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 140.dp),
@@ -531,7 +531,7 @@ private fun VisorInterno(
                 )
             } catch (e: Exception) {
             }
-            indicador = IndicadorGesto("Volumen  ${(volumenFrac * 100).roundToInt()} %", volumenFrac)
+            indicador = IndicadorGesto(txt(R.string.s_volume_0, (volumenFrac * 100).roundToInt()), volumenFrac)
         } else if (zona == 0) {
             brilloFrac = (brilloFrac + cambio).coerceIn(0.01f, 1f)
             ventanaRef[0]?.let { w ->
@@ -539,7 +539,7 @@ private fun VisorInterno(
                 p.screenBrightness = brilloFrac
                 w.attributes = p
             }
-            indicador = IndicadorGesto("Brillo  ${(brilloFrac * 100).roundToInt()} %", brilloFrac)
+            indicador = IndicadorGesto(txt(R.string.s_brightness_0, (brilloFrac * 100).roundToInt()), brilloFrac)
         }
     }
 
@@ -558,8 +558,8 @@ private fun VisorInterno(
         posicion = seekDestino
         val dif = (seekDestino - seekInicio) / 1000
         val texto = when (seekSalto) {
-            1 -> "Siguiente  ›"
-            -1 -> "‹  Anterior"
+            1 -> txt(R.string.s_next2)
+            -1 -> txt(R.string.s_previous)
             else -> "${tiempo(seekDestino)} / ${tiempo(duracion)}   (${if (dif >= 0) "+" else "-"}${abs(dif)} s)"
         }
         indicador = IndicadorGesto(texto, null)
@@ -790,7 +790,7 @@ private fun VisorInterno(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilledTonalIconButton(onClick = salir, modifier = Modifier.size(56.dp)) {
-                        Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                        Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Surface(
                         shape = CircleShape,
@@ -814,17 +814,17 @@ private fun VisorInterno(
                             }
                             Box {
                                 IconButton(onClick = { menu = true }) {
-                                    Icon(painterResource(R.drawable.ic_mas), contentDescription = "Más")
+                                    Icon(painterResource(R.drawable.ic_mas), contentDescription = txt(R.string.s_more))
                                 }
                                 MenuVisorExpresivo(menu, { menu = false }) {
                                     ItemMenuExpresivo(
-                                        text = { Text("Agregar al álbum") },
+                                        text = { Text(txt(R.string.s_add_to_album)) },
                                         leadingIcon = { Icon(painterResource(R.drawable.ic_almacen), null) },
                                         onClick = { menu = false; verCarpetas = true }
                                     )
                                     if (!actual.esVideo) {
                                         ItemMenuExpresivo(
-                                            text = { Text("Fondo de pantalla") },
+                                            text = { Text(txt(R.string.s_wallpaper)) },
                                             leadingIcon = { Icon(painterResource(R.drawable.ic_galeria), null) },
                                             onClick = {
                                                 menu = false
@@ -834,7 +834,7 @@ private fun VisorInterno(
                                         )
                                     }
                                     ItemMenuExpresivo(
-                                        text = { Text("Información") },
+                                        text = { Text(txt(R.string.s_information)) },
                                         leadingIcon = { Icon(painterResource(R.drawable.ic_info), null) },
                                         onClick = { menu = false; verInfo = true }
                                     )
@@ -895,7 +895,7 @@ private fun VisorInterno(
                                 }, modifier = Modifier.size(40.dp)) {
                                     Icon(
                                         painterResource(if (reproduciendo) R.drawable.ic_pausa else R.drawable.ic_play),
-                                        contentDescription = if (reproduciendo) "Pausar" else "Reproducir"
+                                        contentDescription = if (reproduciendo) txt(R.string.s_pause) else txt(R.string.s_play)
                                     )
                                 }
                                 Text(tiempo(posicion), style = MaterialTheme.typography.labelMedium)
@@ -917,7 +917,7 @@ private fun VisorInterno(
                                 }, modifier = Modifier.size(40.dp)) {
                                     Icon(
                                         painterResource(if (silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),
-                                        contentDescription = "Volumen"
+                                        contentDescription = txt(R.string.s_volume)
                                     )
                                 }
                             }
@@ -938,7 +938,7 @@ private fun VisorInterno(
                             IconButton(onClick = { alFavorito(actual) }, modifier = Modifier.size(40.dp)) {
                                 Icon(
                                     painterResource(if (esFavorito) R.drawable.ic_corazon_lleno else R.drawable.ic_corazon),
-                                    contentDescription = "Favorito",
+                                    contentDescription = txt(R.string.s_favorite),
                                     modifier = Modifier.size(22.dp),
                                     tint = if (esFavorito) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.onSecondaryContainer
@@ -950,30 +950,30 @@ private fun VisorInterno(
                                 onClick = {
                                     val objetivo = actual
                                     alcance.launch {
-                                        tarea = "Descargando"
+                                        tarea = txt(R.string.s_downloading)
                                         avance = 0f
                                         val ok = guardarEnTelefono(ctx, objetivo) { avance = it }
                                         tarea = null
                                         Toast.makeText(
                                             ctx,
                                             when {
-                                                ok -> "Guardado en el teléfono (TeleGalería)"
-                                                Build.VERSION.SDK_INT < 29 -> "Necesita Android 10 o superior"
-                                                else -> "No se pudo descargar"
+                                                ok -> txt(R.string.s_saved_to_phone_telegaler_a)
+                                                Build.VERSION.SDK_INT < 29 -> txt(R.string.s_needs_android_10_or_later)
+                                                else -> txt(R.string.s_could_not_download)
                                             },
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
                                 }
                             ) {
-                                Icon(painterResource(R.drawable.ic_descargar), contentDescription = "Descargar", modifier = Modifier.size(22.dp))
+                                Icon(painterResource(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download), modifier = Modifier.size(22.dp))
                             }
                             IconButton(
                                 enabled = tarea == null,
                                 onClick = { if (actual.esVideo) { video?.pause(); reproduciendo = false }; editando = actual },
                                 modifier = Modifier.size(40.dp)
                             ) {
-                                Icon(painterResource(R.drawable.ic_editar), contentDescription = "Editar", modifier = Modifier.size(22.dp))
+                                Icon(painterResource(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit), modifier = Modifier.size(22.dp))
                             }
                             IconButton(
                                 enabled = tarea == null,
@@ -981,17 +981,17 @@ private fun VisorInterno(
                                 onClick = {
                                     val objetivo = actual
                                     alcance.launch {
-                                        tarea = "Preparando"
+                                        tarea = txt(R.string.s_preparing2)
                                         avance = 0f
                                         compartirArchivo(ctx, objetivo) { avance = it }
                                         tarea = null
                                     }
                                 }
                             ) {
-                                Icon(painterResource(R.drawable.ic_compartir), contentDescription = "Compartir", modifier = Modifier.size(22.dp))
+                                Icon(painterResource(R.drawable.ic_compartir), contentDescription = txt(R.string.s_share), modifier = Modifier.size(22.dp))
                             }
                             IconButton(enabled = tarea == null, onClick = { porBorrar = actual }, modifier = Modifier.size(40.dp)) {
-                                Icon(painterResource(R.drawable.ic_borrar), contentDescription = "Eliminar", modifier = Modifier.size(22.dp))
+                                Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete), modifier = Modifier.size(22.dp))
                             }
                         }
                     }
@@ -1012,7 +1012,7 @@ private fun VisorInterno(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painterResource(R.drawable.ic_play), contentDescription = "Reproducir",
+                        painterResource(R.drawable.ic_play), contentDescription = txt(R.string.s_play),
                         modifier = Modifier.size(36.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -1045,11 +1045,11 @@ private fun VisorInterno(
     porBorrar?.let { objetivo ->
         DialogoApp(
             onDismissRequest = { porBorrar = null },
-            title = { Text("¿Mover a la papelera?") },
+            title = { Text(txt(R.string.s_move_to_trash)) },
             text = {
                 Text(
-                    "Dejará de verse en la galería. Puedes restaurarlo desde Ajustes > Papelera; " +
-                        "a los 30 días se borra solo de tu canal de Telegram."
+                    txt(R.string.s_it_will_no_longer_show_in_th) +
+                        txt(R.string.s_after_30_days_it_is_removed)
                 )
             },
             confirmButton = {
@@ -1057,10 +1057,10 @@ private fun VisorInterno(
                     porBorrar = null
                     Papelera.enviar(ctx, listOf(objetivo.id))
                     alBorrado(objetivo)
-                    Toast.makeText(ctx, "Movido a la papelera", Toast.LENGTH_SHORT).show()
-                }) { Text("Mover") }
+                    Toast.makeText(ctx, txt(R.string.s_moved_to_trash), Toast.LENGTH_SHORT).show()
+                }) { Text(txt(R.string.s_move)) }
             },
-            dismissButton = { TextButton(onClick = { porBorrar = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { porBorrar = null }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 
@@ -1068,14 +1068,14 @@ private fun VisorInterno(
         var nueva by remember { mutableStateOf("") }
         DialogoApp(
             onDismissRequest = { verCarpetas = false },
-            title = { Text("Agregar al álbum") },
+            title = { Text(txt(R.string.s_add_to_album)) },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (carpetas.isEmpty()) {
-                        Text("Aún no tienes álbumes. Crea el primero aquí abajo.")
+                        Text(txt(R.string.s_no_albums_yet_create_the_fir))
                     }
                     carpetas.keys.forEach { nombre ->
                         val dentro = actual.id in (carpetas[nombre] ?: emptySet())
@@ -1091,7 +1091,7 @@ private fun VisorInterno(
                         value = nueva,
                         onValueChange = { nueva = it },
                         singleLine = true,
-                        label = { Text("Crear álbum") },
+                        label = { Text(txt(R.string.s_create_album)) },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                 }
@@ -1104,9 +1104,9 @@ private fun VisorInterno(
                     } else {
                         verCarpetas = false
                     }
-                }) { Text(if (nueva.isBlank()) "Listo" else "Crear y agregar") }
+                }) { Text(if (nueva.isBlank()) txt(R.string.s_done) else txt(R.string.s_create_and_add)) }
             },
-            dismissButton = { TextButton(onClick = { verCarpetas = false }) { Text("Cerrar") } }
+            dismissButton = { TextButton(onClick = { verCarpetas = false }) { Text(txt(R.string.s_close)) } }
         )
     }
 
@@ -1117,15 +1117,15 @@ private fun VisorInterno(
     if (verInfo) {
         DialogoApp(
             onDismissRequest = { verInfo = false },
-            title = { Text("Información") },
+            title = { Text(txt(R.string.s_information)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(actual.nombre, style = MaterialTheme.typography.titleMedium)
-                    Text("Tipo: " + if (actual.esVideo) "Video" else "Foto")
-                    Text("Fecha: " + fechaCompleta(actual.fecha))
+                    Text(txt(R.string.s_type) + if (actual.esVideo) txt(R.string.s_video) else txt(R.string.s_photo))
+                    Text(txt(R.string.s_date) + fechaCompleta(actual.fecha))
                 }
             },
-            confirmButton = { TextButton(onClick = { verInfo = false }) { Text("Cerrar") } }
+            confirmButton = { TextButton(onClick = { verInfo = false }) { Text(txt(R.string.s_close)) } }
         )
     }
 }

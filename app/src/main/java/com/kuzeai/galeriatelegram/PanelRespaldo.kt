@@ -50,35 +50,35 @@ fun PanelRespaldo() {
                     progress = { p.hechos.toFloat() / p.total },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Descargados ${p.hechos} de ${p.total}", style = MaterialTheme.typography.titleMedium)
+                Text(txt(R.string.s_downloaded_0_of_1, p.hechos, p.total), style = MaterialTheme.typography.titleMedium)
             } else {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
-            if (p.errores > 0) Text("Con error: ${p.errores}", style = MaterialTheme.typography.bodyMedium)
-            if (p.actual.isNotEmpty()) Text("Ahora: ${p.actual}", style = MaterialTheme.typography.bodyMedium)
+            if (p.errores > 0) Text(txt(R.string.s_failed_0, p.errores), style = MaterialTheme.typography.bodyMedium)
+            if (p.actual.isNotEmpty()) Text(txt(R.string.s_now_0, p.actual), style = MaterialTheme.typography.bodyMedium)
             p.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             FilledTonalButton(
                 onClick = { ServicioRespaldo.parar(ctx) },
                 shapes = androidx.compose.material3.ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-            ) { Text("Cancelar") }
+            ) { Text(txt(R.string.s_cancel)) }
         } else {
             Text(
-                "Baja a tu teléfono todas las fotos y videos de tu canal, por si algún día pierdes el acceso a tu cuenta de Telegram. Lo descargado no se vuelve a subir.",
+                txt(R.string.s_downloads_all_photos_and_vid),
                 style = MaterialTheme.typography.bodyLarge
             )
             FilledTonalButton(
                 onClick = { confirmar = true },
                 shapes = androidx.compose.material3.ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-            ) { Text("Descargar todo a la galería") }
+            ) { Text(txt(R.string.s_download_all_to_gallery)) }
             FilledTonalButton(
                 onClick = { elegirCarpeta.launch(null) },
                 shapes = androidx.compose.material3.ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
-            ) { Text("Descargar todo en .zip") }
+            ) { Text(txt(R.string.s_download_all_as_zip)) }
             Text(
-                p.mensaje ?: "El .zip se guarda en la carpeta que elijas; si es muy grande se parte en varios de unos 3.5 GB.",
+                p.mensaje ?: txt(R.string.s_the_zip_is_saved_in_the_fold),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -86,21 +86,21 @@ fun PanelRespaldo() {
     if (confirmar) {
         DialogoApp(
             onDismissRequest = { confirmar = false },
-            title = { Text("¿Descargar todo?") },
+            title = { Text(txt(R.string.s_download_all)) },
             text = {
                 Text(
-                    "Se bajarán todas las fotos y videos de tu canal a Pictures/TeleGalería y Movies/TeleGalería. " +
-                        "Puede ocupar mucho espacio. Los que ya estén ahí se saltan. " +
-                        "No se vuelven a subir y «Liberar espacio» no los borra."
+                    txt(R.string.s_all_photos_and_videos_from_y) +
+                        txt(R.string.s_this_may_use_a_lot_of_space) +
+                        txt(R.string.s_they_are_not_uploaded_again)
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmar = false
                     ServicioRespaldo.arrancar(ctx, null)
-                }) { Text("Descargar") }
+                }) { Text(txt(R.string.s_download)) }
             },
-            dismissButton = { TextButton(onClick = { confirmar = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { confirmar = false }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 }

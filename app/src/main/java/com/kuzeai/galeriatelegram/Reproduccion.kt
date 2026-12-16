@@ -88,7 +88,7 @@ fun PanelReproduccion() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Controles táctiles en el video",
+                txt(R.string.s_touch_controls_on_video),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -101,14 +101,14 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            "Activados: se desliza sobre el video para volumen, brillo y adelantar, y con dos toques " +
-                "a los lados se salta 10 segundos. Desactivados: aparece un reproductor con botón de " +
-                "pausa, barra de avance y volumen, más fácil de usar.",
+            txt(R.string.s_on_swipe_over_the_video_for) +
+                txt(R.string.s_the_sides_to_skip_10_seconds) +
+                txt(R.string.s_button_progress_bar_and_volu),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
             Text(
-                "Reproducir al abrir un video",
+                txt(R.string.s_play_when_opening_a_video),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -121,13 +121,13 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            "Activado: el video empieza solo al abrirlo. Desactivado: queda detenido con un botón de " +
-                "play grande en el centro para iniciarlo cuando quieras.",
+            txt(R.string.s_on_the_video_starts_when_ope) +
+                txt(R.string.s_play_button_in_the_center_to),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
             Text(
-                "Videos deslizando (estilo Reels)",
+                txt(R.string.s_swipe_videos_reels_style),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -140,15 +140,15 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            "Activado: al abrir un video, desliza hacia arriba o abajo desde el centro para pasar al " +
-                "siguiente o al anterior (solo videos, y cada uno se repite hasta que cambies). El " +
-                "volumen y el brillo siguen en los lados. Con los controles táctiles desactivados, el " +
-                "deslizar funciona en toda la pantalla. Las fotos se ven como siempre.",
+            txt(R.string.s_on_after_opening_a_video_swi) +
+                txt(R.string.s_next_or_previous_one_videos) +
+                txt(R.string.s_volume_and_brightness_stay_o) +
+                txt(R.string.s_swiping_works_on_the_whole_s),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
             Text(
-                "Reels en orden aleatorio",
+                txt(R.string.s_reels_in_random_order),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -162,12 +162,12 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            "Solo con el modo Reels activado: el video que abres sale primero y los demás se mezclan.",
+            txt(R.string.s_only_with_reels_mode_on_the),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
             Text(
-                "Retomar videos largos",
+                txt(R.string.s_resume_long_videos),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -180,12 +180,12 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            "Los videos de más de 5 minutos continúan donde los dejaste. Los videos de menos de 8 " +
-                "segundos y los GIF se repiten solos.",
+            txt(R.string.s_videos_longer_than_5_minutes) +
+                txt(R.string.s_seconds_and_gifs_loop),
             style = MaterialTheme.typography.bodySmall
         )
         Text(
-            "En cualquier video, mantén pulsado para verlo a 2× mientras lo sostienes.",
+            txt(R.string.s_on_any_video_press_and_hold),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 8.dp)
         )

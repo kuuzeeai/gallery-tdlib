@@ -49,10 +49,10 @@ fun PantallaCapturas(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
-                        Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                        Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Column(Modifier.padding(start = 12.dp)) {
-                        Text("Capturas", style = MaterialTheme.typography.headlineLargeEmphasized)
+                        Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.headlineLargeEmphasized)
                         Text(
                             textoCantidad(lista.size),
                             style = MaterialTheme.typography.bodyLarge,
@@ -71,9 +71,9 @@ fun PantallaCapturas(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("No hay capturas", style = MaterialTheme.typography.titleLargeEmphasized)
+                                Text(txt(R.string.s_no_screenshots), style = MaterialTheme.typography.titleLargeEmphasized)
                                 Text(
-                                    "Aquí salen las imágenes cuyo nombre empieza con Screenshot.",
+                                    txt(R.string.s_images_whose_name_starts_wit),
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center
                                 )

@@ -113,9 +113,9 @@ fun BarraAlmacenamiento() {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Leyenda(colorLibre, Formatter.formatShortFileSize(ctx, libre) + " disponibles")
+            Leyenda(colorLibre, Formatter.formatShortFileSize(ctx, libre) + txt(R.string.s_available))
             if (lib > 0L) {
-                Leyenda(colorLiberable, Formatter.formatShortFileSize(ctx, lib) + " por liberar")
+                Leyenda(colorLiberable, Formatter.formatShortFileSize(ctx, lib) + txt(R.string.s_to_free_up))
             }
         }
     }

@@ -27,7 +27,7 @@ class ServicioSubida : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         crearCanal()
-        val inicial = construir("Preparando…", 0, 0, true)
+        val inicial = construir(txt(R.string.s_preparing), 0, 0, true)
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(ID, inicial, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -39,9 +39,9 @@ class ServicioSubida : Service() {
                 val actualizar = launch {
                     Subidor.progreso.collect { p ->
                         val texto = if (p.total > 0) {
-                            "Subidos ${p.subidos} de ${p.total}"
+                            txt(R.string.s_uploaded_0_of_1, p.subidos, p.total)
                         } else {
-                            p.mensaje ?: "Preparando…"
+                            p.mensaje ?: txt(R.string.s_preparing)
                         }
                         notificar(construir(texto, p.total, p.subidos, true))
                     }
@@ -49,7 +49,7 @@ class ServicioSubida : Service() {
                 Subidor.esperar()
                 actualizar.cancel()
                 val fin = Subidor.progreso.value
-                notificar(construir(fin.mensaje ?: "Terminado", 0, 0, false))
+                notificar(construir(fin.mensaje ?: txt(R.string.s_finished), 0, 0, false))
                 stopForeground(STOP_FOREGROUND_DETACH)
                 stopSelf()
             }
@@ -74,7 +74,7 @@ class ServicioSubida : Service() {
     private fun crearCanal() {
         val m = getSystemService(NotificationManager::class.java)
         m.createNotificationChannel(
-            NotificationChannel(CANAL, "Subida a Telegram", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CANAL, txt(R.string.s_upload_to_telegram), NotificationManager.IMPORTANCE_LOW)
         )
     }
 

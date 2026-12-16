@@ -139,22 +139,22 @@ private fun BarraSeleccion(
     fun descargar() {
         val items = elegidos
         trabajo = alcance.launch {
-            tarea = "Descargando"
+            tarea = txt(R.string.s_downloading)
             avance = 0f
             var ok = 0
             try {
                 for ((i, x) in items.withIndex()) {
-                    detalle = "Archivo ${i + 1} de ${items.size}"
+                    detalle = txt(R.string.s_file_0_of_1, i + 1, items.size)
                     if (guardarEnTelefono(ctx, x) { avance = (i + it) / items.size }) ok++
                     Limpieza.borrar(x.archivoId)
                 }
             } finally {
                 tarea = null
                 val mensaje = when {
-                    Build.VERSION.SDK_INT < 29 -> "Necesita Android 10 o superior"
-                    ok == items.size && ok == 1 -> "Guardado en el teléfono (TeleGalería)"
-                    ok == items.size -> "$ok guardados en el teléfono (TeleGalería)"
-                    else -> "Se guardaron $ok de ${items.size}"
+                    Build.VERSION.SDK_INT < 29 -> txt(R.string.s_needs_android_10_or_later)
+                    ok == items.size && ok == 1 -> txt(R.string.s_saved_to_phone_telegaler_a)
+                    ok == items.size -> txt(R.string.s_0_saved_to_phone_telegaler_a, ok)
+                    else -> txt(R.string.s_saved_0_of_1, ok, items.size)
                 }
                 Toast.makeText(ctx, mensaje, Toast.LENGTH_SHORT).show()
             }
@@ -167,7 +167,7 @@ private fun BarraSeleccion(
         Papelera.enviar(ctx, ids)
         Toast.makeText(
             ctx,
-            if (ids.size == 1) "Movido a la papelera" else "${ids.size} movidos a la papelera",
+            if (ids.size == 1) txt(R.string.s_moved_to_trash) else txt(R.string.s_0_moved_to_trash, ids.size),
             Toast.LENGTH_SHORT
         ).show()
         alSalir()
@@ -179,7 +179,7 @@ private fun BarraSeleccion(
         dialogo = 0
         Toast.makeText(
             ctx,
-            if (ids.size == 1) "Agregado a «$nombre»" else "${ids.size} agregados a «$nombre»",
+            if (ids.size == 1) txt(R.string.s_added_to_0, nombre) else txt(R.string.s_0_added_to_1, ids.size, nombre),
             Toast.LENGTH_SHORT
         ).show()
         alSalir()
@@ -204,40 +204,40 @@ private fun BarraSeleccion(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = alSalir, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_cerrar), contentDescription = "Salir de la selección")
+                Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_exit_selection))
             }
             Text(
                 "${elegidos.size}",
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).padding(start = 4.dp)
             )
-            TextButton(onClick = alTodo, enabled = !ocupado) { Text("Todo") }
+            TextButton(onClick = alTodo, enabled = !ocupado) { Text(txt(R.string.s_all)) }
             IconButton(onClick = { descargar() }, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_descargar), contentDescription = "Descargar")
+                Icon(painterResource(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download))
             }
             IconButton(onClick = { nueva = ""; dialogo = 1 }, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_almacen), contentDescription = "Agregar al álbum")
+                Icon(painterResource(R.drawable.ic_almacen), contentDescription = txt(R.string.s_add_to_album))
             }
             if (alPortada != null && elegidos.size == 1) {
                 TextButton(
                     onClick = {
                         alPortada(elegidos[0])
-                        Toast.makeText(ctx, "Portada del álbum cambiada", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, txt(R.string.s_album_cover_changed), Toast.LENGTH_SHORT).show()
                         alSalir()
                     },
                     enabled = !ocupado
-                ) { Text("Portada") }
+                ) { Text(txt(R.string.s_cover)) }
             }
             if (alSacar != null) {
                 IconButton(onClick = { alSacar(elegidos); alSalir() }, enabled = !ocupado) {
                     Icon(
                         painterResource(R.drawable.ic_candado_abierto),
-                        contentDescription = "Sacar de la carpeta privada"
+                        contentDescription = txt(R.string.s_remove_from_private_folder)
                     )
                 }
             }
             IconButton(onClick = { dialogo = 2 }, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_borrar), contentDescription = "Eliminar")
+                Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete))
             }
         }
     }
@@ -245,7 +245,7 @@ private fun BarraSeleccion(
     if (dialogo == 1) {
         DialogoApp(
             onDismissRequest = { dialogo = 0 },
-            title = { Text("Agregar al álbum") },
+            title = { Text(txt(R.string.s_add_to_album)) },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
@@ -253,11 +253,11 @@ private fun BarraSeleccion(
                 ) {
                     if (albumActual != null) {
                         TextButton(onClick = { quitar() }) {
-                            Text("Quitar de «$albumActual»", color = MaterialTheme.colorScheme.error)
+                            Text(txt(R.string.s_remove_from_0, albumActual), color = MaterialTheme.colorScheme.error)
                         }
                     }
                     if (albumes.isEmpty()) {
-                        Text("Aún no tienes álbumes. Crea el primero aquí abajo.")
+                        Text(txt(R.string.s_no_albums_yet_create_the_fir))
                     }
                     albumes.keys.forEach { nombre ->
                         Row(
@@ -277,7 +277,7 @@ private fun BarraSeleccion(
                         value = nueva,
                         onValueChange = { nueva = it },
                         singleLine = true,
-                        label = { Text("Crear álbum") },
+                        label = { Text(txt(R.string.s_create_album)) },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                 }
@@ -286,9 +286,9 @@ private fun BarraSeleccion(
                 TextButton(
                     enabled = nueva.isNotBlank(),
                     onClick = { agregar(nueva.trim()) }
-                ) { Text("Crear y agregar") }
+                ) { Text(txt(R.string.s_create_and_add)) }
             },
-            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 
@@ -297,20 +297,20 @@ private fun BarraSeleccion(
             onDismissRequest = { dialogo = 0 },
             title = {
                 Text(
-                    if (elegidos.size == 1) "¿Mover 1 elemento a la papelera?"
-                    else "¿Mover ${elegidos.size} elementos a la papelera?"
+                    if (elegidos.size == 1) txt(R.string.s_move_1_item_to_trash)
+                    else txt(R.string.s_move_0_items_to_trash, elegidos.size)
                 )
             },
             text = {
                 Text(
-                    "Dejarán de verse en la galería. Puedes restaurarlos desde Ajustes > Papelera; " +
-                        "a los 30 días se borran solos de tu canal de Telegram."
+                    txt(R.string.s_they_will_no_longer_show_in) +
+                        txt(R.string.s_after_30_days_they_are_remov)
                 )
             },
             confirmButton = {
-                TextButton(onClick = { dialogo = 0; eliminar() }) { Text("Mover") }
+                TextButton(onClick = { dialogo = 0; eliminar() }) { Text(txt(R.string.s_move)) }
             },
-            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 
@@ -332,8 +332,8 @@ private fun BarraSeleccion(
                 }
             },
             confirmButton = {
-                if (t == "Descargando") {
-                    TextButton(onClick = { trabajo?.cancel() }) { Text("Cancelar") }
+                if (t == txt(R.string.s_downloading)) {
+                    TextButton(onClick = { trabajo?.cancel() }) { Text(txt(R.string.s_cancel)) }
                 }
             }
         )

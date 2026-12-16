@@ -130,7 +130,7 @@ class ServicioVigilante : Service() {
     private fun crearCanal() {
         val m = getSystemService(NotificationManager::class.java)
         m.createNotificationChannel(
-            NotificationChannel(CANAL, "Vigilante de archivos nuevos", NotificationManager.IMPORTANCE_MIN)
+            NotificationChannel(CANAL, txt(R.string.s_new_file_watcher), NotificationManager.IMPORTANCE_MIN)
         )
     }
 
@@ -138,7 +138,7 @@ class ServicioVigilante : Service() {
         Notification.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.stat_sys_upload_done)
             .setContentTitle("TeleGalería")
-            .setContentText("Vigilando fotos y videos nuevos")
+            .setContentText(txt(R.string.s_watching_for_new_photos_and))
             .setOngoing(true)
             .build()
 

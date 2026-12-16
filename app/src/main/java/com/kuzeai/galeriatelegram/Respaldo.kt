@@ -60,15 +60,15 @@ object Respaldo {
     fun iniciar(ctx: Context, carpetaZip: Uri?) {
         if (activo()) return
         val app = ctx.applicationContext
-        estado.value = Estado(corriendo = true, mensaje = "Leyendo tu canal…")
+        estado.value = Estado(corriendo = true, mensaje = txt(R.string.s_reading_your_channel))
         trabajo = scope.launch {
             try {
                 ejecutar(app, carpetaZip)
             } catch (e: CancellationException) {
-                aviso("Cancelado")
+                aviso(txt(R.string.s_cancelled))
                 throw e
             } catch (e: Exception) {
-                aviso("Error: ${e.message}")
+                aviso(txt(R.string.s_error_0, e.message))
             } finally {
                 estado.update { it.copy(corriendo = false, actual = "") }
             }
@@ -77,11 +77,11 @@ object Respaldo {
 
     private suspend fun ejecutar(ctx: Context, carpetaZip: Uri?) {
         val c = TelegramAuth.cliente
-        if (c == null) { aviso("Telegram no está listo"); return }
+        if (c == null) { aviso(txt(R.string.s_telegram_is_not_ready)); return }
         val canal = buscarCanalExistente(ctx, c)
-        if (canal == null) { aviso("No encontré tu canal «Mi Galería»"); return }
+        if (canal == null) { aviso(txt(R.string.s_your_mi_galer_a_channel_was)); return }
         val items = listar(c, canal)
-        if (items.isEmpty()) { aviso("Tu canal no tiene archivos"); return }
+        if (items.isEmpty()) { aviso(txt(R.string.s_your_channel_has_no_files)); return }
         estado.update { it.copy(total = items.size, mensaje = null) }
         if (carpetaZip == null) bajarAGaleria(ctx, c, items) else bajarAZip(ctx, c, items, carpetaZip)
     }

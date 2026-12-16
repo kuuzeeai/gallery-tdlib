@@ -79,7 +79,7 @@ import kotlin.math.sin
 /** Fecha en que se instaló la app, como «15 dic 2026». */
 internal fun fechaDeUnion(ctx: android.content.Context): String = try {
     val t = ctx.packageManager.getPackageInfo(ctx.packageName, 0).firstInstallTime
-    java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("es")).format(java.util.Date(t)).replace(".", "")
+    java.text.SimpleDateFormat(txt(R.string.s_mmm_d_yyyy), java.util.Locale(txt(R.string.lang))).format(java.util.Date(t)).replace(".", "")
 } catch (e: Exception) {
     ""
 }
@@ -190,7 +190,7 @@ internal fun TarjetaIdentidad(d: Perfil.Datos?, desde: String, modifier: Modifie
             ) {
                 val foto = d?.foto
                 if (foto != null) {
-                    Image(foto.asImageBitmap(), "Foto de perfil", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Image(foto.asImageBitmap(), txt(R.string.s_profile_photo), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
                     Text(d?.inicial ?: "", fontSize = 30.sp, color = Color.White)
                 }
@@ -198,14 +198,14 @@ internal fun TarjetaIdentidad(d: Perfil.Datos?, desde: String, modifier: Modifie
             Column(Modifier.weight(1f).fillMaxHeight().padding(vertical = 18.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Column {
                     Text(
-                        "TARJETA DE IDENTIDAD DE", fontSize = 9.sp, fontFamily = FontFamily.Monospace,
+                        txt(R.string.s_id_card_of), fontSize = 9.sp, fontFamily = FontFamily.Monospace,
                         letterSpacing = 1.sp, color = Color(0xFF3B3D45), maxLines = 1
                     )
                     Text(
                         d?.titulo ?: "…", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF15161A),
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    if (desde.isNotEmpty()) Text("unido el $desde", fontSize = 13.sp, color = Color(0xFF3B3D45), maxLines = 1)
+                    if (desde.isNotEmpty()) Text(txt(R.string.s_joined_0, desde), fontSize = 13.sp, color = Color(0xFF3B3D45), maxLines = 1)
                 }
                 if ((d?.id ?: 0L) != 0L) {
                     Text(
@@ -246,7 +246,7 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
             onClick = alCerrar,
             modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 12.dp).size(52.dp)
         ) {
-            Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+            Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
         }
         TarjetaIdentidad(d, desde, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
         FilledTonalButton(
@@ -255,7 +255,7 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
         ) {
             Icon(painterResource(R.drawable.ic_editar), null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Editar perfil")
+            Text(txt(R.string.s_edit_profile))
         }
         if (editando) {
             val actual = d
@@ -263,7 +263,7 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
             var foto by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
             DialogoApp(
                 onDismissRequest = { editando = false },
-                title = { Text("Editar perfil") },
+                title = { Text(txt(R.string.s_edit_profile)) },
                 text = {
                     EditorPerfil(
                         nombre = nombre, alNombre = { nombre = it },
@@ -276,19 +276,19 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
                     TextButton(onClick = {
                         PerfilLocal.guardar(ctx, nombre.trim().ifBlank { null }, foto)
                         editando = false
-                    }) { Text("Guardar") }
+                    }) { Text(txt(R.string.s_save)) }
                 },
-                dismissButton = { TextButton(onClick = { editando = false }) { Text("Cancelar") } }
+                dismissButton = { TextButton(onClick = { editando = false }) { Text(txt(R.string.s_cancel)) } }
             )
         }
         Column(
             Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 28.dp, end = 28.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("¡Hola!", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.aparece(2))
-            Text("Tu galería privada vive en tu canal de Telegram.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.aparece(3))
+            Text(txt(R.string.s_hello), style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.aparece(2))
+            Text(txt(R.string.s_your_private_gallery_lives_i), style = MaterialTheme.typography.titleMedium, modifier = Modifier.aparece(3))
             Text(
-                uso?.let { "Espacio ocupado: " + Formatter.formatShortFileSize(ctx, it) } ?: "Calculando espacio ocupado…",
+                uso?.let { txt(R.string.s_space_used) + Formatter.formatShortFileSize(ctx, it) } ?: txt(R.string.s_calculating_used_space),
                 style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.aparece(4)
             )
         }

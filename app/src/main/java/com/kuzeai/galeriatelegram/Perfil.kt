@@ -95,7 +95,7 @@ object Perfil {
         val foto = if (fotoId != null && fotoId != 0) {
             runCatching { Miniaturas.bitmap(c, fotoId, 256, false) }.getOrNull()
         } else null
-        val titulo = if (usuario != null) "@$usuario" else nombre.ifBlank { "Tu cuenta de Telegram" }
+        val titulo = if (usuario != null) "@$usuario" else nombre.ifBlank { txt(R.string.s_your_telegram_account) }
         val inicial = (usuario ?: nombre).trimStart('@').firstOrNull()?.uppercase() ?: "T"
         base = Datos(titulo, telefono, inicial, foto, u.id)
         combinar()
@@ -131,7 +131,7 @@ internal fun PerfilCuenta() {
             val foto = d?.foto
             if (foto != null) {
                 Image(
-                    foto.asImageBitmap(), contentDescription = "Foto de perfil",
+                    foto.asImageBitmap(), contentDescription = txt(R.string.s_profile_photo),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -145,7 +145,7 @@ internal fun PerfilCuenta() {
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                d?.titulo ?: "Cargando perfil…",
+                d?.titulo ?: txt(R.string.s_loading_profile),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -157,16 +157,16 @@ internal fun PerfilCuenta() {
         }
     }
     Text(
-        uso?.let { "Espacio ocupado en tu canal: " + Formatter.formatShortFileSize(ctx, it) }
-            ?: "Calculando espacio ocupado…",
+        uso?.let { txt(R.string.s_space_used_in_your_channel) + Formatter.formatShortFileSize(ctx, it) }
+            ?: txt(R.string.s_calculating_used_space),
         style = MaterialTheme.typography.titleMedium
     )
     Text(
-        "Tus archivos se guardan en tu canal privado.",
+        txt(R.string.s_your_files_are_saved_in_your),
         style = MaterialTheme.typography.bodyLarge
     )
     Text(
-        "Toca para ver tu tarjeta de identidad.",
+        txt(R.string.s_tap_to_see_your_id_card),
         style = MaterialTheme.typography.bodySmall
     )
 }

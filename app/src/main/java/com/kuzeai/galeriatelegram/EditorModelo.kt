@@ -156,7 +156,7 @@ internal val EdColores: List<Int> = listOf(
 )
 
 internal val EdFiltros = listOf(
-    "Original", "B/N", "Sepia", "Vívido", "Cálido", "Frío", "Desvanecido", "Dramático", "Noir"
+    txt(R.string.s_original), "B/N", txt(R.string.s_sepia), txt(R.string.s_vivid), txt(R.string.s_warm), txt(R.string.s_cool), txt(R.string.s_faded), txt(R.string.s_dramatic), txt(R.string.s_noir)
 )
 
 internal const val EdMin = 0.06f

@@ -108,7 +108,7 @@ internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance:
     val c = TelegramAuth.cliente
     val ruta = if (c != null) bajarArchivo(c, item.archivoId, alAvance) else null
     if (ruta == null) {
-        Toast.makeText(ctx, "No se pudo preparar el archivo", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_file), Toast.LENGTH_SHORT).show()
         return
     }
     val uri = try {
@@ -122,7 +122,7 @@ internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance:
             FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", destino)
         }
     } catch (e: Exception) {
-        Toast.makeText(ctx, "No se pudo preparar el archivo", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_file), Toast.LENGTH_SHORT).show()
         return
     }
     val envio = Intent(Intent.ACTION_SEND).apply {
@@ -131,7 +131,7 @@ internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance:
         clipData = ClipData.newRawUri("", uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    ctx.startActivity(Intent.createChooser(envio, "Compartir"))
+    ctx.startActivity(Intent.createChooser(envio, txt(R.string.s_share)))
 }
 
 internal suspend fun bajarArchivo(c: TdlClient, fileId: Int, alAvance: (Float) -> Unit): String? = coroutineScope {

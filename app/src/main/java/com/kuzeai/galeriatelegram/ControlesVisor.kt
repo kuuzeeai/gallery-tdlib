@@ -105,7 +105,7 @@ import kotlinx.coroutines.withContext
 
 internal fun fechaCompleta(segundos: Int): String =
     Instant.ofEpochSecond(segundos.toLong()).atZone(ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(Locale("es")))
+        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(Locale(txt(R.string.lang))))
 
 internal fun tiempo(ms: Int): String {
     val s = (ms / 1000).coerceAtLeast(0)

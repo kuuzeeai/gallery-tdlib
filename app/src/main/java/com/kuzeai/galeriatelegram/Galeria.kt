@@ -127,7 +127,7 @@ private suspend fun cargarAlEntrar(ctx: Context): List<ItemGaleria>? {
     return if (vacioConfirmado) emptyList() else null
 }
 
-private val FILTROS_RAPIDOS = listOf("Hoy", "Esta semana", "Este mes", "Favoritos", "Pesados", "GIFs")
+private val FILTROS_RAPIDOS = listOf(txt(R.string.s_today), txt(R.string.s_this_week), txt(R.string.s_this_month), txt(R.string.s_favorites), txt(R.string.s_large), txt(R.string.s_gifs))
 
 /** Atajos bajo el buscador; tocar el que ya está marcado lo quita. */
 @Composable
@@ -158,7 +158,7 @@ private fun CabeceraGaleria(
             .padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        listOf("Todo", "Fotos", "Videos").forEachIndexed { i, t ->
+        listOf(txt(R.string.s_all), txt(R.string.s_photos), txt(R.string.s_videos)).forEachIndexed { i, t ->
             FilterChip(
                 selected = filtro == i,
                 onClick = { alFiltrar(i) },
@@ -222,13 +222,13 @@ fun Galeria(
             TextField(
                 value = texto,
                 onValueChange = { texto = it },
-                placeholder = { Text(if (analizando > 0) "Buscar en tu galería (analizando $analizando)" else "Buscar en tu galería") },
+                placeholder = { Text(if (analizando > 0) txt(R.string.s_search_your_gallery_analyzin, analizando) else txt(R.string.s_search_your_gallery)) },
                 singleLine = true,
                 shape = CircleShape,
                 leadingIcon = { Icon(painterResource(R.drawable.ic_buscar), contentDescription = null) },
                 trailingIcon = {
                     IconButton(onClick = { if (texto.isNotEmpty()) texto = "" else alCerrarBusqueda() }) {
-                        Icon(painterResource(R.drawable.ic_cerrar), contentDescription = "Borrar")
+                        Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_delete2))
                     }
                 },
                 colors = TextFieldDefaults.colors(
@@ -294,8 +294,8 @@ fun Galeria(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Text("No se pudo cargar", style = MaterialTheme.typography.titleLargeEmphasized)
-                                FilledTonalButton(onClick = { intento++ }) { Text("Reintentar") }
+                                Text(txt(R.string.s_could_not_load), style = MaterialTheme.typography.titleLargeEmphasized)
+                                FilledTonalButton(onClick = { intento++ }) { Text(txt(R.string.s_retry)) }
                             }
                         } else {
                             ContainedLoadingIndicator(modifier = Modifier.align(Alignment.Center))
@@ -344,9 +344,9 @@ fun Galeria(
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }
-                                Text("Nada por aquí", style = MaterialTheme.typography.titleLargeEmphasized)
+                                Text(txt(R.string.s_nothing_here), style = MaterialTheme.typography.titleLargeEmphasized)
                                 if (elementos.isEmpty()) {
-                                    FilledTonalButton(onClick = { intento++ }) { Text("Reintentar") }
+                                    FilledTonalButton(onClick = { intento++ }) { Text(txt(R.string.s_retry)) }
                                 }
                             }
                         }

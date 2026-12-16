@@ -132,12 +132,12 @@ fun AppTheme(content: @Composable () -> Unit) {
 }
 
 private fun subtitulo(e: TelegramAuth.Estado): String = when (e) {
-    is TelegramAuth.Estado.Iniciando -> "Conectando…"
-    is TelegramAuth.Estado.PedirTelefono -> "Inicia sesión"
-    is TelegramAuth.Estado.PedirCodigo -> "Código de verificación"
-    is TelegramAuth.Estado.PedirPassword -> "Verificación en dos pasos"
-    is TelegramAuth.Estado.Listo -> "Conectado"
-    is TelegramAuth.Estado.NoSoportado -> "Paso no soportado"
+    is TelegramAuth.Estado.Iniciando -> txt(R.string.s_connecting)
+    is TelegramAuth.Estado.PedirTelefono -> txt(R.string.s_sign_in)
+    is TelegramAuth.Estado.PedirCodigo -> txt(R.string.s_verification_code)
+    is TelegramAuth.Estado.PedirPassword -> txt(R.string.s_two_step_verification)
+    is TelegramAuth.Estado.Listo -> txt(R.string.s_connected)
+    is TelegramAuth.Estado.NoSoportado -> txt(R.string.s_step_not_supported)
 }
 
 /** Cada pestaña queda siempre lista; al cambiar solo se desvanece la nueva por encima de la anterior. */
@@ -435,15 +435,15 @@ fun Pantalla() {
                             elementos = visibles,
                             privados = albumes[n] ?: emptySet(),
                             favoritos = favoritos,
-                            titulo = "Agregar a «$n»",
-                            subtitulo = "Toca las fotos y videos que quieras agregar.",
-                            boton = "Agregar",
+                            titulo = txt(R.string.s_add_to_0, n),
+                            subtitulo = txt(R.string.s_tap_the_photos_and_videos_yo),
+                            boton = txt(R.string.s_add),
                             alAgregar = { ids ->
                                 guardarAlbumes(albumes + (n to ((albumes[n] ?: emptySet()) + ids)))
                                 agregarAAlbum = null
                                 android.widget.Toast.makeText(
                                     ctx,
-                                    if (ids.size == 1) "Agregado al álbum" else "${ids.size} agregados al álbum",
+                                    if (ids.size == 1) txt(R.string.s_added_to_album) else txt(R.string.s_0_added_to_the_album, ids.size),
                                     android.widget.Toast.LENGTH_SHORT
                                 ).show()
                             },
@@ -525,7 +525,7 @@ fun Conectando() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         androidx.compose.material3.LoadingIndicator()
-        Text("Conectando con Telegram…", style = MaterialTheme.typography.titleMedium)
+        Text(txt(R.string.s_connecting_to_telegram), style = MaterialTheme.typography.titleMedium)
     }
 }
 

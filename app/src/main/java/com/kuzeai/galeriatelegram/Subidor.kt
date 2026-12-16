@@ -52,7 +52,7 @@ object Subidor {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                aviso("Error: ${e.message}")
+                aviso(txt(R.string.s_error_0, e.message))
             } finally {
                 progreso.update { it.copy(corriendo = false, actual = "") }
             }
@@ -74,10 +74,10 @@ object Subidor {
     private suspend fun subirTodo(ctx: Context, limite: Int, maxBytes: Long) {
         val c = TelegramAuth.cliente
         if (c == null) {
-            aviso("Telegram no está listo")
+            aviso(txt(R.string.s_telegram_is_not_ready))
             return
         }
-        progreso.value = Progreso(corriendo = true, mensaje = "Buscando tus archivos…")
+        progreso.value = Progreso(corriendo = true, mensaje = txt(R.string.s_looking_for_your_files))
         val canal = obtenerCanal(ctx, c) ?: return
         val ya = leerSubidos(ctx)
         val archivos = listar(ctx)
@@ -87,7 +87,7 @@ object Subidor {
         progreso.value = Progreso(
             corriendo = true,
             total = pendientes.size,
-            mensaje = if (pendientes.isEmpty()) "No hay archivos nuevos" else null
+            mensaje = if (pendientes.isEmpty()) txt(R.string.s_no_new_files) else null
         )
         var ok = 0
         var errores = 0
@@ -116,7 +116,7 @@ object Subidor {
             }
             progreso.update { it.copy(subidos = ok, errores = errores) }
         }
-        if (pendientes.isNotEmpty()) aviso("Terminado: $ok subidos, $errores con error")
+        if (pendientes.isNotEmpty()) aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores))
     }
 
     private suspend fun obtenerCanal(ctx: Context, c: TdlClient): Long? {
@@ -142,7 +142,7 @@ object Subidor {
                 r.result.id
             }
             is TdlResult.Failure -> {
-                aviso("No se pudo crear el canal: ${r.message}")
+                aviso(txt(R.string.s_could_not_create_the_channel, r.message))
                 null
             }
         }
@@ -163,7 +163,7 @@ object Subidor {
             )
             when (r) {
                 is TdlResult.Failure -> {
-                    if (r.code != 429) return "Error ${r.code}: ${r.message}"
+                    if (r.code != 429) return txt(R.string.s_error_0_1, r.code, r.message)
                     delay(30_000)
                 }
                 is TdlResult.Success -> {
@@ -171,12 +171,12 @@ object Subidor {
                     for (i in 1..1200) {
                         val res = resultados.remove(id)
                         if (res != null) return if (res.isEmpty()) null else res
-                        delay(500); if (i == 1200) return "Sin confirmación de Telegram (tiempo agotado)"
+                        delay(500); if (i == 1200) return txt(R.string.s_no_confirmation_from_telegra)
                     }
                 }
             }
         }
-        return "Telegram pidió esperar demasiado"
+        return txt(R.string.s_telegram_asked_to_wait_too_l)
     }
 
     private suspend fun enviar(c: TdlClient, canal: Long, a: Archivo): String? {
@@ -274,7 +274,7 @@ object Subidor {
     private suspend fun migrarHuellas(ctx: Context, archivos: List<Archivo>, ya: Set<Long>, huellas: HashSet<String>) {
         val prefs = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
         if (prefs.getBoolean("huellas_migradas", false)) return
-        progreso.update { it.copy(mensaje = "Preparando detección de duplicados…") }
+        progreso.update { it.copy(mensaje = txt(R.string.s_preparing_duplicate_detectio)) }
         val lote = ArrayList<String>()
         for (a in archivos) {
             if (a.id !in ya) continue

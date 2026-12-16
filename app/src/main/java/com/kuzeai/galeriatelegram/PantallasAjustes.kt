@@ -90,7 +90,7 @@ internal fun PantallaAjuste(
                 )
                 Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp)) {
                     FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
-                        Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
+                        Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Spacer(Modifier.height(28.dp))
                     Box(
@@ -139,22 +139,22 @@ internal fun SeccionAjuste(texto: String, indice: Int = 0, contenido: @Composabl
 @Composable
 internal fun PantallaCopia(alCerrar: () -> Unit) {
     PantallaAjuste(
-        titulo = "Copia de seguridad", subtitulo = "Subida automática y descargas",
+        titulo = txt(R.string.s_backup), subtitulo = txt(R.string.s_automatic_upload_and_downloa),
         icono = R.drawable.ic_nube, forma = MaterialShapes.Cookie9Sided.toShape(), alCerrar = alCerrar
     ) {
-        SeccionAjuste("Subida", 0) { PanelSubida() }
-        SeccionAjuste("Automático", 1) { PanelAutomatico() }
-        SeccionAjuste("Descargar todo", 2) { PanelRespaldo() }
+        SeccionAjuste(txt(R.string.s_upload), 0) { PanelSubida() }
+        SeccionAjuste(txt(R.string.s_automatic), 1) { PanelAutomatico() }
+        SeccionAjuste(txt(R.string.s_download_all2), 2) { PanelRespaldo() }
     }
 }
 
 @Composable
 internal fun PantallaReproduccion(alCerrar: () -> Unit) {
     PantallaAjuste(
-        titulo = "Reproducción", subtitulo = "Video y gestos del visor",
+        titulo = txt(R.string.s_playback), subtitulo = txt(R.string.s_video_and_viewer_gestures),
         icono = R.drawable.ic_play, forma = MaterialShapes.Cookie12Sided.toShape(), alCerrar = alCerrar
     ) {
-        SeccionAjuste("Video y gestos", 0) { PanelReproduccion() }
+        SeccionAjuste(txt(R.string.s_video_and_gestures), 0) { PanelReproduccion() }
     }
 }
 
@@ -165,33 +165,33 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
     val modo = Apariencia.modo(ctx)
     val paleta = Apariencia.paleta(ctx)
     PantallaAjuste(
-        titulo = "Apariencia", subtitulo = "Tema, paleta, fondo e icono",
+        titulo = txt(R.string.s_appearance), subtitulo = txt(R.string.s_theme_palette_background_and),
         icono = R.drawable.ic_galeria, forma = MaterialShapes.Sunny.toShape(), alCerrar = alCerrar
     ) {
-        SeccionAjuste("Tema", 0) {
+        SeccionAjuste(txt(R.string.s_theme), 0) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Sistema", "Claro", "Oscuro", "Negro").forEachIndexed { i, nombre ->
+                listOf(txt(R.string.s_system), txt(R.string.s_light), txt(R.string.s_dark), txt(R.string.s_black)).forEachIndexed { i, nombre ->
                     VistaTema(Modifier.weight(1f), nombre, i, modo == i, paleta) { Apariencia.fijarModo(ctx, i) }
                 }
             }
             Text(
-                "Negro apaga los píxeles en pantallas OLED y ahorra batería.",
+                txt(R.string.s_black_turns_off_pixels_on_ol),
                 style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant
             )
         }
-        SeccionAjuste("Paleta", 1) {
+        SeccionAjuste(txt(R.string.s_palette), 1) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 PALETAS.forEachIndexed { i, p ->
                     MuestraPaleta(p, i, paleta == i) { Apariencia.fijarPaleta(ctx, i) }
                 }
             }
             Text(
-                "Colores suaves que combinan con tus miniaturas. «Sistema» sigue tu fondo de pantalla (Android 12 o más).",
+                txt(R.string.s_soft_colors_that_match_your),
                 style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant
             )
         }
-        SeccionAjuste("Fondo", 2) { SelectorFondo() }
-        SeccionAjuste("Icono de la app", 3) { SelectorIcono() }
+        SeccionAjuste(txt(R.string.s_background), 2) { SelectorFondo() }
+        SeccionAjuste(txt(R.string.s_app_icon), 3) { SelectorIcono() }
     }
 }
 

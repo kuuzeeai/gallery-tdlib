@@ -126,7 +126,7 @@ private data class EvEstado(
 
 private class EvInfo(val ancho: Int, val alto: Int, val dur: Long)
 
-private val EvFiltros = listOf("Original", "B/N", "Cálido", "Frío", "Vívido", "Suave", "Negativo")
+private val EvFiltros = listOf(txt(R.string.s_original), "B/N", txt(R.string.s_warm), txt(R.string.s_cool), txt(R.string.s_vivid), txt(R.string.s_soft), txt(R.string.s_negative))
 
 // ---------- Iconos (vectores propios; si alguno fallara, queda vacío en vez de cerrar la app) ----------
 
@@ -316,7 +316,7 @@ private suspend fun evExportar(
                         exportException: ExportException
                     ) {
                         if (cont.isActive) {
-                            cont.resume("No se pudo procesar el vídeo (${exportException.errorCodeName})")
+                            cont.resume(txt(R.string.s_could_not_process_the_video, exportException.errorCodeName))
                         }
                     }
                 })
@@ -332,8 +332,8 @@ private suspend fun evExportar(
 
 /** Sube el vídeo editado al canal "Mi Galería" (igual que hace la subida normal). */
 private suspend fun evSubir(ctx: Context, ruta: String): String? {
-    val c = TelegramAuth.cliente ?: return "Telegram no está listo"
-    val canal = buscarCanalExistente(ctx, c) ?: return "No se encontró el canal Mi Galería"
+    val c = TelegramAuth.cliente ?: return txt(R.string.s_telegram_is_not_ready)
+    val canal = buscarCanalExistente(ctx, c) ?: return txt(R.string.s_the_mi_galer_a_channel_was_n)
     val portada = withContext(Dispatchers.IO) { Portada.crear(ruta) }
     try {
         repeat(3) {
@@ -354,7 +354,7 @@ private suspend fun evSubir(ctx: Context, ruta: String): String? {
             )
             when (r) {
                 is TdlResult.Failure -> {
-                    if (r.code != 429) return "Error ${r.code}: ${r.message}"
+                    if (r.code != 429) return txt(R.string.s_error_0_1, r.code, r.message)
                     delay(30_000)
                 }
                 is TdlResult.Success -> {
@@ -364,11 +364,11 @@ private suspend fun evSubir(ctx: Context, ruta: String): String? {
                         if (res != null) return if (res.isEmpty()) null else res
                         delay(500)
                     }
-                    return "Sin confirmación de Telegram (tiempo agotado)"
+                    return txt(R.string.s_no_confirmation_from_telegra)
                 }
             }
         }
-        return "Telegram pidió esperar demasiado"
+        return txt(R.string.s_telegram_asked_to_wait_too_l)
     } finally {
         portada?.archivo?.delete()
     }
@@ -459,7 +459,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
     LaunchedEffect(item.archivoId) {
         val c = TelegramAuth.cliente
         if (c == null) {
-            error = "Telegram no está listo"
+            error = txt(R.string.s_telegram_is_not_ready)
             return@LaunchedEffect
         }
         val colector = launch {
@@ -474,12 +474,12 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
         val r = Miniaturas.rutaArchivo(c, item.archivoId)
         colector.cancel()
         if (r == null) {
-            error = "No se pudo abrir el vídeo"
+            error = txt(R.string.s_could_not_open_the_video)
             return@LaunchedEffect
         }
         val datos = withContext(Dispatchers.IO) { evLeerInfo(r) }
         if (datos == null) {
-            error = "No se pudo leer el vídeo para editarlo"
+            error = txt(R.string.s_could_not_read_the_video_for)
             return@LaunchedEffect
         }
         info = datos
@@ -534,7 +534,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                 val dir = File(ctx.cacheDir, "editadas").apply { mkdirs() }
                 val destino = File(dir, nombreSalida)
                 if (destino.exists()) destino.delete()
-                fase = "Procesando el vídeo"
+                fase = txt(R.string.s_processing_the_video)
                 avance = 0f
                 val falloExport = evExportar(ctx, entrada, aGuardar, datos, desde, hasta, destino) { avance = it }
                 if (falloExport != null) {
@@ -542,7 +542,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                     guardando = false
                     Toast.makeText(ctx, falloExport, Toast.LENGTH_LONG).show()
                 } else {
-                    fase = "Subiendo a Telegram"
+                    fase = txt(R.string.s_uploading_to_telegram2)
                     avance = -1f
                     val falloSubida = evSubir(ctx, destino.path)
                     destino.delete()
@@ -550,7 +550,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                     if (falloSubida == null) {
                         Toast.makeText(
                             ctx,
-                            "Vídeo editado subido a Telegram. Desliza hacia abajo en la galería para verlo.",
+                            txt(R.string.s_edited_video_uploaded_to_tel),
                             Toast.LENGTH_LONG
                         ).show()
                         cerrar()
@@ -592,10 +592,10 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = intentarSalir) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = "Cerrar")
+                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close))
                         }
                         Text(
-                            "Editar vídeo",
+                            txt(R.string.s_edit_video),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f).padding(start = 4.dp)
                         )
@@ -607,7 +607,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                         ) {
                             Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Guardar")
+                            Text(txt(R.string.s_save))
                         }
                     }
 
@@ -633,7 +633,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                 modifier = Modifier.padding(24.dp)
                             ) {
                                 Text(error ?: "", style = MaterialTheme.typography.bodyLarge)
-                                TextButton(onClick = cerrar) { Text("Cerrar") }
+                                TextButton(onClick = cerrar) { Text(txt(R.string.s_close)) }
                             }
                         } else {
                             Column(
@@ -641,7 +641,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                 modifier = Modifier.padding(32.dp)
                             ) {
-                                Text("Preparando vídeo…", style = MaterialTheme.typography.titleMedium)
+                                Text(txt(R.string.s_preparing_video), style = MaterialTheme.typography.titleMedium)
                                 if (descarga in 0f..1f && descarga > 0f) {
                                     LinearWavyProgressIndicator(
                                         progress = { descarga },
@@ -676,7 +676,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                             ) {
                                 Icon(
                                     painterResource(if (reproduciendo) R.drawable.ic_pausa else R.drawable.ic_play),
-                                    contentDescription = if (reproduciendo) "Pausar" else "Reproducir",
+                                    contentDescription = if (reproduciendo) txt(R.string.s_pause) else txt(R.string.s_play),
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -705,13 +705,13 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                     0 -> {
                                         val durTotal = inf.dur.toFloat()
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                            Text("Inicio " + evTiempo(ini), style = MaterialTheme.typography.labelLarge)
+                                            Text(txt(R.string.s_start) + evTiempo(ini), style = MaterialTheme.typography.labelLarge)
                                             Text(
-                                                "Dura " + evTiempo(fin - ini),
+                                                txt(R.string.s_length) + evTiempo(fin - ini),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 color = MaterialTheme.colorScheme.primary
                                             )
-                                            Text("Fin " + evTiempo(fin), style = MaterialTheme.typography.labelLarge)
+                                            Text(txt(R.string.s_end) + evTiempo(fin), style = MaterialTheme.typography.labelLarge)
                                         }
                                         RangeSlider(
                                             value = rango,
@@ -734,12 +734,12 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                             valueRange = 0f..durTotal
                                         )
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                            TextButton(onClick = { rango = 0f..durTotal }) { Text("Restablecer corte") }
+                                            TextButton(onClick = { rango = 0f..durTotal }) { Text(txt(R.string.s_reset_trim)) }
                                         }
                                     }
                                     1 -> {
                                         val opciones = listOf<Pair<String, Float?>>(
-                                            "Original" to null,
+                                            txt(R.string.s_original) to null,
                                             "1:1" to 1f,
                                             "4:3" to 4f / 3f,
                                             "3:4" to 3f / 4f,
@@ -764,34 +764,34 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             FilledTonalIconButton(onClick = { estado = estado.copy(rot = (estado.rot + 1) % 4) }) {
-                                                Icon(EvIconos.girar, contentDescription = "Girar 90°")
+                                                Icon(EvIconos.girar, contentDescription = txt(R.string.s_rotate_90))
                                             }
                                             FilledTonalIconButton(onClick = { estado = estado.copy(espejo = !estado.espejo) }) {
-                                                Icon(EvIconos.voltear, contentDescription = "Voltear")
+                                                Icon(EvIconos.voltear, contentDescription = txt(R.string.s_flip))
                                             }
                                             Spacer(Modifier.weight(1f))
                                             TextButton(onClick = {
                                                 estado = estado.copy(rot = 0, espejo = false, aspecto = null)
-                                            }) { Text("Restablecer") }
+                                            }) { Text(txt(R.string.s_reset)) }
                                         }
                                     }
                                     2 -> {
-                                        EvDeslizador("Brillo", mostrado.brillo, -0.5f..0.5f,
+                                        EvDeslizador(txt(R.string.s_brightness), mostrado.brillo, -0.5f..0.5f,
                                             "${(mostrado.brillo * 200).roundToInt()}",
                                             { vivo = estado.copy(brillo = it) }, terminar)
-                                        EvDeslizador("Contraste", mostrado.contraste, -0.5f..0.5f,
+                                        EvDeslizador(txt(R.string.s_contrast), mostrado.contraste, -0.5f..0.5f,
                                             "${(mostrado.contraste * 200).roundToInt()}",
                                             { vivo = estado.copy(contraste = it) }, terminar)
-                                        EvDeslizador("Saturación", mostrado.saturacion, -100f..100f,
+                                        EvDeslizador(txt(R.string.s_saturation), mostrado.saturacion, -100f..100f,
                                             "${mostrado.saturacion.roundToInt()}",
                                             { vivo = estado.copy(saturacion = it) }, terminar)
-                                        EvDeslizador("Calidez", mostrado.calidez, -1f..1f,
+                                        EvDeslizador(txt(R.string.s_warmth), mostrado.calidez, -1f..1f,
                                             "${(mostrado.calidez * 100).roundToInt()}",
                                             { vivo = estado.copy(calidez = it) }, terminar)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                             TextButton(onClick = {
                                                 estado = estado.copy(brillo = 0f, contraste = 0f, saturacion = 0f, calidez = 0f)
-                                            }) { Text("Restablecer ajustes") }
+                                            }) { Text(txt(R.string.s_reset_adjustments)) }
                                         }
                                     }
                                     3 -> {
@@ -809,26 +809,26 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                         }
                                     }
                                     else -> {
-                                        Text("Sonido", style = MaterialTheme.typography.labelLarge)
+                                        Text(txt(R.string.s_sound), style = MaterialTheme.typography.labelLarge)
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             FilterChip(
                                                 selected = !estado.silencio,
                                                 onClick = { estado = estado.copy(silencio = false) },
-                                                label = { Text("Con sonido") }
+                                                label = { Text(txt(R.string.s_with_sound)) }
                                             )
                                             FilterChip(
                                                 selected = estado.silencio,
                                                 onClick = { estado = estado.copy(silencio = true) },
-                                                label = { Text("Sin sonido") }
+                                                label = { Text(txt(R.string.s_muted)) }
                                             )
                                         }
-                                        Text("Calidad al guardar", style = MaterialTheme.typography.labelLarge)
+                                        Text(txt(R.string.s_save_quality), style = MaterialTheme.typography.labelLarge)
                                         Row(
                                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             val corto = minOf(inf.ancho, inf.alto)
-                                            listOf("Original" to 0, "1080p" to 1080, "720p" to 720, "480p" to 480).forEach { (nombre, lado) ->
+                                            listOf(txt(R.string.s_original) to 0, "1080p" to 1080, "720p" to 720, "480p" to 480).forEach { (nombre, lado) ->
                                                 if (lado == 0 || corto > lado) {
                                                     FilterChip(
                                                         selected = estado.ladoCorto == lado,
@@ -850,13 +850,13 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Row(Modifier.fillMaxWidth().padding(6.dp)) {
-                                EvHerramienta(rememberVectorPainter(EvIconos.cortar), "Cortar", modo == 0, Modifier.weight(1f)) { modo = 0 }
-                                EvHerramienta(rememberVectorPainter(EvIconos.encuadre), "Encuadre", modo == 1, Modifier.weight(1f)) { modo = 1 }
-                                EvHerramienta(rememberVectorPainter(EvIconos.ajustes), "Ajustes", modo == 2, Modifier.weight(1f)) { modo = 2 }
-                                EvHerramienta(rememberVectorPainter(EvIconos.filtros), "Filtros", modo == 3, Modifier.weight(1f)) { modo = 3 }
+                                EvHerramienta(rememberVectorPainter(EvIconos.cortar), txt(R.string.s_trim), modo == 0, Modifier.weight(1f)) { modo = 0 }
+                                EvHerramienta(rememberVectorPainter(EvIconos.encuadre), txt(R.string.s_framing), modo == 1, Modifier.weight(1f)) { modo = 1 }
+                                EvHerramienta(rememberVectorPainter(EvIconos.ajustes), txt(R.string.s_settings), modo == 2, Modifier.weight(1f)) { modo = 2 }
+                                EvHerramienta(rememberVectorPainter(EvIconos.filtros), txt(R.string.s_filters), modo == 3, Modifier.weight(1f)) { modo = 3 }
                                 EvHerramienta(
                                     painterResource(if (estado.silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),
-                                    "Salida", modo == 4, Modifier.weight(1f)
+                                    txt(R.string.s_output), modo == 4, Modifier.weight(1f)
                                 ) { modo = 4 }
                             }
                         }
@@ -891,7 +891,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                     LinearWavyProgressIndicator(modifier = Modifier.width(220.dp))
                                 }
                                 Text(
-                                    "No cierres la app hasta que termine",
+                                    txt(R.string.s_don_t_close_the_app_until_it),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -906,13 +906,13 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
     if (salir) {
         DialogoApp(
             onDismissRequest = { salir = false },
-            title = { Text("¿Descartar los cambios?") },
-            text = { Text("Si sales ahora se perderá lo que editaste en este vídeo.") },
+            title = { Text(txt(R.string.s_discard_changes)) },
+            text = { Text(txt(R.string.s_if_you_leave_now_you_will_lo)) },
             confirmButton = {
-                TextButton(onClick = { salir = false; cerrar() }) { Text("Descartar") }
+                TextButton(onClick = { salir = false; cerrar() }) { Text(txt(R.string.s_discard)) }
             },
             dismissButton = {
-                TextButton(onClick = { salir = false }) { Text("Seguir editando") }
+                TextButton(onClick = { salir = false }) { Text(txt(R.string.s_keep_editing)) }
             }
         )
     }

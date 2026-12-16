@@ -236,12 +236,12 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
         val c = TelegramAuth.cliente
         val ruta = if (c != null) Miniaturas.rutaArchivo(c, item.archivoId) else null
         if (ruta == null) {
-            error = "No se pudo abrir la foto"
+            error = txt(R.string.s_could_not_open_the_photo)
             return@LaunchedEffect
         }
         val r = withContext(Dispatchers.IO) { edCargar(ctx, ruta) }
         if (r == null) {
-            error = "No se pudo cargar la foto para editarla"
+            error = txt(R.string.s_could_not_load_the_photo_for)
             return@LaunchedEffect
         }
         base = r.base
@@ -273,13 +273,13 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                 val dir = File(ctx.cacheDir, "editadas").apply { mkdirs() }
                 val destino = File(dir, nombreSalida)
                 val ok = edExportar(b, aGuardar, destino)
-                val fallo = if (!ok) "No se pudo procesar la imagen" else edSubir(ctx, destino.path)
+                val fallo = if (!ok) txt(R.string.s_could_not_process_the_image) else edSubir(ctx, destino.path)
                 destino.delete()
                 guardando = false
                 if (fallo == null) {
                     Toast.makeText(
                         ctx,
-                        "Foto editada subida a Telegram. Desliza hacia abajo en la galería para verla.",
+                        txt(R.string.s_edited_photo_uploaded_to_tel),
                         Toast.LENGTH_LONG
                     ).show()
                     cerrar()
@@ -318,21 +318,21 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = intentarSalir) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = "Cerrar")
+                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close))
                         }
                         Text(
-                            "Editar foto",
+                            txt(R.string.s_edit_photo),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f).padding(start = 4.dp)
                         )
                         IconButton(enabled = indice > 0 && !guardando, onClick = { indice -= 1; vivo = null }) {
-                            Icon(EdIconos.deshacer, contentDescription = "Deshacer")
+                            Icon(EdIconos.deshacer, contentDescription = txt(R.string.s_undo))
                         }
                         IconButton(
                             enabled = indice < historial.size - 1 && !guardando,
                             onClick = { indice += 1; vivo = null }
                         ) {
-                            Icon(EdIconos.rehacer, contentDescription = "Rehacer")
+                            Icon(EdIconos.rehacer, contentDescription = txt(R.string.s_redo))
                         }
                         Spacer(Modifier.width(4.dp))
                         Button(
@@ -342,7 +342,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                         ) {
                             Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Guardar")
+                            Text(txt(R.string.s_save))
                         }
                     }
 
@@ -495,7 +495,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                 modifier = Modifier.padding(24.dp)
                             ) {
                                 Text(error ?: "", style = MaterialTheme.typography.bodyLarge)
-                                TextButton(onClick = cerrar) { Text("Cerrar") }
+                                TextButton(onClick = cerrar) { Text(txt(R.string.s_close)) }
                             }
                         } else {
                             Column(
@@ -503,7 +503,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                 modifier = Modifier.padding(32.dp)
                             ) {
-                                Text("Preparando foto…", style = MaterialTheme.typography.titleMedium)
+                                Text(txt(R.string.s_preparing_photo), style = MaterialTheme.typography.titleMedium)
                                 LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth(0.6f))
                             }
                         }
@@ -523,8 +523,8 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                         val ow = (if (confirmado.rot % 2 == 1) pr.height else pr.width).toFloat()
                                         val oh = (if (confirmado.rot % 2 == 1) pr.width else pr.height).toFloat()
                                         val opciones = listOf<Pair<String, Float?>>(
-                                            "Libre" to null,
-                                            "Original" to ow / oh,
+                                            txt(R.string.s_free) to null,
+                                            txt(R.string.s_original) to ow / oh,
                                             "1:1" to 1f,
                                             "4:3" to 4f / 3f,
                                             "3:4" to 3f / 4f,
@@ -552,10 +552,10 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             FilledTonalIconButton(onClick = { aspecto = null; confirmar(edGirar(confirmado)) }) {
-                                                Icon(EdIconos.girar, contentDescription = "Girar 90°")
+                                                Icon(EdIconos.girar, contentDescription = txt(R.string.s_rotate_90))
                                             }
                                             FilledTonalIconButton(onClick = { aspecto = null; confirmar(edVoltear(confirmado)) }) {
-                                                Icon(EdIconos.voltear, contentDescription = "Voltear")
+                                                Icon(EdIconos.voltear, contentDescription = txt(R.string.s_flip))
                                             }
                                             Spacer(Modifier.weight(1f))
                                             TextButton(onClick = {
@@ -564,7 +564,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                                 if (confirmado.rl != 0f || confirmado.rt != 0f || confirmado.rr != 1f || confirmado.rb != 1f) {
                                                     confirmar(confirmado.copy(rl = 0f, rt = 0f, rr = 1f, rb = 1f))
                                                 }
-                                            }) { Text("Restablecer") }
+                                            }) { Text(txt(R.string.s_reset)) }
                                             Button(
                                                 onClick = {
                                                     val n = confirmado.copy(
@@ -573,23 +573,23 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                                     if (n != confirmado) confirmar(n)
                                                 },
                                                 shapes = ButtonDefaults.shapes()
-                                            ) { Text("Aplicar") }
+                                            ) { Text(txt(R.string.s_apply)) }
                                         }
                                     }
                                     1 -> {
-                                        EdDeslizador("Brillo", estado.brillo, -1f..1f, "${(estado.brillo * 100).roundToInt()}",
+                                        EdDeslizador(txt(R.string.s_brightness), estado.brillo, -1f..1f, "${(estado.brillo * 100).roundToInt()}",
                                             { vivo = confirmado.copy(brillo = it) }, terminar)
-                                        EdDeslizador("Contraste", estado.contraste, -1f..1f, "${(estado.contraste * 100).roundToInt()}",
+                                        EdDeslizador(txt(R.string.s_contrast), estado.contraste, -1f..1f, "${(estado.contraste * 100).roundToInt()}",
                                             { vivo = confirmado.copy(contraste = it) }, terminar)
-                                        EdDeslizador("Saturación", estado.saturacion, -1f..1f, "${(estado.saturacion * 100).roundToInt()}",
+                                        EdDeslizador(txt(R.string.s_saturation), estado.saturacion, -1f..1f, "${(estado.saturacion * 100).roundToInt()}",
                                             { vivo = confirmado.copy(saturacion = it) }, terminar)
-                                        EdDeslizador("Calidez", estado.calidez, -1f..1f, "${(estado.calidez * 100).roundToInt()}",
+                                        EdDeslizador(txt(R.string.s_warmth), estado.calidez, -1f..1f, "${(estado.calidez * 100).roundToInt()}",
                                             { vivo = confirmado.copy(calidez = it) }, terminar)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                             TextButton(onClick = {
                                                 val n = confirmado.copy(brillo = 0f, contraste = 0f, saturacion = 0f, calidez = 0f)
                                                 if (n != confirmado) confirmar(n)
-                                            }) { Text("Restablecer ajustes") }
+                                            }) { Text(txt(R.string.s_reset_adjustments)) }
                                         }
                                     }
                                     2 -> {
@@ -635,15 +635,15 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            FilterChip(selected = !resaltador, onClick = { resaltador = false }, label = { Text("Lápiz") })
-                                            FilterChip(selected = resaltador, onClick = { resaltador = true }, label = { Text("Resaltador") })
+                                            FilterChip(selected = !resaltador, onClick = { resaltador = false }, label = { Text(txt(R.string.s_pencil)) })
+                                            FilterChip(selected = resaltador, onClick = { resaltador = true }, label = { Text(txt(R.string.s_highlighter)) })
                                             Spacer(Modifier.weight(1f))
                                             TextButton(
                                                 enabled = confirmado.trazos.isNotEmpty(),
                                                 onClick = { confirmar(confirmado.copy(trazos = emptyList())) }
-                                            ) { Text("Borrar todo") }
+                                            ) { Text(txt(R.string.s_clear_all)) }
                                         }
-                                        EdDeslizador("Grosor", grosor, 0.004f..0.04f, "${(grosor * 1000).roundToInt()}",
+                                        EdDeslizador(txt(R.string.s_thickness), grosor, 0.004f..0.04f, "${(grosor * 1000).roundToInt()}",
                                             { grosor = it }, {})
                                         EdSelectorColor(colorLapiz) { colorLapiz = it }
                                     }
@@ -657,24 +657,24 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                             Button(onClick = { dialogoTexto = -1 }, shapes = ButtonDefaults.shapes()) {
                                                 Icon(painterResource(R.drawable.ic_mas), contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(6.dp))
-                                                Text("Añadir texto")
+                                                Text(txt(R.string.s_add_text))
                                             }
                                             Spacer(Modifier.weight(1f))
                                             if (sel >= 0) {
                                                 FilledTonalIconButton(onClick = { dialogoTexto = sel }) {
-                                                    Icon(painterResource(R.drawable.ic_editar), contentDescription = "Editar texto")
+                                                    Icon(painterResource(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit_text))
                                                 }
                                                 FilledTonalIconButton(onClick = {
                                                     confirmar(confirmado.copy(textos = confirmado.textos.filterIndexed { i, _ -> i != sel }))
                                                     seleccion = -1
                                                 }) {
-                                                    Icon(painterResource(R.drawable.ic_borrar), contentDescription = "Borrar texto")
+                                                    Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_text))
                                                 }
                                             }
                                         }
                                         if (sel >= 0) {
                                             val t = estado.textos.getOrNull(sel) ?: confirmado.textos[sel]
-                                            EdDeslizador("Tamaño", t.tam, 0.03f..0.22f, "${(t.tam * 100).roundToInt()}",
+                                            EdDeslizador(txt(R.string.s_size), t.tam, 0.03f..0.22f, "${(t.tam * 100).roundToInt()}",
                                                 { v -> vivo = confirmado.copy(textos = confirmado.textos.mapIndexed { i, x -> if (i == sel) x.copy(tam = v) else x }) },
                                                 terminar)
                                             EdSelectorColor(t.color) { c ->
@@ -683,7 +683,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                             }
                                         } else {
                                             Text(
-                                                "Toca un texto para moverlo con el dedo, o añade uno nuevo.",
+                                                txt(R.string.s_tap_a_text_to_drag_it_or_add),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -705,11 +705,11 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                             Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            EdHerramienta(EdIconos.recortar, "Recortar", modo == 0, Modifier.weight(1f)) { modo = 0 }
-                            EdHerramienta(EdIconos.ajustes, "Ajustes", modo == 1, Modifier.weight(1f)) { modo = 1 }
-                            EdHerramienta(EdIconos.filtros, "Filtros", modo == 2, Modifier.weight(1f)) { modo = 2 }
-                            EdHerramienta(EdIconos.dibujar, "Dibujar", modo == 3, Modifier.weight(1f)) { modo = 3 }
-                            EdHerramienta(EdIconos.texto, "Texto", modo == 4, Modifier.weight(1f)) { modo = 4 }
+                            EdHerramienta(EdIconos.recortar, txt(R.string.s_crop), modo == 0, Modifier.weight(1f)) { modo = 0 }
+                            EdHerramienta(EdIconos.ajustes, txt(R.string.s_settings), modo == 1, Modifier.weight(1f)) { modo = 1 }
+                            EdHerramienta(EdIconos.filtros, txt(R.string.s_filters), modo == 2, Modifier.weight(1f)) { modo = 2 }
+                            EdHerramienta(EdIconos.dibujar, txt(R.string.s_draw), modo == 3, Modifier.weight(1f)) { modo = 3 }
+                            EdHerramienta(EdIconos.texto, txt(R.string.s_text), modo == 4, Modifier.weight(1f)) { modo = 4 }
                         }
                     }
                 }
@@ -728,7 +728,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                             modifier = Modifier.padding(32.dp).fillMaxWidth(0.8f)
                         ) {
                             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text("Subiendo a Telegram…", style = MaterialTheme.typography.titleMedium)
+                                Text(txt(R.string.s_uploading_to_telegram), style = MaterialTheme.typography.titleMedium)
                                 LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                             }
                         }
@@ -745,7 +745,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
         }
         DialogoApp(
             onDismissRequest = { dialogoTexto = null },
-            title = { Text(if (idx >= 0) "Editar texto" else "Añadir texto") },
+            title = { Text(if (idx >= 0) txt(R.string.s_edit_text) else txt(R.string.s_add_text)) },
             text = {
                 OutlinedTextField(
                     value = valor,
@@ -775,9 +775,9 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                         }
                     }
                     dialogoTexto = null
-                }) { Text("Aceptar") }
+                }) { Text(txt(R.string.s_ok)) }
             },
-            dismissButton = { TextButton(onClick = { dialogoTexto = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { dialogoTexto = null }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 
@@ -785,10 +785,10 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
     if (salir) {
         DialogoApp(
             onDismissRequest = { salir = false },
-            title = { Text("¿Descartar los cambios?") },
-            text = { Text("Perderás las ediciones que no hayas guardado.") },
-            confirmButton = { TextButton(onClick = { salir = false; cerrar() }) { Text("Descartar") } },
-            dismissButton = { TextButton(onClick = { salir = false }) { Text("Seguir editando") } }
+            title = { Text(txt(R.string.s_discard_changes)) },
+            text = { Text(txt(R.string.s_you_will_lose_unsaved_edits)) },
+            confirmButton = { TextButton(onClick = { salir = false; cerrar() }) { Text(txt(R.string.s_discard)) } },
+            dismissButton = { TextButton(onClick = { salir = false }) { Text(txt(R.string.s_keep_editing)) } }
         )
     }
 }

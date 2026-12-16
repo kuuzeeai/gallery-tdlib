@@ -42,7 +42,7 @@ object TelegramAuth {
         val nuevo = TdlClient.create()
         client = nuevo
         scope.launch(start = CoroutineStart.UNDISPATCHED) { nuevo.messageSendSucceededUpdates.collect { Subidor.resultados[it.oldMessageId] = "" } }
-        scope.launch(start = CoroutineStart.UNDISPATCHED) { nuevo.messageSendFailedUpdates.collect { Subidor.resultados[it.oldMessageId] = "Error ${it.error.code}: ${it.error.message}" } }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { nuevo.messageSendFailedUpdates.collect { Subidor.resultados[it.oldMessageId] = txt(R.string.s_error_0_13, it.error.code, it.error.message) } }
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             nuevo.authorizationStateUpdates.collect { update ->
                 scope.launch { manejar(appContext, nuevo, update.authorizationState) }
@@ -55,7 +55,7 @@ object TelegramAuth {
         when (s) {
             is AuthorizationStateWaitTdlibParameters -> {
                 if (BuildConfig.TG_API_ID == 0 || BuildConfig.TG_API_HASH.isBlank()) {
-                    error.value = "Faltan las claves de Telegram en esta compilación"
+                    error.value = txt(R.string.s_telegram_keys_are_missing_in)
                     return
                 }
                 val carpetaDatos = ctx.filesDir.resolve("tdlib").also { it.mkdirs() }.absolutePath
@@ -76,7 +76,7 @@ object TelegramAuth {
                     systemVersion = Build.VERSION.RELEASE,
                     applicationVersion = BuildConfig.VERSION_NAME,
                 )
-                if (r is TdlResult.Failure) error.value = "Error ${r.code}: ${r.message}"
+                if (r is TdlResult.Failure) error.value = txt(R.string.s_error_0_1, r.code, r.message)
             }
             is AuthorizationStateWaitPhoneNumber -> {
                 cargando.value = false
@@ -120,12 +120,12 @@ object TelegramAuth {
 
     /** Cierra la sesión de Telegram; al terminar se borran los datos del teléfono y la app arranca de nuevo. */
     suspend fun cerrarSesion(): String? {
-        val c = client ?: return "Telegram no está listo"
+        val c = client ?: return txt(R.string.s_telegram_is_not_ready)
         cerrando = true
         val r = c.logOut()
         if (r is TdlResult.Failure) {
             cerrando = false
-            return "Error ${r.code}: ${r.message}"
+            return txt(R.string.s_error_0_1, r.code, r.message)
         }
         return null
     }
@@ -156,7 +156,7 @@ object TelegramAuth {
             error.value = null
             cargando.value = true
             val r = llamada(c)
-            if (r is TdlResult.Failure) error.value = "Error ${r.code}: ${r.message}"
+            if (r is TdlResult.Failure) error.value = txt(R.string.s_error_0_1, r.code, r.message)
             cargando.value = false
         }
     }

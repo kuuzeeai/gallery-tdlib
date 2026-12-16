@@ -113,7 +113,7 @@ private fun sinTildes(t: String): String =
 internal object Paises {
     val todos: List<Pais> by lazy {
         val u = PhoneNumberUtil.getInstance()
-        val es = Locale("es")
+        val es = Locale(txt(R.string.lang))
         u.supportedRegions.mapNotNull { r ->
             if (r.length != 2) return@mapNotNull null
             val nombre = Locale("", r).getDisplayCountry(es)
@@ -184,11 +184,11 @@ private class FormatoTelefono(val region: String) : VisualTransformation {
 // ---------- Pantalla de acceso ----------
 
 private fun mensajeError(e: String): String = when {
-    "PHONE_CODE_INVALID" in e -> "Ese código no es correcto."
-    "PHONE_CODE_EXPIRED" in e -> "El código venció. Cierra y abre la app para pedir otro."
-    "PHONE_NUMBER_INVALID" in e -> "Ese número no es válido. Revisa el país y los dígitos."
-    "PASSWORD_HASH_INVALID" in e -> "Contraseña incorrecta."
-    "FLOOD" in e || "Error 429" in e -> "Demasiados intentos. Espera un rato y vuelve a probar."
+    "PHONE_CODE_INVALID" in e -> txt(R.string.s_that_code_is_not_correct)
+    "PHONE_CODE_EXPIRED" in e -> txt(R.string.s_the_code_expired_close_and_r)
+    "PHONE_NUMBER_INVALID" in e -> txt(R.string.s_that_number_is_not_valid_che)
+    "PASSWORD_HASH_INVALID" in e -> txt(R.string.s_wrong_password)
+    "FLOOD" in e || "Error 429" in e -> txt(R.string.s_too_many_attempts_wait_a_whi)
     else -> e
 }
 
@@ -203,10 +203,10 @@ internal fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, erro
         else -> 4
     }
     val subtitulo = when (paso) {
-        1 -> "Inicia sesión"
-        2 -> "Código de verificación"
-        3 -> "Verificación en dos pasos"
-        else -> "Conectando…"
+        1 -> txt(R.string.s_sign_in)
+        2 -> txt(R.string.s_verification_code)
+        3 -> txt(R.string.s_two_step_verification)
+        else -> txt(R.string.s_connecting)
     }
     Column(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
@@ -258,7 +258,7 @@ internal fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, erro
                         2 -> PasoCodigo(cargando, error)
                         3 -> PasoPassword(cargando)
                         else -> Text(
-                            "Paso no soportado todavía: " + ((estado as? TelegramAuth.Estado.NoSoportado)?.nombre ?: ""),
+                            txt(R.string.s_step_not_supported_yet) + ((estado as? TelegramAuth.Estado.NoSoportado)?.nombre ?: ""),
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }
@@ -298,9 +298,9 @@ private fun PasoTelefono(cargando: Boolean) {
     var verPaises by remember { mutableStateOf(false) }
     val pais = Paises.porIso(iso)
 
-    Text("Tu número de Telegram", style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.aparece(2))
+    Text(txt(R.string.s_your_telegram_number), style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.aparece(2))
     Text(
-        "Elige tu país y escribe tu número.", style = MaterialTheme.typography.bodyLarge,
+        txt(R.string.s_choose_your_country_and_type), style = MaterialTheme.typography.bodyLarge,
         color = c.onSurfaceVariant, modifier = Modifier.aparece(3)
     )
     Surface(
@@ -311,7 +311,7 @@ private fun PasoTelefono(cargando: Boolean) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(pais?.bandera ?: "🌍", style = MaterialTheme.typography.headlineSmall)
             Text(
-                pais?.nombre ?: "País", style = MaterialTheme.typography.titleMedium,
+                pais?.nombre ?: txt(R.string.s_country), style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f).padding(horizontal = 14.dp)
             )
             Icon(
@@ -329,7 +329,7 @@ private fun PasoTelefono(cargando: Boolean) {
                 Paises.porCodigo(d, pais)?.let { iso = it.iso }
             },
             prefix = { Text("+") },
-            label = { Text("Código") },
+            label = { Text(txt(R.string.s_code)) },
             singleLine = true,
             shape = CircleShape,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -338,7 +338,7 @@ private fun PasoTelefono(cargando: Boolean) {
         OutlinedTextField(
             value = numero,
             onValueChange = { numero = it.filter(Char::isDigit).take(15) },
-            label = { Text("Número") },
+            label = { Text(txt(R.string.s_number)) },
             singleLine = true,
             shape = CircleShape,
             visualTransformation = if (pais != null && pais.codigo == codigo) FormatoTelefono(pais.iso) else VisualTransformation.None,
@@ -347,7 +347,7 @@ private fun PasoTelefono(cargando: Boolean) {
         )
     }
     Box(Modifier.aparece(6)) {
-        BotonPrincipal("Enviar código", codigo.isNotEmpty() && numero.length >= 6, cargando) {
+        BotonPrincipal(txt(R.string.s_send_code), codigo.isNotEmpty() && numero.length >= 6, cargando) {
             TelegramAuth.enviarTelefono("+$codigo$numero")
         }
     }
@@ -380,10 +380,10 @@ private fun SelectorPais(alElegir: (Pais) -> Unit, alCerrar: () -> Unit) {
         shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Elige tu país", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
+            Text(txt(R.string.s_choose_your_country), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
             OutlinedTextField(
                 value = busca, onValueChange = { busca = it },
-                placeholder = { Text("Buscar país o código") },
+                placeholder = { Text(txt(R.string.s_search_country_or_code)) },
                 singleLine = true, shape = CircleShape, modifier = Modifier.fillMaxWidth()
             )
             LazyColumn(Modifier.fillMaxWidth().height(420.dp)) {
@@ -411,7 +411,7 @@ private fun PasoCodigo(cargando: Boolean, error: String?) {
     val info by TelegramAuth.infoCodigo.collectAsState()
     val longitud = info?.longitud ?: 5
     val medio = info?.medio ?: "telegram"
-    val destino = info?.telefono?.let { "+" + it.removePrefix("+") } ?: "tu número"
+    val destino = info?.telefono?.let { "+" + it.removePrefix("+") } ?: txt(R.string.s_your_number)
     var codigo by remember { mutableStateOf("") }
     val entrada = remember { System.currentTimeMillis() }
     val enviar = { cod: String -> TelegramAuth.enviarCodigo(cod) }
@@ -419,19 +419,19 @@ private fun PasoCodigo(cargando: Boolean, error: String?) {
     // Si el código no era correcto, se borra para escribirlo de nuevo
     LaunchedEffect(error) { if (error != null) codigo = "" }
 
-    Text("Escribe el código", style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.aparece(2))
+    Text(txt(R.string.s_enter_the_code), style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.aparece(2))
     Text(
         when (medio) {
-            "telegram" -> "Te lo mandamos a tu app de Telegram en otro dispositivo. Pásalo aquí o cópialo y lo detecto solo."
-            "sms" -> "Te lo mandamos por SMS al $destino."
-            "llamada" -> "Te vamos a llamar al $destino y un robot dirá el código."
-            else -> "Telegram te envió el código a $destino."
+            "telegram" -> txt(R.string.s_we_sent_it_to_your_telegram)
+            "sms" -> txt(R.string.s_we_sent_it_by_sms_to_0, destino)
+            "llamada" -> txt(R.string.s_we_ll_call_0_and_a_robot_wil, destino)
+            else -> txt(R.string.s_telegram_sent_the_code_to_0, destino)
         },
         style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, modifier = Modifier.aparece(3)
     )
     if (medio == "otro") {
         Formulario(
-            titulo = "", ayuda = "", etiqueta = "Código", boton = "Entrar", teclado = KeyboardType.Number,
+            titulo = "", ayuda = "", etiqueta = txt(R.string.s_code), boton = txt(R.string.s_enter), teclado = KeyboardType.Number,
             secreto = false, cargando = cargando, onEnviar = { enviar(it) }
         )
         return
@@ -449,7 +449,7 @@ private fun PasoCodigo(cargando: Boolean, error: String?) {
         }
     }
     Box(Modifier.aparece(5)) {
-        BotonPrincipal("Entrar", codigo.length == longitud, cargando) { enviar(codigo) }
+        BotonPrincipal(txt(R.string.s_enter), codigo.length == longitud, cargando) { enviar(codigo) }
     }
 }
 
@@ -564,20 +564,20 @@ private fun PasoPassword(cargando: Boolean) {
     val pista by TelegramAuth.pista.collectAsState()
     var clave by remember { mutableStateOf("") }
     var ver by remember { mutableStateOf(false) }
-    Text("Tu contraseña", style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.aparece(2))
+    Text(txt(R.string.s_your_password), style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.aparece(2))
     Text(
-        "Tu cuenta tiene verificación en dos pasos." + if (pista.isNotBlank()) " Pista: $pista" else "",
+        txt(R.string.s_your_account_has_two_step_ve) + if (pista.isNotBlank()) txt(R.string.s_hint_0, pista) else "",
         style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, modifier = Modifier.aparece(3)
     )
     OutlinedTextField(
         value = clave, onValueChange = { clave = it },
-        label = { Text("Contraseña") }, singleLine = true, shape = CircleShape,
+        label = { Text(txt(R.string.s_password)) }, singleLine = true, shape = CircleShape,
         visualTransformation = if (ver) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        trailingIcon = { TextButton(onClick = { ver = !ver }) { Text(if (ver) "Ocultar" else "Mostrar") } },
+        trailingIcon = { TextButton(onClick = { ver = !ver }) { Text(if (ver) txt(R.string.s_hide) else txt(R.string.s_show)) } },
         modifier = Modifier.fillMaxWidth().aparece(4)
     )
     Box(Modifier.aparece(5)) {
-        BotonPrincipal("Continuar", clave.isNotEmpty(), cargando) { TelegramAuth.enviarPassword(clave) }
+        BotonPrincipal(txt(R.string.s_continue), clave.isNotEmpty(), cargando) { TelegramAuth.enviarPassword(clave) }
     }
 }

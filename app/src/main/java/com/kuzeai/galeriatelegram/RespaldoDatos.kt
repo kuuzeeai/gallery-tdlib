@@ -172,24 +172,24 @@ object RespaldoDatos {
 
     /** Busca la copia más reciente en el canal. Si la hay, la descarga y la devuelve. */
     suspend fun restaurar(ctx: Context): Resultado {
-        val c = TelegramAuth.cliente ?: return Resultado.Fallo("Telegram no está listo")
+        val c = TelegramAuth.cliente ?: return Resultado.Fallo(txt(R.string.s_telegram_is_not_ready))
         val canal = try { buscarCanalExistente(ctx, c) } catch (e: Exception) { null }
-            ?: return Resultado.Fallo("No encontré tu canal «Mi Galería»")
+            ?: return Resultado.Fallo(txt(R.string.s_your_mi_galer_a_channel_was))
         val (copias, completo) = try {
             buscarCopias(c, canal, 200_000, soloPrimera = true)
         } catch (e: Exception) {
-            return Resultado.Fallo("No pude leer tu canal")
+            return Resultado.Fallo(txt(R.string.s_could_not_read_your_channel))
         }
         val ultima = copias.firstOrNull()
-            ?: return if (completo) Resultado.NoHay else Resultado.Fallo("No pude leer todo tu canal")
+            ?: return if (completo) Resultado.NoHay else Resultado.Fallo(txt(R.string.s_could_not_read_your_whole_ch))
         val ruta = Miniaturas.rutaArchivo(c, ultima.archivoId)
-            ?: return Resultado.Fallo("No pude descargar la copia")
+            ?: return Resultado.Fallo(txt(R.string.s_could_not_download_the_backu))
         val texto = try {
             withContext(Dispatchers.IO) { File(ruta).readText() }
         } catch (e: Exception) {
-            return Resultado.Fallo("No pude leer la copia")
+            return Resultado.Fallo(txt(R.string.s_could_not_read_the_backup))
         }
-        val datos = leer(texto) ?: return Resultado.Fallo("La copia está dañada")
+        val datos = leer(texto) ?: return Resultado.Fallo(txt(R.string.s_the_backup_is_damaged))
         return Resultado.Hallado(datos)
     }
 
@@ -217,9 +217,9 @@ object RespaldoDatos {
             if (previa == huella) return@withLock null
             if (previa == null && favoritos.isEmpty() && albumes.isEmpty() && priv.isEmpty() && clave == null && pNombre == null && pFoto == null && pap.isEmpty() && aju.isEmpty()) return@withLock null
         }
-        val c = TelegramAuth.cliente ?: return@withLock "Telegram no está listo"
+        val c = TelegramAuth.cliente ?: return@withLock txt(R.string.s_telegram_is_not_ready)
         val canal = try { buscarCanalExistente(ctx, c) } catch (e: Exception) { null }
-            ?: return@withLock "No encontré tu canal «Mi Galería»"
+            ?: return@withLock txt(R.string.s_your_mi_galer_a_channel_was)
 
         val carpeta = File(ctx.cacheDir, "datos").also { it.mkdirs() }
         val archivo = File(carpeta, NOMBRE)
@@ -238,7 +238,7 @@ object RespaldoDatos {
             )
             if (r !is TdlResult.Success) {
                 val f = r as TdlResult.Failure
-                return@withLock "Error ${f.code}: ${f.message}"
+                return@withLock txt(R.string.s_error_0_12, f.code, f.message)
             }
             val id = r.result.id
             var res: String? = null
@@ -250,7 +250,7 @@ object RespaldoDatos {
                     intentos++
                 }
             }
-            if (res == null) return@withLock "Sin confirmación de Telegram"
+            if (res == null) return@withLock txt(R.string.s_no_confirmation_from_telegra2)
             if (res.isNotEmpty()) return@withLock res
         } finally {
             archivo.delete()

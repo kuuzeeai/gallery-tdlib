@@ -15,14 +15,14 @@ import androidx.compose.ui.graphics.Color
 internal class Paleta(val nombre: String, val tono: Float)
 
 internal val PALETAS = listOf(
-    Paleta("Sistema", -1f),
+    Paleta(txt(R.string.s_system), -1f),
     Paleta("Orion", 255f),
-    Paleta("Océano", 205f),
-    Paleta("Bosque", 140f),
-    Paleta("Atardecer", 20f),
-    Paleta("Rosa", 335f),
-    Paleta("Lavanda", 282f),
-    Paleta("Menta", 168f)
+    Paleta(txt(R.string.s_ocean), 205f),
+    Paleta(txt(R.string.s_forest), 140f),
+    Paleta(txt(R.string.s_sunset), 20f),
+    Paleta(txt(R.string.s_pink), 335f),
+    Paleta(txt(R.string.s_lavender), 282f),
+    Paleta(txt(R.string.s_mint), 168f)
 )
 
 /** Tema (0 sistema, 1 claro, 2 oscuro, 3 negro puro) y paleta elegidos, guardados en el teléfono. */

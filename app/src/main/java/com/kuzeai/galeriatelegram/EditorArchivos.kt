@@ -189,8 +189,8 @@ internal suspend fun edExportar(base: Bitmap, e: EdEstado, destino: File): Boole
 
 /** Sube la foto editada al canal "Mi Galería". Devuelve null si salió bien, o el motivo del error. */
 internal suspend fun edSubir(ctx: Context, ruta: String): String? {
-    val c = TelegramAuth.cliente ?: return "Telegram no está listo"
-    val canal = buscarCanalExistente(ctx, c) ?: return "No se encontró el canal Mi Galería"
+    val c = TelegramAuth.cliente ?: return txt(R.string.s_telegram_is_not_ready)
+    val canal = buscarCanalExistente(ctx, c) ?: return txt(R.string.s_the_mi_galer_a_channel_was_n)
     repeat(3) {
         val r = c.sendMessage(
             chatId = canal,
@@ -205,7 +205,7 @@ internal suspend fun edSubir(ctx: Context, ruta: String): String? {
         )
         when (r) {
             is TdlResult.Failure -> {
-                if (r.code != 429) return "Error ${r.code}: ${r.message}"
+                if (r.code != 429) return txt(R.string.s_error_0_1, r.code, r.message)
                 delay(30_000)
             }
             is TdlResult.Success -> {
@@ -215,9 +215,9 @@ internal suspend fun edSubir(ctx: Context, ruta: String): String? {
                     if (res != null) return if (res.isEmpty()) null else res
                     delay(500)
                 }
-                return "Sin confirmación de Telegram (tiempo agotado)"
+                return txt(R.string.s_no_confirmation_from_telegra)
             }
         }
     }
-    return "Telegram pidió esperar demasiado"
+    return txt(R.string.s_telegram_asked_to_wait_too_l)
 }
