@@ -482,4 +482,9 @@
     <string name="s_to_show_and_upload_them_choo">"Para mostrarlos y subirlos. Elige «Permitir todo»."</string>
     <string name="s_your_photos_and_videos">"Tus fotos y videos"</string>
     <string name="s_step_0_of_1">"Paso %1$s de %2$s"</string>
+    <string name="s_picker_title">"Gallery TDLib"</string>
+    <string name="s_home_screen">"Pantalla de inicio"</string>
+    <string name="s_lock_screen">"Pantalla de bloqueo"</string>
+    <string name="s_both_screens">"Ambas"</string>
+    <string name="s_wallpaper_set">"Fondo de pantalla puesto"</string>
 </resources>

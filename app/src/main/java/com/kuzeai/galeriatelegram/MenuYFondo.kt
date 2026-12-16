@@ -2,7 +2,12 @@
 
 package com.kuzeai.galeriatelegram
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.app.WallpaperManager
+import android.content.ContextWrapper
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -104,6 +109,19 @@ internal suspend fun ponerFondoDePantalla(ctx: Context, item: ItemGaleria) {
         Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_photo), Toast.LENGTH_SHORT).show()
         return
     }
+    val pantalla = elegirPantalla(ctx)
+    if (pantalla == -1) return
+    if (pantalla != null) {
+        val ok = withContext(Dispatchers.IO) {
+            runCatching {
+                File(ruta).inputStream().use { WallpaperManager.getInstance(ctx).setStream(it, null, true, pantalla) }
+            }.isSuccess
+        }
+        if (ok) {
+            Toast.makeText(ctx, txt(R.string.s_wallpaper_set), Toast.LENGTH_SHORT).show()
+            return
+        }
+    }
     val uri = try {
         withContext(Dispatchers.IO) {
             val dir = File(ctx.cacheDir, "compartir")
@@ -137,5 +155,29 @@ internal suspend fun ponerFondoDePantalla(ctx: Context, item: ItemGaleria) {
         ctx.startActivity(Intent.createChooser(usarComo, txt(R.string.s_use_as_wallpaper)))
     } catch (e: Exception) {
         Toast.makeText(ctx, txt(R.string.s_this_phone_does_not_allow_se), Toast.LENGTH_LONG).show()
+    }
+}
+
+/** Pregunta en qué pantalla poner el fondo. null = no hay actividad para mostrar el aviso; -1 = canceló. */
+private suspend fun elegirPantalla(ctx: Context): Int? {
+    var c: Context? = ctx
+    while (c is ContextWrapper && c !is Activity) c = c.baseContext
+    val act = c as? Activity ?: return null
+    return withContext(Dispatchers.Main) {
+        suspendCancellableCoroutine { k ->
+            val ops = arrayOf(txt(R.string.s_home_screen), txt(R.string.s_lock_screen), txt(R.string.s_both_screens))
+            AlertDialog.Builder(act)
+                .setTitle(txt(R.string.s_use_as_wallpaper))
+                .setItems(ops) { _, i ->
+                    val f = when (i) {
+                        0 -> WallpaperManager.FLAG_SYSTEM
+                        1 -> WallpaperManager.FLAG_LOCK
+                        else -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                    }
+                    if (k.isActive) k.resume(f)
+                }
+                .setOnCancelListener { if (k.isActive) k.resume(-1) }
+                .show()
+        }
     }
 }

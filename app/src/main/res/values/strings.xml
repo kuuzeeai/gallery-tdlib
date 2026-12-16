@@ -482,4 +482,9 @@
     <string name="s_to_show_and_upload_them_choo">"To show and upload them. Choose «Allow all»."</string>
     <string name="s_your_photos_and_videos">"Your photos and videos"</string>
     <string name="s_step_0_of_1">"Step %1$s of %2$s"</string>
+    <string name="s_picker_title">"Gallery TDLib"</string>
+    <string name="s_home_screen">"Home screen"</string>
+    <string name="s_lock_screen">"Lock screen"</string>
+    <string name="s_both_screens">"Both"</string>
+    <string name="s_wallpaper_set">"Wallpaper set"</string>
 </resources>
