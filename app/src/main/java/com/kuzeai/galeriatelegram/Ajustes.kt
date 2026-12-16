@@ -91,7 +91,7 @@ fun Ajustes(
                 MaterialShapes.Cookie9Sided.toShape()) { alAbrir("copia") }
 
             TituloSeccion("Personalizar")
-            FilaAbrir("Apariencia", "Tema, paleta y fondo", R.drawable.ic_galeria,
+            FilaAbrir("Apariencia", "Tema, paleta, fondo e icono", R.drawable.ic_galeria,
                 MaterialShapes.Sunny.toShape()) { alAbrir("apariencia") }
             FilaAbrir("Reproducción", "Video y gestos del visor", R.drawable.ic_play,
                 MaterialShapes.Cookie12Sided.toShape()) { alAbrir("reproduccion") }

@@ -16,6 +16,19 @@ Tus archivos van a un canal tuyo de Telegram: sin servidor propio, sin suscripci
 - **Carpeta privada** y carpetas ignoradas.
 - **Liberar espacio y limpieza:** borra del teléfono lo que ya está respaldado.
 - **Material 3** con temas, animaciones y fondo vivo.
+- **Icono a elegir:** cinco iconos para la app (Ajustes → Apariencia).
+
+## Capturas
+
+<p align="center">
+  <img src="docs/capturas/1-galeria.jpg" width="19%" alt="Galería">
+  <img src="docs/capturas/2-linea-de-tiempo.jpg" width="19%" alt="Línea de tiempo">
+  <img src="docs/capturas/3-albumes.jpg" width="19%" alt="Álbumes">
+  <img src="docs/capturas/4-album.jpg" width="19%" alt="Álbum">
+  <img src="docs/capturas/5-ajustes.jpg" width="19%" alt="Ajustes">
+</p>
+
+_Las miniaturas están difuminadas por privacidad._
 
 ## Tecnología
 

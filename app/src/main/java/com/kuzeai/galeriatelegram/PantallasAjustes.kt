@@ -165,7 +165,7 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
     val modo = Apariencia.modo(ctx)
     val paleta = Apariencia.paleta(ctx)
     PantallaAjuste(
-        titulo = "Apariencia", subtitulo = "Tema, paleta y fondo",
+        titulo = "Apariencia", subtitulo = "Tema, paleta, fondo e icono",
         icono = R.drawable.ic_galeria, forma = MaterialShapes.Sunny.toShape(), alCerrar = alCerrar
     ) {
         SeccionAjuste("Tema", 0) {
@@ -191,6 +191,7 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
             )
         }
         SeccionAjuste("Fondo", 2) { SelectorFondo() }
+        SeccionAjuste("Icono de la app", 3) { SelectorIcono() }
     }
 }
 
