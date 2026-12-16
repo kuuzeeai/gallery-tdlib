@@ -9,6 +9,7 @@ Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 - 16-dic (sin probar): álbum crece desde su tarjeta (Albumes.kt, Crece + registraToque). Ajustes: filas que abren pantalla propia (PantallasAjustes.kt: PantallaAjuste con cabecera, SeccionAjuste con entrada escalonada; Copia, Apariencia, Reproducción). Apariencia.kt: tema (Sistema/Claro/Oscuro/Negro) y paleta propia (8 paletas suaves por tono, Orion=255; Sistema=Material You); AppTheme las usa.
 - 16-dic (sin probar): DialogoApp.kt reemplaza todos los AlertDialog (entrada con rebote, esquinas redondas). TarjetaPerfil.kt: tarjeta de identidad metálica (entra girando, flota, brillo, se inclina con el dedo) y PantallaPerfil; se abre tocando la tarjeta de perfil en Ajustes. SelectorFondo ahora con muestras visuales (VistaFondo). Carrusel: fotos del día elegidas por hash(id, día), estables y cambian a medianoche (Cuadricula.kt).
 - 16-dic: arreglado fallo de compilación (faltaba import animateFloat en FondoVivo.kt y TarjetaPerfil.kt).
+- 16-dic (sin probar): tarjeta de identidad dentro de Ajustes (TarjetaPerfilAjustes, toca → PantallaPerfil); filas de ajustes sin flecha. "USR #" = id de usuario de Telegram.
 - Medición temporal hecha y retirada.
 - Revisión inicial para migrar partes a Rust (sin cambios de código aún).
 

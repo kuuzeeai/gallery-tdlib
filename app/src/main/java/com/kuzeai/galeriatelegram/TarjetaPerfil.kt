@@ -4,6 +4,7 @@ package com.kuzeai.galeriatelegram
 
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -69,7 +70,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** Fecha en que se instaló la app, como «15 dic 2026». */
-private fun fechaDeUnion(ctx: android.content.Context): String = try {
+internal fun fechaDeUnion(ctx: android.content.Context): String = try {
     val t = ctx.packageManager.getPackageInfo(ctx.packageName, 0).firstInstallTime
     java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("es")).format(java.util.Date(t)).replace(".", "")
 } catch (e: Exception) {
@@ -250,5 +251,36 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.aparece(4)
             )
         }
+    }
+}
+
+
+/** Tarjeta de identidad dentro de Ajustes; al tocarla abre la pantalla de perfil. */
+@Composable
+internal fun TarjetaPerfilAjustes(alTocar: () -> Unit) {
+    val ctx = LocalContext.current
+    val d by Perfil.datos.collectAsState()
+    val uso by Perfil.uso.collectAsState()
+    val desde = remember { fechaDeUnion(ctx) }
+    LaunchedEffect(Unit) {
+        var intentos = 0
+        while (Perfil.datos.value == null && intentos < 5) {
+            runCatching { Perfil.cargar() }
+            if (Perfil.datos.value == null) kotlinx.coroutines.delay(2000)
+            intentos++
+        }
+        runCatching { Perfil.cargarUso(ctx) }
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).registraToque().clickable { alTocar() },
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        TarjetaIdentidad(d, desde, Modifier.fillMaxWidth())
+        Text(
+            uso?.let { "Espacio ocupado en tu canal: " + Formatter.formatShortFileSize(ctx, it) } ?: "Calculando espacio ocupado…",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
     }
 }

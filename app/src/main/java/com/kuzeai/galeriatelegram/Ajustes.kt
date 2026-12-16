@@ -76,11 +76,7 @@ fun Ajustes(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Box(
-                Modifier.clip(RoundedCornerShape(32.dp)).registraToque().clickable { alAbrir("perfil") }
-            ) {
-                TarjetaAjuste(tonoFuerte = true) { PerfilCuenta() }
-            }
+            TarjetaPerfilAjustes { alAbrir("perfil") }
 
             TituloSeccion("Respaldo")
             FilaAbrir("Copia de seguridad", "Subida automática y descargas", R.drawable.ic_nube,
@@ -235,7 +231,6 @@ private fun FilaAbrir(titulo: String, resumen: String, icono: Int, forma: Shape,
                 Text(titulo, style = MaterialTheme.typography.titleLargeEmphasized)
                 Text(resumen, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
-            Icon(painterResource(R.drawable.ic_atras), null, Modifier.size(24.dp).graphicsLayer { rotationZ = 180f })
         }
     }
 }
