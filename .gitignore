@@ -2,3 +2,6 @@ build/
 .gradle/
 local.properties
 *.apk
+
+# Notas locales del proyecto
+NOTAS.md

@@ -14,9 +14,8 @@ Tus archivos van a un canal tuyo de Telegram: sin servidor propio, sin suscripci
 - **Editor:** edita fotos y recorta o procesa video (Media3).
 - **Etiquetado por IA:** reconoce el contenido de las fotos en el dispositivo (ML Kit) para buscarlas.
 - **Carpeta privada** y carpetas ignoradas.
-- **Liberar espacio y limpieza:** borra del teléfono lo que ya está respaldado.
+- **Liberar espacio y limpieza:** borra del teléfono lo que ya está respaldado. Las fotos subidas las borras tú manualmente dentro de la app.
 - **Material 3** con temas, animaciones y fondo vivo.
-- **Icono a elegir:** cinco iconos para la app (Ajustes → Apariencia).
 
 ## Capturas
 
@@ -51,7 +50,3 @@ Corre el workflow y baja `app-debug.apk` de los artefactos.
 1. Instala el APK e inicia sesión con tu número de Telegram.
 2. La app crea o reutiliza un canal para el respaldo.
 3. Elige qué subir o activa el respaldo automático.
-
-## Estado
-
-En desarrollo. Mira [NOTAS.md](NOTAS.md) para lo hecho y lo pendiente.
