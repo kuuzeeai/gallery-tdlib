@@ -320,6 +320,12 @@ fun Pantalla() {
         if (datosListos && !PerfilLocal.bienvenidaHecha(ctx)) verBienvenida = true
     }
 
+    // Permisos: una vez, después de la presentación, si falta alguno
+    var verPermisos by remember { mutableStateOf(false) }
+    LaunchedEffect(datosListos, verBienvenida) {
+        if (datosListos && !verBienvenida && PerfilLocal.bienvenidaHecha(ctx) && Permisos.porPedir(ctx)) verPermisos = true
+    }
+
     // Papelera: lo que lleva 30 días se borra solo de Telegram (se revisa al abrir la app)
     LaunchedEffect(estado) {
         if (estado !is TelegramAuth.Estado.Listo) return@LaunchedEffect
@@ -468,6 +474,13 @@ fun Pantalla() {
                     }
                 }
                 Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida(1) { verBienvenida = false } }
+                Crece(verPermisos, Modifier.zIndex(9f)) {
+                    PantallaPermisos {
+                        Permisos.marcarVisto(ctx)
+                        Automatico.asegurar(ctx)
+                        verPermisos = false
+                    }
+                }
                 Crece(verAlmacen, Modifier.zIndex(4f)) {
                     PantallaAlmacenamiento(
                         elementos = elementos,

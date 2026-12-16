@@ -191,7 +191,11 @@ fun PanelAutomatico() {
             )
             Switch(
                 checked = auto,
-                onCheckedChange = { auto = it; Automatico.activar(ctx, it) },
+                onCheckedChange = {
+                    auto = it
+                    Automatico.activar(ctx, it)
+                    if (it && !Permisos.bateria(ctx)) Permisos.pedirBateria(ctx)
+                },
                 thumbContent = if (auto) {
                     { androidx.compose.material3.Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
