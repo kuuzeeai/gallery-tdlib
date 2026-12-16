@@ -31,15 +31,6 @@ android {
         getByName("debug") {
             isDebuggable = false
         }
-        // Versión ligera: R8 quita código y recursos que no se usan (el APK pesa bastante menos)
-        getByName("release") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
     }
 
     lint {
