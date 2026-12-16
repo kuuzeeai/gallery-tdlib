@@ -5,6 +5,7 @@ package com.kuzeai.galeriatelegram
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,9 +46,11 @@ fun Albumes(
 ) {
     var albumAbierto by rememberSaveable { mutableStateOf<String?>(null) }
     val actual = albumAbierto?.takeIf { it in albumes }
+    var ultimo by remember { mutableStateOf(actual ?: "") }
     BackHandler(enabled = activa && actual != null) { albumAbierto = null }
 
-    if (actual == null) {
+    if (actual != null) ultimo = actual
+    Box(Modifier.fillMaxSize()) {
         ListaAlbumes(
             modifier = modifier,
             elementos = elementos,
@@ -66,10 +69,11 @@ fun Albumes(
                 if (n.isNotBlank() && n !in albumes) guardarAlbumes(albumes + (n to emptySet<Long>()))
             }
         )
-    } else {
+        Crece(actual != null) {
+        Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         DetalleAlbum(
             modifier = modifier,
-            nombre = actual,
+            nombre = ultimo,
             elementos = elementos,
             alCargar = alCargar,
             favoritos = favoritos,
@@ -77,24 +81,26 @@ fun Albumes(
             albumes = albumes,
             guardarAlbumes = guardarAlbumes,
             atras = { albumAbierto = null },
-            alAgregar = { alAgregar(actual) },
-            alPortada = { id -> alPortada(actual, id) },
+            alAgregar = { alAgregar(ultimo) },
+            alPortada = { id -> alPortada(ultimo, id) },
             alRenombrar = { n ->
-                if (n.isNotBlank() && (n == actual || n !in albumes)) {
+                if (n.isNotBlank() && (n == ultimo || n !in albumes)) {
                     val nuevo = LinkedHashMap<String, Set<Long>>()
-                    for ((k, v) in albumes) nuevo[if (k == actual) n else k] = v
+                    for ((k, v) in albumes) nuevo[if (k == ultimo) n else k] = v
                     guardarAlbumes(nuevo)
-                    portadas[actual]?.let { alPortada(n, it) }
-                    if (n != actual) alPortada(actual, -1L)
+                    portadas[ultimo]?.let { alPortada(n, it) }
+                    if (n != ultimo) alPortada(ultimo, -1L)
                     albumAbierto = n
                 }
             },
             alEliminar = {
-                guardarAlbumes(albumes - actual)
-                alPortada(actual, -1L)
+                guardarAlbumes(albumes - ultimo)
+                alPortada(ultimo, -1L)
                 albumAbierto = null
             }
         )
+        }
+        }
     }
 }
 
@@ -197,6 +203,7 @@ private fun TarjetaAlbum(
     Column(Modifier.fillMaxWidth()) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
+                .registraToque()
                 .clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = alTocar)

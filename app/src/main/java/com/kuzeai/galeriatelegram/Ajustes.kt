@@ -47,10 +47,10 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun Ajustes(
     modifier: Modifier = Modifier,
-    alVolver: () -> Unit = {}
+    alVolver: () -> Unit = {},
+    alAbrir: (String) -> Unit = {}
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    var abierta by remember { mutableStateOf<String?>(null) }
     Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
@@ -82,43 +82,14 @@ fun Ajustes(
             }
 
             TituloSeccion("Respaldo")
-            TarjetaAjuste(
-                titulo = "Copia de seguridad",
-                resumen = "Subida automática y descargas",
-                icono = R.drawable.ic_nube,
-                forma = MaterialShapes.Cookie9Sided.toShape(),
-                desplegable = true,
-                abiertoFuera = abierta == "copia",
-                alAlternar = { abierta = if (abierta == "copia") null else "copia" }
-            ) {
-                PanelSubida()
-                PanelAutomatico()
-                SubSeccion("Descargar todo") { PanelRespaldo() }
-            }
+            FilaAbrir("Copia de seguridad", "Subida automática y descargas", R.drawable.ic_nube,
+                MaterialShapes.Cookie9Sided.toShape()) { alAbrir("copia") }
 
             TituloSeccion("Personalizar")
-            TarjetaAjuste(
-                titulo = "Apariencia",
-                resumen = "Colores, tema y animaciones",
-                icono = R.drawable.ic_galeria,
-                forma = MaterialShapes.Sunny.toShape(),
-                desplegable = true,
-                abiertoFuera = abierta == "apariencia",
-                alAlternar = { abierta = if (abierta == "apariencia") null else "apariencia" }
-            ) {
-                PanelApariencia()
-            }
-            TarjetaAjuste(
-                titulo = "Reproducción",
-                resumen = "Video y gestos del visor",
-                icono = R.drawable.ic_play,
-                forma = MaterialShapes.Cookie12Sided.toShape(),
-                desplegable = true,
-                abiertoFuera = abierta == "reproduccion",
-                alAlternar = { abierta = if (abierta == "reproduccion") null else "reproduccion" }
-            ) {
-                PanelReproduccion()
-            }
+            FilaAbrir("Apariencia", "Tema, paleta y fondo", R.drawable.ic_galeria,
+                MaterialShapes.Sunny.toShape()) { alAbrir("apariencia") }
+            FilaAbrir("Reproducción", "Video y gestos del visor", R.drawable.ic_play,
+                MaterialShapes.Cookie12Sided.toShape()) { alAbrir("reproduccion") }
         }
     }
 }
@@ -241,6 +212,29 @@ private fun TarjetaAjuste(
             } else {
                 contenido()
             }
+        }
+    }
+}
+
+/** Fila que abre la pantalla de un ajuste (crece desde donde se toca). */
+@Composable
+private fun FilaAbrir(titulo: String, resumen: String, icono: Int, forma: Shape, alTocar: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        onClick = alTocar,
+        shape = RoundedCornerShape(32.dp),
+        color = c.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().registraToque()
+    ) {
+        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(52.dp).background(c.secondaryContainer, forma), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icono), null, Modifier.size(26.dp), tint = c.onSecondaryContainer)
+            }
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text(titulo, style = MaterialTheme.typography.titleLargeEmphasized)
+                Text(resumen, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+            Icon(painterResource(R.drawable.ic_atras), null, Modifier.size(24.dp).graphicsLayer { rotationZ = 180f })
         }
     }
 }

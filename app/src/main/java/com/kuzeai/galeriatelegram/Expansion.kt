@@ -19,6 +19,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import kotlinx.coroutines.delay
 
 /** Dónde tocó la persona por última vez una burbuja: de ahí "crece" la pantalla que se abre. */
@@ -90,4 +96,16 @@ internal fun Modifier.aparece(indice: Int): Modifier = composed {
         scaleX = e
         scaleY = e
     }
+}
+
+/** Guarda dónde tocaste (sin quitarle el toque a nadie) para que la pantalla que se abra crezca desde ahí. */
+internal fun Modifier.registraToque(): Modifier = composed {
+    var pos by remember { mutableStateOf(Offset.Zero) }
+    this.onGloballyPositioned { pos = it.positionInWindow() }
+        .pointerInput(Unit) {
+            awaitEachGesture {
+                val d = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                OrigenToque.ultimo = pos + d.position
+            }
+        }
 }

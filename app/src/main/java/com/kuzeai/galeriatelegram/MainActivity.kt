@@ -113,15 +113,19 @@ class MainActivity : ComponentActivity() {
 @Composable
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 fun AppTheme(content: @Composable () -> Unit) {
-    val oscuro = isSystemInDarkTheme()
     val context = LocalContext.current
-    val colores = if (Build.VERSION.SDK_INT >= 31) {
+    val modo = Apariencia.modo(context)
+    val paleta = Apariencia.paleta(context)
+    val oscuro = when (modo) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
+    val colores = if (paleta > 0) {
+        esquemaPaleta(PALETAS[paleta].tono, oscuro)
+    } else if (Build.VERSION.SDK_INT >= 31) {
         if (oscuro) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         if (oscuro) darkColorScheme() else lightColorScheme()
     }
     androidx.compose.material3.MaterialExpressiveTheme(
-        colorScheme = if (oscuro && Apariencia.negro(context)) colores.negroPuro() else colores,
+        colorScheme = if (oscuro && modo == 3) colores.negroPuro() else colores,
         motionScheme = MotionScheme.expressive(),
         content = content
     )
@@ -208,6 +212,7 @@ fun Pantalla() {
     val papelera by Papelera.estado.collectAsState()
     var verPapelera by remember { mutableStateOf(false) }
     var verAlmacen by remember { mutableStateOf(false) }
+    var ajusteAbierto by rememberSaveable { mutableStateOf<String?>(null) }
     // Álbum al que se le están agregando fotos y videos con el botón + (null = cerrado)
     var agregarAAlbum by remember { mutableStateOf<String?>(null) }
     val visibles = remember(elementos, privados, papelera) {
@@ -370,7 +375,8 @@ fun Pantalla() {
                 CapaPestana(verAjustes, progresoAtras, crece = true) {
                     Ajustes(
                         Modifier.fillMaxSize(),
-                        alVolver = { verAjustes = false }
+                        alVolver = { verAjustes = false },
+                        alAbrir = { ajusteAbierto = it }
                     )
                 }
                 BarraInferior(
@@ -429,6 +435,9 @@ fun Pantalla() {
                         alCerrar = { verCapturas = false }
                     )
                 }
+                Crece(ajusteAbierto == "copia", Modifier.zIndex(5f)) { PantallaCopia { ajusteAbierto = null } }
+                Crece(ajusteAbierto == "apariencia", Modifier.zIndex(5f)) { PantallaApariencia { ajusteAbierto = null } }
+                Crece(ajusteAbierto == "reproduccion", Modifier.zIndex(5f)) { PantallaReproduccion { ajusteAbierto = null } }
                 Crece(verAlmacen, Modifier.zIndex(4f)) {
                     PantallaAlmacenamiento(elementos = elementos, alCerrar = { verAlmacen = false })
                 }
