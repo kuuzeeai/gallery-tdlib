@@ -89,6 +89,12 @@ object Papelera {
         guardar(ctx, _estado.value + ids.associateWith { ahora })
     }
 
+    /** Junta lo restaurado de la copia del canal con lo que ya había (id -> momento en que se envió). */
+    fun restaurar(ctx: Context, restaurado: Map<Long, Long>) {
+        iniciar(ctx)
+        guardar(ctx, restaurado + _estado.value)
+    }
+
     fun quitar(ctx: Context, ids: Collection<Long>) {
         iniciar(ctx)
         guardar(ctx, _estado.value - ids.toSet())

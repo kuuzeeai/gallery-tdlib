@@ -24,7 +24,9 @@ class DatosGuardados(
     val claveHash: String? = null,
     val claveSal: String? = null,
     val perfilNombre: String? = null,
-    val perfilFoto: String? = null
+    val perfilFoto: String? = null,
+    val papelera: Map<Long, Long> = emptyMap(),
+    val ajustes: Map<String, Any> = emptyMap()
 )
 
 /**
@@ -53,7 +55,9 @@ object RespaldoDatos {
         claveHash: String? = null,
         claveSal: String? = null,
         perfilNombre: String? = null,
-        perfilFoto: String? = null
+        perfilFoto: String? = null,
+        papelera: Map<Long, Long> = emptyMap(),
+        ajustes: Map<String, Any> = emptyMap()
     ): String {
         val o = JSONObject()
         o.put("v", 1)
@@ -72,6 +76,12 @@ object RespaldoDatos {
         o.put("privada", p)
         if (!perfilNombre.isNullOrBlank()) o.put("perfil_nombre", perfilNombre)
         if (!perfilFoto.isNullOrEmpty()) o.put("perfil_foto", perfilFoto)
+        if (papelera.isNotEmpty()) {
+            val pa = JSONObject()
+            papelera.toSortedMap().forEach { (id, t) -> pa.put(id.toString(), t) }
+            o.put("papelera", pa)
+        }
+        if (ajustes.isNotEmpty()) o.put("ajustes", AjustesApp.aJson(ajustes))
         if (claveHash != null && claveSal != null) {
             o.put("clave_hash", claveHash)
             o.put("clave_sal", claveSal)
@@ -102,10 +112,22 @@ object RespaldoDatos {
             o.optString("clave_hash").ifEmpty { null },
             o.optString("clave_sal").ifEmpty { null },
             o.optString("perfil_nombre").ifEmpty { null },
-            o.optString("perfil_foto").ifEmpty { null }
+            o.optString("perfil_foto").ifEmpty { null },
+            leerPapelera(o.optJSONObject("papelera")),
+            AjustesApp.deJson(o.optJSONObject("ajustes"))
         )
     } catch (e: Exception) {
         null
+    }
+
+    private fun leerPapelera(o: JSONObject?): Map<Long, Long> {
+        if (o == null) return emptyMap()
+        val m = LinkedHashMap<Long, Long>()
+        for (k in o.keys()) {
+            val id = k.toLongOrNull() ?: continue
+            m[id] = o.optLong(k)
+        }
+        return m
     }
 
     /** Junta lo que ya hay en el teléfono con lo restaurado (nada se pierde). */
@@ -116,7 +138,7 @@ object RespaldoDatos {
     ): DatosGuardados {
         val alb = LinkedHashMap<String, Set<Long>>(albumes)
         for ((nombre, ids) in datos.albumes) alb[nombre] = (alb[nombre] ?: emptySet()) + ids
-        return DatosGuardados(favoritos + datos.favoritos, alb, datos.privada, datos.claveHash, datos.claveSal, datos.perfilNombre, datos.perfilFoto)
+        return DatosGuardados(favoritos + datos.favoritos, alb, datos.privada, datos.claveHash, datos.claveSal, datos.perfilNombre, datos.perfilFoto, datos.papelera, datos.ajustes)
     }
 
     /** Copias del archivo en el canal, de la más nueva a la más vieja. */
@@ -185,12 +207,15 @@ object RespaldoDatos {
         val clave = Privada.claveGuardada(ctx)
         val pNombre = PerfilLocal.nombre(ctx)
         val pFoto = PerfilLocal.fotoBase64(ctx)
-        val json = serializar(favoritos, albumes, priv, clave?.first, clave?.second, pNombre, pFoto)
+        Papelera.iniciar(ctx)
+        val pap = Papelera.estado.value
+        val aju = AjustesApp.leer(ctx)
+        val json = serializar(favoritos, albumes, priv, clave?.first, clave?.second, pNombre, pFoto, pap, aju)
         val huella = json.hashCode().toString() + ":" + json.length
         val previa = prefs(ctx).getString("datos_huella", null)
         if (!forzar) {
             if (previa == huella) return@withLock null
-            if (previa == null && favoritos.isEmpty() && albumes.isEmpty() && priv.isEmpty() && clave == null && pNombre == null && pFoto == null) return@withLock null
+            if (previa == null && favoritos.isEmpty() && albumes.isEmpty() && priv.isEmpty() && clave == null && pNombre == null && pFoto == null && pap.isEmpty() && aju.isEmpty()) return@withLock null
         }
         val c = TelegramAuth.cliente ?: return@withLock "Telegram no está listo"
         val canal = try { buscarCanalExistente(ctx, c) } catch (e: Exception) { null }

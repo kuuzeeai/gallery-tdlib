@@ -268,10 +268,19 @@ fun Pantalla() {
         if (datos.perfilNombre != null || datos.perfilFoto != null) {
             PerfilLocal.restaurar(ctx, datos.perfilNombre, datos.perfilFoto)
         }
+        if (datos.papelera.isNotEmpty()) Papelera.restaurar(ctx, datos.papelera)
+        if (datos.ajustes.isNotEmpty()) {
+            AjustesApp.aplicar(ctx, datos.ajustes)
+            ordenBurbujas = OrdenBurbujas.leer(ctx)
+            portadas = Portadas.leer(ctx)
+        }
     }
 
     // Nombre y foto propios (si los hay) y presentación de la primera vez
-    LaunchedEffect(Unit) { PerfilLocal.cargar(ctx) }
+    LaunchedEffect(Unit) {
+        PerfilLocal.cargar(ctx)
+        AjustesApp.vigilar(ctx)
+    }
     var verBienvenida by remember { mutableStateOf(false) }
 
     // Teléfono nuevo: al iniciar sesión se buscan los favoritos y álbumes guardados en tu canal.
@@ -299,7 +308,7 @@ fun Pantalla() {
         }
     }
     // Cada cambio en favoritos o álbumes se guarda en tu canal a los 20 segundos
-    LaunchedEffect(favoritos, albumes, privados, Privada.version.intValue, PerfilLocal.version.intValue, datosListos) {
+    LaunchedEffect(favoritos, albumes, privados, Privada.version.intValue, PerfilLocal.version.intValue, papelera, AjustesApp.version.intValue, datosListos) {
         if (!datosListos) return@LaunchedEffect
         delay(20_000)
         RespaldoDatos.subir(ctx, favoritos, albumes)
