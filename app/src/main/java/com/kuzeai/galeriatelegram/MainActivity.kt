@@ -461,6 +461,12 @@ fun Pantalla() {
                 Crece(ajusteAbierto == "copia", Modifier.zIndex(5f)) { PantallaCopia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "apariencia", Modifier.zIndex(5f)) { PantallaApariencia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "reproduccion", Modifier.zIndex(5f)) { PantallaReproduccion { ajusteAbierto = null } }
+                Crece(ajusteAbierto == "acerca", Modifier.zIndex(5f)) {
+                    PantallaAcerca(alCerrar = { ajusteAbierto = null }) {
+                        // Antes de salir se sube la copia; si falla, no se cierra la sesión
+                        RespaldoDatos.subir(ctx, favoritos, albumes, forzar = true) ?: TelegramAuth.cerrarSesion()
+                    }
+                }
                 Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida(1) { verBienvenida = false } }
                 Crece(verAlmacen, Modifier.zIndex(4f)) {
                     PantallaAlmacenamiento(elementos = elementos, alCerrar = { verAlmacen = false })

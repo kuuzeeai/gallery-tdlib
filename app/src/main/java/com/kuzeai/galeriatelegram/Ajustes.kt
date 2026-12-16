@@ -67,6 +67,14 @@ fun Ajustes(
                     Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
                 }
             },
+            actions = {
+                FilledTonalIconButton(
+                    onClick = { alAbrir("acerca") },
+                    modifier = Modifier.padding(end = 8.dp).size(52.dp)
+                ) {
+                    Icon(painterResource(R.drawable.ic_info), contentDescription = "Acerca de")
+                }
+            },
             scrollBehavior = scroll
         )
         Column(

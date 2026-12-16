@@ -103,8 +103,42 @@ object TelegramAuth {
                 cargando.value = false
                 estado.value = Estado.Listo
             }
+            is AuthorizationStateLoggingOut, is AuthorizationStateClosing -> {}
+            is AuthorizationStateClosed -> {
+                if (cerrando) {
+                    cerrando = false
+                    reiniciarLimpio(ctx)
+                } else {
+                    estado.value = Estado.NoSoportado("Closed")
+                }
+            }
             else -> estado.value = Estado.NoSoportado(s::class.simpleName ?: "desconocido")
         }
+    }
+
+    @Volatile private var cerrando = false
+
+    /** Cierra la sesión de Telegram; al terminar se borran los datos del teléfono y la app arranca de nuevo. */
+    suspend fun cerrarSesion(): String? {
+        val c = client ?: return "Telegram no está listo"
+        cerrando = true
+        val r = c.logOut()
+        if (r is TdlResult.Failure) {
+            cerrando = false
+            return "Error ${r.code}: ${r.message}"
+        }
+        return null
+    }
+
+    private fun reiniciarLimpio(ctx: Context) {
+        runCatching { Automatico.activar(ctx, false) }
+        ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).edit().clear().commit()
+        runCatching { java.io.File(ctx.filesDir, "perfil.jpg").delete() }
+        runCatching { ctx.cacheDir.resolve("datos").deleteRecursively() }
+        val intento = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+            ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (intento != null) ctx.startActivity(intento)
+        Runtime.getRuntime().exit(0)
     }
 
     fun enviarTelefono(numero: String) =

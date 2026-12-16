@@ -142,7 +142,7 @@ class TrabajoSubida(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         )
         val n: Notification = Notification.Builder(app, "subida")
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("TeleGalería")
+            .setContentTitle("Gallery")
             .setContentText("Subiendo archivos nuevos…")
             .setOngoing(true)
             .build()
