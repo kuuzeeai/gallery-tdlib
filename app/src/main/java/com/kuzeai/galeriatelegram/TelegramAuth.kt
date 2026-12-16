@@ -22,6 +22,12 @@ object TelegramAuth {
         data class NoSoportado(val nombre: String) : Estado
     }
 
+    /** Cómo se envió el código: [medio] = "telegram", "sms", "llamada" u "otro". */
+    class InfoCodigo(val telefono: String, val longitud: Int, val medio: String)
+
+    val infoCodigo = MutableStateFlow<InfoCodigo?>(null)
+    val pista = MutableStateFlow("")
+
     val estado = MutableStateFlow<Estado>(Estado.Iniciando)
     val cargando = MutableStateFlow(false)
     val error = MutableStateFlow<String?>(null)
@@ -77,10 +83,19 @@ object TelegramAuth {
                 estado.value = Estado.PedirTelefono
             }
             is AuthorizationStateWaitCode -> {
+                val info = s.codeInfo
+                val (largo, medio) = when (val tipo = info.type) {
+                    is AuthenticationCodeTypeTelegramMessage -> tipo.length to "telegram"
+                    is AuthenticationCodeTypeSms -> tipo.length to "sms"
+                    is AuthenticationCodeTypeCall -> tipo.length to "llamada"
+                    else -> 5 to "otro"
+                }
+                infoCodigo.value = InfoCodigo(info.phoneNumber, largo, medio)
                 cargando.value = false
                 estado.value = Estado.PedirCodigo
             }
             is AuthorizationStateWaitPassword -> {
+                pista.value = s.passwordHint.orEmpty()
                 cargando.value = false
                 estado.value = Estado.PedirPassword
             }

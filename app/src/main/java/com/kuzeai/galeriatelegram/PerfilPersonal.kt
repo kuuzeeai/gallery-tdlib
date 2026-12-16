@@ -86,6 +86,17 @@ object PerfilLocal {
 
     fun bienvenidaHecha(ctx: Context): Boolean = prefs(ctx).getBoolean("bienvenida_hecha", false)
 
+    /** La presentación inicial (antes de iniciar sesión) sale una sola vez; quien ya usa la app no la ve. */
+    fun introHecha(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        return p.getBoolean("intro_hecha", false) || p.getBoolean("bienvenida_hecha", false) ||
+            p.contains("canal_id") || p.getBoolean("datos_restaurados", false)
+    }
+
+    fun marcarIntro(ctx: Context) {
+        prefs(ctx).edit().putBoolean("intro_hecha", true).apply()
+    }
+
     fun marcarBienvenida(ctx: Context) {
         prefs(ctx).edit().putBoolean("bienvenida_hecha", true).apply()
     }
@@ -248,33 +259,39 @@ private fun FilaInfo(icono: Int, titulo: String, resumen: String, indice: Int) {
  * nombre). Lo que elijas se guarda en tu canal de Telegram con el resto de tus datos.
  */
 @Composable
-internal fun PantallaBienvenida(alTerminar: () -> Unit) {
+internal fun PantallaBienvenida(modo: Int, alTerminar: () -> Unit) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
-    val paginas = 3
+    // modo 0: presentación antes de iniciar sesión (hojas 0 y 1); modo 1: tu perfil, ya con la sesión iniciada
+    val ids = if (modo == 0) listOf(0, 1) else listOf(2)
+    val paginas = ids.size
     val pager = rememberPagerState(pageCount = { paginas })
     var nombre by remember { mutableStateOf(PerfilLocal.nombre(ctx) ?: "") }
     var foto by remember { mutableStateOf<Bitmap?>(null) }
     val d by Perfil.datos.collectAsState()
     val terminar = {
-        val n = nombre.trim().ifBlank { null }
-        if (n != null || foto != null) PerfilLocal.guardar(ctx, n, foto)
-        PerfilLocal.marcarBienvenida(ctx)
+        if (modo == 0) {
+            PerfilLocal.marcarIntro(ctx)
+        } else {
+            val n = nombre.trim().ifBlank { null }
+            if (n != null || foto != null) PerfilLocal.guardar(ctx, n, foto)
+            PerfilLocal.marcarBienvenida(ctx)
+        }
         alTerminar()
     }
     Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                if (pager.currentPage < paginas - 1) {
+                if (modo == 1 || pager.currentPage < paginas - 1) {
                     TextButton(onClick = {
-                        PerfilLocal.marcarBienvenida(ctx)
+                        if (modo == 0) PerfilLocal.marcarIntro(ctx) else PerfilLocal.marcarBienvenida(ctx)
                         alTerminar()
                     }) { Text("Omitir") }
                 }
             }
             HorizontalPager(pager, Modifier.weight(1f)) { pagina ->
-                when (pagina) {
+                when (ids[pagina]) {
                     0 -> PaginaTexto(
                         R.drawable.ic_galeria, MaterialShapes.Sunny.toShape(),
                         "Tu galería privada",
@@ -309,7 +326,7 @@ internal fun PantallaBienvenida(alTerminar: () -> Unit) {
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
-                repeat(paginas) { i ->
+                if (paginas > 1) repeat(paginas) { i ->
                     val ancho by animateDpAsState(if (i == pager.currentPage) 28.dp else 8.dp, label = "punto")
                     Box(
                         Modifier.padding(horizontal = 4.dp).size(width = ancho, height = 8.dp)
@@ -324,7 +341,7 @@ internal fun PantallaBienvenida(alTerminar: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp).height(56.dp)
             ) {
-                Text(if (pager.currentPage < paginas - 1) "Siguiente" else "Empezar", style = MaterialTheme.typography.titleMedium)
+                Text(if (pager.currentPage < paginas - 1) "Siguiente" else if (modo == 0) "Comenzar" else "Empezar", style = MaterialTheme.typography.titleMedium)
             }
         }
     }

@@ -179,6 +179,7 @@ fun Pantalla() {
     // 0 = Galería (pantalla principal), 1 = Álbumes, 2 = Favoritos; Ajustes se abre desde la Galería
     var pestana by rememberSaveable { mutableIntStateOf(0) }
     var verAjustes by rememberSaveable { mutableStateOf(false) }
+    var verIntro by rememberSaveable { mutableStateOf(!PerfilLocal.introHecha(ctx)) }
     // Atrás con vista previa: desde Ajustes vuelve a donde estabas; desde Álbumes o Favoritos
     // vuelve a la Galería; desde la Galería sale de la app
     var progresoAtras by remember { mutableFloatStateOf(0f) }
@@ -460,7 +461,7 @@ fun Pantalla() {
                 Crece(ajusteAbierto == "copia", Modifier.zIndex(5f)) { PantallaCopia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "apariencia", Modifier.zIndex(5f)) { PantallaApariencia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "reproduccion", Modifier.zIndex(5f)) { PantallaReproduccion { ajusteAbierto = null } }
-                Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida { verBienvenida = false } }
+                Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida(1) { verBienvenida = false } }
                 Crece(verAlmacen, Modifier.zIndex(4f)) {
                     PantallaAlmacenamiento(elementos = elementos, alCerrar = { verAlmacen = false })
                 }
@@ -481,101 +482,8 @@ fun Pantalla() {
             } else {
                 PantallaAcceso(estado, cargando, error)
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, error: String?) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-        LargeFlexibleTopAppBar(
-            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent
-            ),
-            title = { Text("TeleGalería", style = MaterialTheme.typography.headlineLargeEmphasized) },
-            subtitle = { Text(subtitulo(estado)) },
-            scrollBehavior = scroll
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                Modifier.size(104.dp).background(
-                    MaterialTheme.colorScheme.primaryContainer,
-                    MaterialShapes.Cookie12Sided.toShape()
-                ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_enviar), null,
-                    Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(32.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    when (estado) {
-                        is TelegramAuth.Estado.Iniciando -> Conectando()
-                        is TelegramAuth.Estado.PedirTelefono -> Formulario(
-                            titulo = "Tu número de Telegram",
-                            ayuda = "Escríbelo con el código de país (empieza con +).",
-                            etiqueta = "Número de teléfono",
-                            boton = "Enviar código",
-                            teclado = KeyboardType.Phone,
-                            secreto = false,
-                            cargando = cargando,
-                            onEnviar = { TelegramAuth.enviarTelefono(it) }
-                        )
-                        is TelegramAuth.Estado.PedirCodigo -> Formulario(
-                            titulo = "Escribe el código",
-                            ayuda = "Telegram te lo envió a tu app de Telegram (o por SMS).",
-                            etiqueta = "Código",
-                            boton = "Entrar",
-                            teclado = KeyboardType.Number,
-                            secreto = false,
-                            cargando = cargando,
-                            onEnviar = { TelegramAuth.enviarCodigo(it) }
-                        )
-                        is TelegramAuth.Estado.PedirPassword -> Formulario(
-                            titulo = "Tu contraseña",
-                            ayuda = "Tu cuenta tiene verificación en dos pasos.",
-                            etiqueta = "Contraseña",
-                            boton = "Continuar",
-                            teclado = KeyboardType.Password,
-                            secreto = true,
-                            cargando = cargando,
-                            onEnviar = { TelegramAuth.enviarPassword(it) }
-                        )
-                        is TelegramAuth.Estado.Listo -> {}
-                        is TelegramAuth.Estado.NoSoportado -> Text(
-                            "Paso no soportado todavía: " + estado.nombre,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                    error?.let { mensaje ->
-                        Text(
-                            mensaje,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
+            // Primera vez tras instalar: presentación antes de iniciar sesión
+            Crece(verIntro, Modifier.zIndex(20f)) { PantallaBienvenida(0) { verIntro = false } }
         }
     }
 }
