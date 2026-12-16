@@ -216,7 +216,7 @@ private fun IconoGrande(icono: Int, forma: Shape) {
 }
 
 @Composable
-private fun PaginaTexto(icono: Int, forma: Shape, titulo: String, texto: String, contenido: @Composable () -> Unit = {}) {
+internal fun PaginaTexto(icono: Int, forma: Shape, titulo: String, texto: String, contenido: @Composable () -> Unit = {}) {
     Column(
         Modifier.fillMaxSize().padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
