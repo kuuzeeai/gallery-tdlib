@@ -22,7 +22,9 @@ class DatosGuardados(
     val albumes: Map<String, Set<Long>>,
     val privada: Set<Long> = emptySet(),
     val claveHash: String? = null,
-    val claveSal: String? = null
+    val claveSal: String? = null,
+    val perfilNombre: String? = null,
+    val perfilFoto: String? = null
 )
 
 /**
@@ -49,7 +51,9 @@ object RespaldoDatos {
         albumes: Map<String, Set<Long>>,
         privada: Set<Long> = emptySet(),
         claveHash: String? = null,
-        claveSal: String? = null
+        claveSal: String? = null,
+        perfilNombre: String? = null,
+        perfilFoto: String? = null
     ): String {
         val o = JSONObject()
         o.put("v", 1)
@@ -66,6 +70,8 @@ object RespaldoDatos {
         val p = JSONArray()
         privada.sorted().forEach { p.put(it) }
         o.put("privada", p)
+        if (!perfilNombre.isNullOrBlank()) o.put("perfil_nombre", perfilNombre)
+        if (!perfilFoto.isNullOrEmpty()) o.put("perfil_foto", perfilFoto)
         if (claveHash != null && claveSal != null) {
             o.put("clave_hash", claveHash)
             o.put("clave_sal", claveSal)
@@ -94,7 +100,9 @@ object RespaldoDatos {
         DatosGuardados(
             fav, alb, priv,
             o.optString("clave_hash").ifEmpty { null },
-            o.optString("clave_sal").ifEmpty { null }
+            o.optString("clave_sal").ifEmpty { null },
+            o.optString("perfil_nombre").ifEmpty { null },
+            o.optString("perfil_foto").ifEmpty { null }
         )
     } catch (e: Exception) {
         null
@@ -108,7 +116,7 @@ object RespaldoDatos {
     ): DatosGuardados {
         val alb = LinkedHashMap<String, Set<Long>>(albumes)
         for ((nombre, ids) in datos.albumes) alb[nombre] = (alb[nombre] ?: emptySet()) + ids
-        return DatosGuardados(favoritos + datos.favoritos, alb, datos.privada, datos.claveHash, datos.claveSal)
+        return DatosGuardados(favoritos + datos.favoritos, alb, datos.privada, datos.claveHash, datos.claveSal, datos.perfilNombre, datos.perfilFoto)
     }
 
     /** Copias del archivo en el canal, de la más nueva a la más vieja. */
@@ -175,12 +183,14 @@ object RespaldoDatos {
     ): String? = cerrojo.withLock {
         val priv = Privada.leer(ctx)
         val clave = Privada.claveGuardada(ctx)
-        val json = serializar(favoritos, albumes, priv, clave?.first, clave?.second)
+        val pNombre = PerfilLocal.nombre(ctx)
+        val pFoto = PerfilLocal.fotoBase64(ctx)
+        val json = serializar(favoritos, albumes, priv, clave?.first, clave?.second, pNombre, pFoto)
         val huella = json.hashCode().toString() + ":" + json.length
         val previa = prefs(ctx).getString("datos_huella", null)
         if (!forzar) {
             if (previa == huella) return@withLock null
-            if (previa == null && favoritos.isEmpty() && albumes.isEmpty() && priv.isEmpty() && clave == null) return@withLock null
+            if (previa == null && favoritos.isEmpty() && albumes.isEmpty() && priv.isEmpty() && clave == null && pNombre == null && pFoto == null) return@withLock null
         }
         val c = TelegramAuth.cliente ?: return@withLock "Telegram no está listo"
         val canal = try { buscarCanalExistente(ctx, c) } catch (e: Exception) { null }

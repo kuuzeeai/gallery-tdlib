@@ -265,7 +265,14 @@ fun Pantalla() {
         val hashClave = datos.claveHash
         val salClave = datos.claveSal
         if (hashClave != null && salClave != null) Privada.restaurarClave(ctx, hashClave, salClave)
+        if (datos.perfilNombre != null || datos.perfilFoto != null) {
+            PerfilLocal.restaurar(ctx, datos.perfilNombre, datos.perfilFoto)
+        }
     }
+
+    // Nombre y foto propios (si los hay) y presentación de la primera vez
+    LaunchedEffect(Unit) { PerfilLocal.cargar(ctx) }
+    var verBienvenida by remember { mutableStateOf(false) }
 
     // Teléfono nuevo: al iniciar sesión se buscan los favoritos y álbumes guardados en tu canal.
     // Hasta que eso termine bien, no se sube ninguna copia (para no pisar la que ya existe).
@@ -292,10 +299,15 @@ fun Pantalla() {
         }
     }
     // Cada cambio en favoritos o álbumes se guarda en tu canal a los 20 segundos
-    LaunchedEffect(favoritos, albumes, privados, Privada.version.intValue, datosListos) {
+    LaunchedEffect(favoritos, albumes, privados, Privada.version.intValue, PerfilLocal.version.intValue, datosListos) {
         if (!datosListos) return@LaunchedEffect
         delay(20_000)
         RespaldoDatos.subir(ctx, favoritos, albumes)
+    }
+
+    // La presentación sale una sola vez, cuando ya se buscó la copia del canal (si había perfil guardado, no sale)
+    LaunchedEffect(datosListos) {
+        if (datosListos && !PerfilLocal.bienvenidaHecha(ctx)) verBienvenida = true
     }
 
     // Papelera: lo que lleva 30 días se borra solo de Telegram (se revisa al abrir la app)
@@ -439,6 +451,7 @@ fun Pantalla() {
                 Crece(ajusteAbierto == "copia", Modifier.zIndex(5f)) { PantallaCopia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "apariencia", Modifier.zIndex(5f)) { PantallaApariencia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "reproduccion", Modifier.zIndex(5f)) { PantallaReproduccion { ajusteAbierto = null } }
+                Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida { verBienvenida = false } }
                 Crece(verAlmacen, Modifier.zIndex(4f)) {
                     PantallaAlmacenamiento(elementos = elementos, alCerrar = { verAlmacen = false })
                 }

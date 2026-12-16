@@ -10,6 +10,7 @@ Usa tdl-coroutines (TDLib), ML Kit, Media3, WorkManager.
 - 16-dic (sin probar): DialogoApp.kt reemplaza todos los AlertDialog (entrada con rebote, esquinas redondas). TarjetaPerfil.kt: tarjeta de identidad metálica (entra girando, flota, brillo, se inclina con el dedo) y PantallaPerfil; se abre tocando la tarjeta de perfil en Ajustes. SelectorFondo ahora con muestras visuales (VistaFondo). Carrusel: fotos del día elegidas por hash(id, día), estables y cambian a medianoche (Cuadricula.kt).
 - 16-dic: arreglado fallo de compilación (faltaba import animateFloat en FondoVivo.kt y TarjetaPerfil.kt).
 - 16-dic (sin probar): tarjeta de identidad dentro de Ajustes (TarjetaPerfilAjustes, toca → PantallaPerfil); filas de ajustes sin flecha. "USR #" = id de usuario de Telegram.
+- 16-dic (sin probar): perfil propio. PerfilPersonal.kt: PerfilLocal (nombre + foto 320px en filesDir/perfil.jpg; viaja en el JSON de RespaldoDatos como perfil_nombre/perfil_foto base64), EditorPerfil, PantallaBienvenida (3 hojas con pager, sale una vez tras restaurar; si la copia trae perfil no sale). PantallaPerfil: botón "Editar perfil" (DialogoApp). Perfil.kt: base de Telegram + pNombre/pFoto → combinar(). Tarjeta en Ajustes sin recorte ni texto de espacio (el espacio sale solo en PantallaPerfil).
 - Medición temporal hecha y retirada.
 - Revisión inicial para migrar partes a Rust (sin cambios de código aún).
 

@@ -4,6 +4,13 @@ package com.kuzeai.galeriatelegram
 
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Animatable
@@ -167,7 +174,7 @@ internal fun TarjetaIdentidad(d: Perfil.Datos?, desde: String, modifier: Modifie
                     nc.save()
                     nc.translate(size.width * 0.93f, 0f)
                     nc.rotate(90f)
-                    nc.drawText("GALERÍA   GALERÍA   GALERÍA   GALERÍA", 0f, pincel.textSize * 0.35f, pincel)
+                    nc.drawText("GALERÍA   GALERÍA   GALERÍA   GALERÍA", pincel.textSize * 0.8f, pincel.textSize * 0.35f, pincel)
                     nc.restore()
                 }
             }
@@ -222,6 +229,8 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
     val desde = remember { fechaDeUnion(ctx) }
     val brillo = remember { Animatable(0f) }
     LaunchedEffect(Unit) { brillo.animateTo(1f, tween(900)) }
+    LaunchedEffect(Unit) { runCatching { Perfil.cargarUso(ctx) } }
+    var editando by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Box(
             Modifier.fillMaxSize().drawBehind {
@@ -240,6 +249,38 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
             Icon(painterResource(R.drawable.ic_atras), contentDescription = "Atrás")
         }
         TarjetaIdentidad(d, desde, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
+        FilledTonalButton(
+            onClick = { editando = true },
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 12.dp).height(52.dp)
+        ) {
+            Icon(painterResource(R.drawable.ic_editar), null, Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Editar perfil")
+        }
+        if (editando) {
+            val actual = d
+            var nombre by remember { mutableStateOf(PerfilLocal.nombre(ctx) ?: actual?.titulo?.trimStart('@') ?: "") }
+            var foto by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+            DialogoApp(
+                onDismissRequest = { editando = false },
+                title = { Text("Editar perfil") },
+                text = {
+                    EditorPerfil(
+                        nombre = nombre, alNombre = { nombre = it },
+                        foto = foto ?: actual?.foto,
+                        inicial = nombre.trim().firstOrNull()?.uppercase() ?: actual?.inicial ?: "T",
+                        alFoto = { foto = it }
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        PerfilLocal.guardar(ctx, nombre.trim().ifBlank { null }, foto)
+                        editando = false
+                    }) { Text("Guardar") }
+                },
+                dismissButton = { TextButton(onClick = { editando = false }) { Text("Cancelar") } }
+            )
+        }
         Column(
             Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 28.dp, end = 28.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -260,7 +301,6 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
 internal fun TarjetaPerfilAjustes(alTocar: () -> Unit) {
     val ctx = LocalContext.current
     val d by Perfil.datos.collectAsState()
-    val uso by Perfil.uso.collectAsState()
     val desde = remember { fechaDeUnion(ctx) }
     LaunchedEffect(Unit) {
         var intentos = 0
@@ -269,18 +309,16 @@ internal fun TarjetaPerfilAjustes(alTocar: () -> Unit) {
             if (Perfil.datos.value == null) kotlinx.coroutines.delay(2000)
             intentos++
         }
-        runCatching { Perfil.cargarUso(ctx) }
     }
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).registraToque().clickable { alTocar() },
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+    // Sin recorte: la tarjeta se inclina y necesita aire alrededor
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp)
+            .registraToque()
+            .clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null
+            ) { alTocar() }
     ) {
         TarjetaIdentidad(d, desde, Modifier.fillMaxWidth())
-        Text(
-            uso?.let { "Espacio ocupado en tu canal: " + Formatter.formatShortFileSize(ctx, it) } ?: "Calculando espacio ocupado…",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp)
-        )
     }
 }

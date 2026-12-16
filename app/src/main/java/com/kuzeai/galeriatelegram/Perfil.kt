@@ -41,6 +41,18 @@ object Perfil {
 
     val datos = MutableStateFlow<Datos?>(null)
 
+    /** Lo que viene de Telegram, y encima lo que tú elegiste (nombre y foto propios). */
+    private var base: Datos? = null
+    var pNombre: String? = null
+    var pFoto: Bitmap? = null
+
+    fun combinar() {
+        val b = base ?: return
+        val titulo = pNombre ?: b.titulo
+        val inicial = titulo.trimStart('@').firstOrNull()?.uppercase() ?: b.inicial
+        datos.value = Datos(titulo, b.telefono, inicial, pFoto ?: b.foto, b.id)
+    }
+
     /** Bytes que ocupan todos los archivos del canal (null = todavía calculando). */
     val uso = MutableStateFlow<Long?>(null)
 
@@ -85,7 +97,8 @@ object Perfil {
         } else null
         val titulo = if (usuario != null) "@$usuario" else nombre.ifBlank { "Tu cuenta de Telegram" }
         val inicial = (usuario ?: nombre).trimStart('@').firstOrNull()?.uppercase() ?: "T"
-        datos.value = Datos(titulo, telefono, inicial, foto, u.id)
+        base = Datos(titulo, telefono, inicial, foto, u.id)
+        combinar()
     }
 }
 
