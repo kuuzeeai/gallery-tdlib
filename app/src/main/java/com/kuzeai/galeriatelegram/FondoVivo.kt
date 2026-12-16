@@ -5,13 +5,20 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -115,13 +122,70 @@ internal fun Modifier.fondoVivo(): Modifier {
 @Composable
 internal fun SelectorFondo() {
     val ctx = LocalContext.current
-    Text("Fondo de colores", style = MaterialTheme.typography.titleMedium)
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        listOf("Apagado", "Del día", "Por pantalla", "En vivo").forEachIndexed { i, nombre ->
-            FilterChip(selected = Fondo.modo(ctx) == i, onClick = { Fondo.fijar(ctx, i) }, label = { Text(nombre) })
+    val actual = Fondo.modo(ctx)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("Apagado", "Del día", "Pantalla", "En vivo").forEachIndexed { i, nombre ->
+            VistaFondo(Modifier.weight(1f), nombre, i, actual == i) { Fondo.fijar(ctx, i) }
         }
+    }
+    Text(
+        "Colores suaves detrás de tus fotos, sacados de las miniaturas. «En vivo» se mueve despacio.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** Muestra pequeña de cada modo de fondo; el elegido lleva borde y una marca. */
+@Composable
+private fun VistaFondo(modifier: Modifier, nombre: String, modo: Int, elegido: Boolean, alTocar: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val oscuro = c.surface.luminance() < 0.5f
+    val origen = Fondo.colores.ifEmpty { listOf(0xFFB9B0FF.toInt(), 0xFFFFB0E8.toInt()) }
+    val k = List(4) { suavizar(origen[it % origen.size], oscuro) }
+    val mov by androidx.compose.animation.core.rememberInfiniteTransition(label = "vistaFondo").animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(tween(2600), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "mov"
+    )
+    val escala by androidx.compose.animation.core.animateFloatAsState(
+        if (elegido) 1.05f else 1f, androidx.compose.animation.core.spring(0.6f, 400f), label = "escalaFondo"
+    )
+    val forma = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+    Column(
+        modifier.graphicsLayer { scaleX = escala; scaleY = escala }
+            .clickable(onClick = alTocar),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth().height(110.dp).clip(forma).background(c.surface)
+                .border(if (elegido) 3.dp else 1.dp, if (elegido) c.primary else c.outlineVariant, forma)
+                .drawBehind {
+                    when (modo) {
+                        1 -> drawRect(Brush.linearGradient(listOf(k[0], k[1]), Offset.Zero, Offset(size.width, size.height)))
+                        2 -> drawRect(Brush.verticalGradient(listOf(k[0], k[1], k[2])))
+                        3 -> {
+                            val w = size.width
+                            val h = size.height
+                            val puntos = listOf(Offset(0f, 0f), Offset(w, h * 0.25f), Offset(0f, h * 0.7f), Offset(w, h))
+                            puntos.forEachIndexed { i, pt ->
+                                val dir = if (i % 2 == 0) 1f else -1f
+                                val m = Offset(pt.x + (mov - 0.5f) * w * 0.3f * dir, pt.y + (0.5f - mov) * h * 0.2f)
+                                drawRect(Brush.radialGradient(listOf(k[i], k[i].copy(alpha = 0f)), m, size.maxDimension * 0.65f))
+                            }
+                        }
+                    }
+                }
+        ) {
+            if (elegido) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp)
+                        .background(c.primary, androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp), tint = c.onPrimary)
+                }
+            }
+        }
+        Text(nombre, style = MaterialTheme.typography.labelMedium, color = if (elegido) c.primary else c.onSurface, maxLines = 1)
     }
 }

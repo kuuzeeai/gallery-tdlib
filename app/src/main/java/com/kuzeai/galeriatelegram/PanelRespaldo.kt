@@ -84,7 +84,7 @@ fun PanelRespaldo() {
         }
     }
     if (confirmar) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { confirmar = false },
             title = { Text("¿Descargar todo?") },
             text = {

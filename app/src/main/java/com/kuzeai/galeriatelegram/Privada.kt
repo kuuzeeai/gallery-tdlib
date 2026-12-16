@@ -468,7 +468,7 @@ private fun ContenidoPrivada(
     if (cambiarClave) {
         var nueva by remember { mutableStateOf("") }
         var repetida by remember { mutableStateOf("") }
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { cambiarClave = false },
             title = { Text("Cambiar contraseña") },
             text = {

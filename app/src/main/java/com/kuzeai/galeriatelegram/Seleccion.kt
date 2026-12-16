@@ -243,7 +243,7 @@ private fun BarraSeleccion(
     }
 
     if (dialogo == 1) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { dialogo = 0 },
             title = { Text("Agregar al álbum") },
             text = {
@@ -293,7 +293,7 @@ private fun BarraSeleccion(
     }
 
     if (dialogo == 2) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { dialogo = 0 },
             title = {
                 Text(
@@ -315,7 +315,7 @@ private fun BarraSeleccion(
     }
 
     tarea?.let { t ->
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = {},
             title = { Text(t) },
             text = {

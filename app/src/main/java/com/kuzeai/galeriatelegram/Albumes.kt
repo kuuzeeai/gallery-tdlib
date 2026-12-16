@@ -171,7 +171,7 @@ private fun ListaAlbumes(
         }
     }
     if (creando) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { creando = false },
             title = { Text("Crear álbum") },
             text = {
@@ -393,7 +393,7 @@ private fun DetalleAlbum(
     }
 
     if (dialogo == 1) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { dialogo = 0 },
             title = { Text("Renombrar álbum") },
             text = {
@@ -414,7 +414,7 @@ private fun DetalleAlbum(
         )
     }
     if (dialogo == 2) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { dialogo = 0 },
             title = { Text("¿Eliminar álbum?") },
             text = { Text("Se elimina el álbum «$nombre». Las fotos y los videos no se borran.") },

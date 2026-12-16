@@ -904,7 +904,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
     }
 
     if (salir) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { salir = false },
             title = { Text("¿Descartar los cambios?") },
             text = { Text("Si sales ahora se perderá lo que editaste en este vídeo.") },

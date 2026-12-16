@@ -435,6 +435,7 @@ fun Pantalla() {
                         alCerrar = { verCapturas = false }
                     )
                 }
+                Crece(ajusteAbierto == "perfil", Modifier.zIndex(5f)) { PantallaPerfil { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "copia", Modifier.zIndex(5f)) { PantallaCopia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "apariencia", Modifier.zIndex(5f)) { PantallaApariencia { ajusteAbierto = null } }
                 Crece(ajusteAbierto == "reproduccion", Modifier.zIndex(5f)) { PantallaReproduccion { ajusteAbierto = null } }

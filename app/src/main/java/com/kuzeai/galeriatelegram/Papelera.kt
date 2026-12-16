@@ -253,7 +253,7 @@ fun PantallaPapelera(
     }
 
     confirmar?.let { ids ->
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { confirmar = null },
             title = {
                 Text(
@@ -295,7 +295,7 @@ fun PantallaPapelera(
     }
 
     if (trabajando) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = {},
             title = { Text("Borrando") },
             text = { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) },

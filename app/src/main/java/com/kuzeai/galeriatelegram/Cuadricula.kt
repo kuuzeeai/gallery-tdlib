@@ -203,12 +203,19 @@ internal fun Cuadricula(
  * 5 fotos (sin videos) que cambian cada día: primero las verticales y, dentro de ellas, las de hace
  * casi un año o más. Si hay pocas verticales, se completan con las demás para no dejar el carrusel corto.
  */
-private fun elegirDelDia(lista: List<ItemGaleria>): List<ItemGaleria> {
+private fun elegirDelDia(lista: List<ItemGaleria>, dia: Long = LocalDate.now().toEpochDay()): List<ItemGaleria> {
     val limite = System.currentTimeMillis() / 1000 - 330L * 24 * 3600
-    val azar = Random(LocalDate.now().toEpochDay())
+    // Cada foto recibe un número que depende de su id y del día: el orden cambia solo al cambiar el día
+    // y no se mueve si llegan fotos nuevas durante el mismo día.
+    fun mezcla(id: Long): Long {
+        var z = id * -7046029254386353131L + dia * -4658895280553007687L
+        z = (z xor (z ushr 30)) * -4658895280553007687L
+        z = (z xor (z ushr 27)) * -7723592293110705685L
+        return z xor (z ushr 31)
+    }
     fun ordenar(fotos: List<ItemGaleria>): List<ItemGaleria> {
         val (viejos, nuevos) = fotos.partition { it.fecha <= limite }
-        return viejos.shuffled(azar) + nuevos.shuffled(azar)
+        return viejos.sortedBy { mezcla(it.id) } + nuevos.sortedBy { mezcla(it.id) }
     }
     val (verticales, otras) = lista.filter { !it.esVideo }.ifEmpty { lista }.partition { it.vertical == true }
     return (ordenar(verticales) + ordenar(otras)).take(5)
@@ -216,7 +223,15 @@ private fun elegirDelDia(lista: List<ItemGaleria>): List<ItemGaleria> {
 
 @Composable
 private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
-    val items = remember(lista) { elegirDelDia(lista) }
+    // Si la app queda abierta pasada la medianoche, el carrusel cambia solo de fotos
+    var dia by remember { mutableLongStateOf(LocalDate.now().toEpochDay()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            dia = LocalDate.now().toEpochDay()
+        }
+    }
+    val items = remember(lista, dia) { elegirDelDia(lista, dia) }
     val n = items.size
     if (n == 0) return
     val ctx = LocalContext.current

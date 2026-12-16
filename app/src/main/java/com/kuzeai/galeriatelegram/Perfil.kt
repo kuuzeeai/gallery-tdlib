@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Datos del perfil de la cuenta de Telegram conectada (solo se leen, no se guarda nada). */
 object Perfil {
-    class Datos(val titulo: String, val telefono: String, val inicial: String, val foto: Bitmap?)
+    class Datos(val titulo: String, val telefono: String, val inicial: String, val foto: Bitmap?, val id: Long = 0L)
 
     val datos = MutableStateFlow<Datos?>(null)
 
@@ -85,7 +85,7 @@ object Perfil {
         } else null
         val titulo = if (usuario != null) "@$usuario" else nombre.ifBlank { "Tu cuenta de Telegram" }
         val inicial = (usuario ?: nombre).trimStart('@').firstOrNull()?.uppercase() ?: "T"
-        datos.value = Datos(titulo, telefono, inicial, foto)
+        datos.value = Datos(titulo, telefono, inicial, foto, u.id)
     }
 }
 
@@ -151,5 +151,9 @@ internal fun PerfilCuenta() {
     Text(
         "Tus archivos se guardan en tu canal privado.",
         style = MaterialTheme.typography.bodyLarge
+    )
+    Text(
+        "Toca para ver tu tarjeta de identidad.",
+        style = MaterialTheme.typography.bodySmall
     )
 }

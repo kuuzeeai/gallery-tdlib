@@ -38,6 +38,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -75,10 +76,10 @@ fun Ajustes(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            TarjetaAjuste(
-                tonoFuerte = true
+            Box(
+                Modifier.clip(RoundedCornerShape(32.dp)).registraToque().clickable { alAbrir("perfil") }
             ) {
-                PerfilCuenta()
+                TarjetaAjuste(tonoFuerte = true) { PerfilCuenta() }
             }
 
             TituloSeccion("Respaldo")

@@ -1043,7 +1043,7 @@ private fun VisorInterno(
     }
 
     porBorrar?.let { objetivo ->
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { porBorrar = null },
             title = { Text("¿Mover a la papelera?") },
             text = {
@@ -1066,7 +1066,7 @@ private fun VisorInterno(
 
     if (verCarpetas) {
         var nueva by remember { mutableStateOf("") }
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { verCarpetas = false },
             title = { Text("Agregar al álbum") },
             text = {
@@ -1115,7 +1115,7 @@ private fun VisorInterno(
     }
 
     if (verInfo) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { verInfo = false },
             title = { Text("Información") },
             text = {

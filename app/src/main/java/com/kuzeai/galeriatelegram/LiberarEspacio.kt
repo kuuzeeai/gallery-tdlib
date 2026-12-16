@@ -124,7 +124,7 @@ fun PanelLiberar() {
     val pendientes = lista
     if (pendientes != null) {
         val tanda = pendientes.take(Liberar.TANDA)
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { lista = null },
             title = { Text("¿Liberar espacio?") },
             text = {

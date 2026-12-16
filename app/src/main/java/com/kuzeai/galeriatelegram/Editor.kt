@@ -743,7 +743,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
         var valor by remember(idx) {
             mutableStateOf(if (idx >= 0) confirmado.textos.getOrNull(idx)?.texto ?: "" else "")
         }
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { dialogoTexto = null },
             title = { Text(if (idx >= 0) "Editar texto" else "Añadir texto") },
             text = {
@@ -783,7 +783,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
 
     // ---- Confirmación al salir con cambios ----
     if (salir) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { salir = false },
             title = { Text("¿Descartar los cambios?") },
             text = { Text("Perderás las ediciones que no hayas guardado.") },
