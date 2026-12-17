@@ -82,11 +82,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         limpieza?.cancel()
-        // Copias temporales de Compartir: se borran al volver a la app (las de menos de 5 min se dejan por si aún se están enviando)
+        // Copias temporales de Compartir: se borran al volver a la app (las de menos de 1 h se dejan por si aún se están enviando)
         Thread {
             try {
                 java.io.File(cacheDir, "compartir").listFiles()?.forEach {
-                    if (System.currentTimeMillis() - it.lastModified() > 300_000L) it.delete()
+                    if (System.currentTimeMillis() - it.lastModified() > 3_600_000L) it.delete()
                 }
             } catch (_: Exception) {}
         }.start()
