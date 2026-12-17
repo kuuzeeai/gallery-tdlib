@@ -259,12 +259,13 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
             }
         },
         confirmButton = {
-            Row {
+            Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                 if (Tv.fallo) TextButton(onClick = {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     cm.setPrimaryClip(android.content.ClipData.newPlainText("diagnostico", Tv.diagnostico()))
                     android.widget.Toast.makeText(ctx, "Diagnóstico copiado", android.widget.Toast.LENGTH_SHORT).show()
                 }) { Text("Copiar diagnóstico") }
+                if (Tv.fallo) TextButton(onClick = { ReporteError.abrir(ctx) }) { Text("Reportar") }
                 TextButton(onClick = alCerrar) { Text("Cerrar") }
             }
         },

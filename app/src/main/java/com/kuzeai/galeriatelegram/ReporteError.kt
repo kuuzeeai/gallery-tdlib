@@ -30,11 +30,20 @@ internal object ReporteError {
         }
     }
 
+    /** Diagnóstico de la TV sin direcciones, nombres de TV ni nombre del video. */
+    private fun tv(): String = Tv.diagnostico()
+        .replace(Regex("cargar: .* partes="), "cargar: [video] partes=")
+        .replace(Regex("tocada TV '.*' conectada"), "tocada TV [tv] conectada")
+        .replace(Regex("dlna enviar a .*"), "dlna enviar a [tv]")
+        .replace(Regex("https?://\\S+"), "[url]")
+        .replace(Regex("\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?"), "[ip]")
+        .takeLast(2000)
+
     fun abrir(ctx: Context) {
         val error = try { archivo(ctx).readText() } catch (_: Exception) { "(ninguno registrado)" }
         val cuerpo = "**¿Qué pasó?**\n(escribe aquí)\n\n---\n" +
             "App: ${BuildConfig.VERSION_NAME}\nTeléfono: ${Build.MANUFACTURER} ${Build.MODEL}\nAndroid: ${Build.VERSION.RELEASE}\n\n" +
-            "Último cierre:\n```\n$error\n```"
+            "Último cierre:\n```\n$error\n```\n\nTransmitir a TV:\n```\n${tv()}\n```"
         val url = Uri.parse("https://github.com/kuuzeeai/gallery-tdlib/issues/new").buildUpon()
             .appendQueryParameter("title", "Error: ")
             .appendQueryParameter("body", cuerpo)
