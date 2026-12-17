@@ -857,6 +857,13 @@ private fun VisorInterno(
                                             }
                                         )
                                     }
+                                    if (actual.esVideo) {
+                                        ItemMenuExpresivo(
+                                            text = { Text(txt(R.string.s_cast_to_tv)) },
+                                            leadingIcon = { Icon(painterResource(R.drawable.ic_cast), null) },
+                                            onClick = { menu = false; Transmision.elegirTv(ctx) }
+                                        )
+                                    }
                                     ItemMenuExpresivo(
                                         text = { Text(txt(R.string.s_information)) },
                                         leadingIcon = { Icon(painterResource(R.drawable.ic_info), null) },
