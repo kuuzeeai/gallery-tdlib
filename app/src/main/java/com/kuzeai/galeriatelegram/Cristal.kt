@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
+import androidx.compose.ui.graphics.luminance
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
@@ -31,7 +32,7 @@ import com.kyant.backdrop.effects.vibrancy
  * Cristal líquido (como en Jikai): desenfoca y curva lo que hay detrás, con un borde de brillo.
  * Completo desde Android 13. El [fondo] nunca debe contener al propio cristal (siempre es su hermano).
  */
-internal fun Modifier.cristal(fondo: Backdrop, tinte: Color = Color.Black.copy(alpha = 0.25f), forma: Shape = CircleShape): Modifier = drawBackdrop(
+internal fun Modifier.cristal(fondo: Backdrop, tinte: Color = Color.Black.copy(alpha = 0.25f), forma: Shape = CircleShape, superficie: Color = Color.Black.copy(alpha = 0.25f)): Modifier = drawBackdrop(
     backdrop = fondo,
     shape = { forma },
     effects = {
@@ -40,7 +41,7 @@ internal fun Modifier.cristal(fondo: Backdrop, tinte: Color = Color.Black.copy(a
         lens(8.dp.toPx(), 16.dp.toPx())
     },
     // Igual que Jikai: siempre negro al 25 %
-    onDrawSurface = { drawRect(Color.Black.copy(alpha = 0.25f)) }
+    onDrawSurface = { drawRect(superficie) }
 )
 
 /** Fondo de cristal de la pantalla actual (null = efecto apagado o sin fondo grabado). */
@@ -53,7 +54,9 @@ internal fun Modifier.cristalSiActivo(
     tinte: Color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
 ): Modifier {
     val f = LocalFondoCristal.current
-    return if (f != null) this.cristal(f, tinte, forma) else this
+    val claro = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val sup = if (claro) Color.White.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.25f)
+    return if (f != null) this.cristal(f, tinte, forma, sup) else this
 }
 
 /** El color normal, o transparente cuando el cristal pinta por debajo. */
