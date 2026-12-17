@@ -60,7 +60,7 @@ internal object Tv {
             val app = ctx.applicationContext
             sm.addSessionManagerListener(object : SessionManagerListener<CastSession> {
                 override fun onSessionStarted(s: CastSession, id: String) { pendiente?.let { cargar(app, it) } }
-                override fun onSessionResumed(s: CastSession, w: Boolean) { }
+                override fun onSessionResumed(s: CastSession, w: Boolean) { pendiente?.let { cargar(app, it) } }
                 override fun onSessionStarting(s: CastSession) { }
                 override fun onSessionStartFailed(s: CastSession, e: Int) {
                     Toast.makeText(app, "No se pudo conectar a la TV (código $e)", Toast.LENGTH_LONG).show()
@@ -92,7 +92,11 @@ internal object Tv {
                     .setContentType("video/mp4")
                     .setMetadata(meta)
                     .build()
+                Toast.makeText(app, "Enviando a la TV…", Toast.LENGTH_SHORT).show()
                 remoto.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(posMs).build())
+                    .setResultCallback { r ->
+                        if (!r.status.isSuccess) Toast.makeText(app, "La TV no pudo reproducirlo (código ${r.status.statusCode})", Toast.LENGTH_LONG).show()
+                    }
             }
         }
     }
@@ -147,7 +151,7 @@ internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
                 else rutas.forEach { r ->
                     TextButton(onClick = {
                         Tv.pendiente = item
-                        if (conectada != null && conectada.castDevice?.friendlyName == r.name) Tv.cargar(ctx, item)
+                        if (conectada != null && (router.selectedRoute.id == r.id || conectada.castDevice?.friendlyName == r.name)) Tv.cargar(ctx, item)
                         else r.select()
                         alCerrar()
                     }) { Text(r.name) }
