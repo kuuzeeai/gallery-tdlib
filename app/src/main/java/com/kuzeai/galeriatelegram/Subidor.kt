@@ -33,7 +33,8 @@ object Subidor {
         val subidos: Int = 0,
         val errores: Int = 0,
         val actual: String = "",
-        val mensaje: String? = null
+        val mensaje: String? = null,
+        val falta: Long = -1
     )
 
     val progreso = MutableStateFlow(Progreso())
@@ -41,6 +42,32 @@ object Subidor {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var trabajo: Job? = null
+
+    @Volatile private var rutaActual = ""
+    @Volatile private var bytesTotal = 0L
+    @Volatile private var bytesHechos = 0L
+    private var medidor: Job? = null
+
+    /** Calcula cuánto falta según la velocidad real de subida. */
+    private fun medir(c: TdlClient, total: Long) {
+        bytesTotal = total
+        bytesHechos = 0L
+        val inicio = android.os.SystemClock.elapsedRealtime()
+        medidor?.cancel()
+        medidor = scope.launch {
+            c.fileUpdates.collect { u ->
+                val f = u.file
+                if (f.local.path == rutaActual && f.remote.isUploadingActive) {
+                    val enviados = bytesHechos + f.remote.uploadedSize
+                    val t = android.os.SystemClock.elapsedRealtime() - inicio
+                    if (t > 3000 && enviados > 0) {
+                        val s = (bytesTotal - enviados).coerceAtLeast(0) * t / enviados / 1000
+                        progreso.update { it.copy(falta = s) }
+                    }
+                }
+            }
+        }
+    }
 
     fun iniciar(ctx: Context, limite: Int = LIMITE_PRUEBA, maxBytes: Long = Long.MAX_VALUE) {
         if (trabajo?.isActive == true) return
@@ -56,6 +83,7 @@ object Subidor {
                 aviso(txt(R.string.s_error_0, e.message))
             } finally {
                 barra.cancel()
+                medidor?.cancel()
                 progreso.update { it.copy(corriendo = false, actual = "") }
                 avisarBarra(app, progreso.value)
             }
@@ -78,13 +106,19 @@ object Subidor {
                     return@launch
                 }
                 val canal = obtenerCanal(app, c) ?: return@launch
+                medir(c, uris.sumOf { u ->
+                    app.contentResolver.query(u, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getLong(0) else 0L } ?: 0L
+                })
                 for (uri in uris) {
                     currentCoroutineContext().ensureActive()
                     var copia: File? = null
                     try {
                         copia = copiar(app, uri)
                         progreso.update { it.copy(actual = copia.name) }
+                        rutaActual = copia.path
                         val fallo = enviar(c, canal, Archivo(0L, copia.path, copia.name))
+                        bytesHechos += copia.length()
                         if (fallo == null) {
                             ok++
                             registrarHuella(app, copia.path)
@@ -105,6 +139,7 @@ object Subidor {
                 aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores))
             } finally {
                 barra.cancel()
+                medidor?.cancel()
                 progreso.update { it.copy(corriendo = false, actual = "") }
                 avisarBarra(app, progreso.value)
             }
@@ -140,7 +175,8 @@ object Subidor {
         val b = android.app.Notification.Builder(ctx, "subida")
             .setSmallIcon(android.R.drawable.stat_sys_upload)
             .setContentTitle("TeleGalería")
-            .setContentText(txt(R.string.s_uploaded_0_of_1, p.subidos, p.total) + " · " + txt(R.string.s_remaining_0, faltan))
+            .setContentText(txt(R.string.s_uploaded_0_of_1, p.subidos, p.total) + " · " + txt(R.string.s_remaining_0, faltan) +
+                (if (p.falta >= 0) " · " + txt(R.string.s_time_left_0, android.text.format.DateUtils.formatElapsedTime(p.falta)) else ""))
             .setContentIntent(abrir)
             .setOngoing(p.corriendo)
             .setOnlyAlertOnce(true)
@@ -178,6 +214,7 @@ object Subidor {
             total = pendientes.size,
             mensaje = if (pendientes.isEmpty()) txt(R.string.s_no_new_files) else null
         )
+        medir(c, pendientes.sumOf { File(it.ruta).length() })
         var ok = 0
         var errores = 0
         var seguidos = 0
@@ -187,11 +224,14 @@ object Subidor {
             if (h != null && h in huellas) {
                 // Mismo contenido ya subido (archivo movido, renombrado o copiado): no se vuelve a subir
                 marcar(ctx, a.id, null)
+                bytesTotal -= File(a.ruta).length()
                 progreso.update { it.copy(total = it.total - 1) }
                 continue
             }
             progreso.update { it.copy(actual = a.nombre) }
+            rutaActual = a.ruta
             val fallo = enviar(c, canal, a)
+            bytesHechos += File(a.ruta).length()
             if (fallo == null) {
                 ok++
                 seguidos = 0

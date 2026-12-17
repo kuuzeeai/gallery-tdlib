@@ -489,4 +489,7 @@
     <string name="s_wallpaper_set">"Wallpaper set"</string>
     <string name="s_choose_files">"Choose files to upload"</string>
     <string name="s_remaining_0">"%1$d left"</string>
+    <string name="s_time_left_0">"about %1$s left"</string>
+    <string name="s_video_diag">"Video diagnosis"</string>
+    <string name="s_copy_diag">"Copy"</string>
 </resources>

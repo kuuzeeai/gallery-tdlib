@@ -2,6 +2,7 @@
 
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.runtime.rememberCoroutineScope
 import android.app.Activity
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.content.ClipData
@@ -145,6 +146,10 @@ private fun PaginaVisor(
     alFavoritoDoble: () -> Unit
 ) {
     val favoritoActual by rememberUpdatedState(alFavoritoDoble)
+    val tapadoActual by rememberUpdatedState(tapado)
+    val alcance = rememberCoroutineScope()
+    var diagnostico by remember(item.id) { mutableStateOf<String?>(null) }
+    DialogoDiagnostico(diagnostico) { diagnostico = null }
     val ctxPagina = LocalContext.current
     val automatica = remember { Reproduccion.automatica(ctxPagina) }
     val reanudar = remember { Reproduccion.reanudar(ctxPagina) }
@@ -242,7 +247,7 @@ private fun PaginaVisor(
                         onRelease = { (it.drawable as? AnimatedImageDrawable)?.stop() }
                     )
                 }
-            } else if (item.esVideo && activa && !tapado && r != null) {
+            } else if (item.esVideo && activa && r != null) {
                 key(item.id) {
                     AndroidView(
                         modifier = Modifier.fillMaxSize(),
@@ -264,12 +269,17 @@ private fun PaginaVisor(
                                             ctxPagina, txt(R.string.s_resuming_from_0, tiempo(retomar)), Toast.LENGTH_SHORT
                                         ).show()
                                     } else if (!automatica) seekTo(1)
-                                    if (automatica || corto) start()
+                                    if ((automatica || corto) && !tapadoActual) start()
                                 }
                                 setOnCompletionListener { alCompletar() }
+                                setOnErrorListener { _, que, extra ->
+                                    alcance.launch { diagnostico = diagnosticarVideo(item.archivoId, item.nombre, r, que, extra) }
+                                    true
+                                }
                                 fijarVideo(this)
                             }
                         },
+                        update = { if (tapado) it.pause() },
                         onRelease = { it.stopPlayback() }
                     )
                 }

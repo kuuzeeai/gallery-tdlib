@@ -70,6 +70,9 @@ fun PanelSubida() {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(txt(R.string.s_uploaded_0_of_1, p.subidos, p.total), style = MaterialTheme.typography.titleMedium)
+                if (p.corriendo && p.falta >= 0) {
+                    Text(txt(R.string.s_time_left_0, android.text.format.DateUtils.formatElapsedTime(p.falta)), style = MaterialTheme.typography.bodyMedium)
+                }
             }
             if (p.errores > 0) {
                 Text(txt(R.string.s_failed_0, p.errores), style = MaterialTheme.typography.bodyMedium)

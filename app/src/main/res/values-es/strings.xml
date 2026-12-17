@@ -489,4 +489,7 @@
     <string name="s_wallpaper_set">"Fondo de pantalla puesto"</string>
     <string name="s_choose_files">"Elegir archivos para subir"</string>
     <string name="s_remaining_0">"Faltan %1$d"</string>
+    <string name="s_time_left_0">"quedan aprox. %1$s"</string>
+    <string name="s_video_diag">"Diagnóstico del video"</string>
+    <string name="s_copy_diag">"Copiar"</string>
 </resources>
