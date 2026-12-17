@@ -98,6 +98,7 @@ object Subidor {
         trabajo = scope.launch {
             var ok = 0
             var errores = 0
+            var ultimoError: String? = null
             try {
                 val c = TelegramAuth.cliente
                 if (c == null) {
@@ -116,26 +117,29 @@ object Subidor {
                         copia = copiar(app, uri)
                         progreso.update { it.copy(actual = copia.name) }
                         rutaActual = copia.path
-                        val fallo = enviar(c, canal, Archivo(0L, copia.path, copia.name))
+                        val arch = Archivo(System.currentTimeMillis(), copia.path, copia.name)
+                        val fallo = if (copia.length() > TROZO) enviarPartido(app, c, canal, arch) else enviar(c, canal, arch)
                         bytesHechos += copia.length()
                         if (fallo == null) {
                             ok++
                             registrarHuella(app, copia.path)
                         } else {
                             errores++
+                            ultimoError = fallo
                             aviso(fallo)
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
                         errores++
+                        ultimoError = txt(R.string.s_error_0, e.message)
                         aviso(txt(R.string.s_error_0, e.message))
                     } finally {
                         copia?.parentFile?.deleteRecursively()
                     }
                     progreso.update { it.copy(subidos = ok, errores = errores) }
                 }
-                aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores))
+                aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores) + (if (ultimoError != null) "\nÚltimo error: $ultimoError" else ""))
             } finally {
                 medidor?.cancel()
                 progreso.update { it.copy(corriendo = false, actual = "") }
