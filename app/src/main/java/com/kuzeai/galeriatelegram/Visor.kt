@@ -816,7 +816,7 @@ private fun VisorInterno(
                     FilledTonalIconButton(
                         onClick = salir,
                         modifier = Modifier.size(56.dp).then(if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) else Modifier),
-                        colors = if (fondoV != null) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = Color.Transparent)
+                        colors = if (fondoV != null) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = Color.Transparent, contentColor = Color.White)
                         else androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors()
                     ) {
                         Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
@@ -824,6 +824,7 @@ private fun VisorInterno(
                     Surface(
                         shape = CircleShape,
                         color = if (fondoV != null) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = if (fondoV != null) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) else Modifier
                     ) {
                         Row(
@@ -907,6 +908,7 @@ private fun VisorInterno(
                         Surface(
                             shape = CircleShape,
                             color = if (fondoV != null) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (fondoV != null) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                                 .then(if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) else Modifier)
                         ) {
@@ -958,6 +960,7 @@ private fun VisorInterno(
                     Surface(
                         shape = RoundedCornerShape(36.dp),
                         color = if (fondoV != null) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = if (fondoV != null) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                             .then(if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f), RoundedCornerShape(36.dp)) else Modifier)
                     ) {

@@ -209,6 +209,7 @@ private fun BarraSeleccion(
             .then(if (fondoCristal != null) Modifier.cristal(fondoCristal, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f), RoundedCornerShape(36.dp)) else Modifier),
         shape = RoundedCornerShape(36.dp),
         color = if (fondoCristal != null) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (fondoCristal != null) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
         shadowElevation = if (fondoCristal != null) 0.dp else 6.dp
     ) {
         Row(

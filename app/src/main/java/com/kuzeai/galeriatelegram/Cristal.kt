@@ -31,7 +31,7 @@ import com.kyant.backdrop.effects.vibrancy
  * Cristal líquido (como en Jikai): desenfoca y curva lo que hay detrás, con un borde de brillo.
  * Completo desde Android 13. El [fondo] nunca debe contener al propio cristal (siempre es su hermano).
  */
-internal fun Modifier.cristal(fondo: Backdrop, tinte: Color, forma: Shape = CircleShape): Modifier = drawBackdrop(
+internal fun Modifier.cristal(fondo: Backdrop, tinte: Color = Color.Black.copy(alpha = 0.25f), forma: Shape = CircleShape): Modifier = drawBackdrop(
     backdrop = fondo,
     shape = { forma },
     effects = {
@@ -39,11 +39,8 @@ internal fun Modifier.cristal(fondo: Backdrop, tinte: Color, forma: Shape = Circ
         blur(3.dp.toPx())
         lens(8.dp.toPx(), 16.dp.toPx())
     },
-    onDrawSurface = { drawRect(tinte) }
-).border(
-    0.7.dp,
-    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.35f))),
-    forma
+    // Igual que Jikai: siempre negro al 25 %
+    onDrawSurface = { drawRect(Color.Black.copy(alpha = 0.25f)) }
 )
 
 /** Fondo de cristal de la pantalla actual (null = efecto apagado o sin fondo grabado). */

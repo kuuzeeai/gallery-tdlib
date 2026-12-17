@@ -312,7 +312,7 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
 private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 32.4.dp, fondo: com.kyant.backdrop.Backdrop? = null) {
     Box(
         modifier.size(lado).then(
-            if (fondo != null) Modifier.cristal(fondo, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), MaterialShapes.Cookie9Sided.toShape())
+            if (fondo != null) Modifier.cristal(fondo, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), CircleShape)
             else Modifier.background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape())
         ),
         contentAlignment = Alignment.Center
