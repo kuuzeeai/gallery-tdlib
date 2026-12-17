@@ -422,7 +422,7 @@ private fun Celda(
             Icon(
                 painterResource(R.drawable.ic_corazon_lleno), null,
                 Modifier.align(Alignment.TopEnd).padding(8.dp).size(20.dp),
-                tint = Color.White
+                tint = Color(0xFFE53935)
             )
         }
         if (insignia != null) {

@@ -128,7 +128,7 @@ private fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> 
         color = fondo,
         contentColor = contenido,
         modifier = Modifier.animateContentSize(
-            spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)
+            spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
         )
     ) {
         Row(
