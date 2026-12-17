@@ -70,6 +70,7 @@
     <string name="s_empty_album">"Álbum vacío"</string>
     <string name="s_delete_album2">"Eliminar álbum"</string>
     <string name="s_add_to_album">"Agregar al álbum"</string>
+    <string name="s_cast_to_tv">"Transmitir a TV"</string>
     <string name="s_create_album">"Crear álbum"</string>
     <string name="s_create">"Crear"</string>
     <string name="s_storage">"Espacio"</string>
