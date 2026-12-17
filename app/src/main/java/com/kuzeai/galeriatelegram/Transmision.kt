@@ -13,6 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.mediarouter.media.MediaRouter
 import android.widget.Toast
 import com.google.android.gms.cast.CastMediaControlIntent
@@ -70,7 +73,7 @@ internal object Tv {
 
     /** Mientras se transmite: Wi-Fi y CPU despiertos aunque se apague la pantalla. */
     @Synchronized
-    private fun mantener(app: Context) {
+    internal fun mantener(app: Context) {
         try {
             if (wifi == null) {
                 val wm = app.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
@@ -86,7 +89,7 @@ internal object Tv {
     }
 
     @Synchronized
-    private fun soltar() {
+    internal fun soltar() {
         try { if (wifi?.isHeld == true) wifi?.release() } catch (_: Exception) { }
         try { if (cpu?.isHeld == true) cpu?.release() } catch (_: Exception) { }
     }
@@ -123,7 +126,7 @@ internal object Tv {
                     Toast.makeText(app, "No se pudo conectar a la TV (código $e)", Toast.LENGTH_LONG).show()
                 }
                 override fun onSessionEnding(s: CastSession) { log("sesion terminando") }
-                override fun onSessionEnded(s: CastSession, e: Int) { log("sesion terminada, codigo $e"); soltar() }
+                override fun onSessionEnded(s: CastSession, e: Int) { log("sesion terminada, codigo $e"); if (Dlna.actual == null) soltar() }
                 override fun onSessionResuming(s: CastSession, id: String) { log("sesion reanudando") }
                 override fun onSessionResumeFailed(s: CastSession, e: Int) { log("sesion fallo al reanudar, codigo $e") }
                 override fun onSessionSuspended(s: CastSession, r: Int) { log("sesion suspendida, razon $r") }
@@ -220,7 +223,7 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
         onDismissRequest = alCerrar,
         title = { Text("Transmitir a TV") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 val rc = conectada?.remoteMediaClient
                 if (rc != null && conectada.isConnected) {
                     Row {
@@ -233,6 +236,7 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
                 else if (rutas.isEmpty()) Text("Buscando TVs en tu Wi-Fi…")
                 else rutas.forEach { r ->
                     TextButton(onClick = {
+                        if (Dlna.actual != null) Dlna.mando("detener")
                         Tv.pendiente = item
                         Tv.pendienteMs = (video?.currentPosition ?: 0).toLong()
                         try { video?.pause() } catch (_: Exception) { }
@@ -247,6 +251,7 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
                         alCerrar()
                     }) { Text(r.name) }
                 }
+                SeccionDlna(item, video, alCerrar)
             }
         },
         confirmButton = {

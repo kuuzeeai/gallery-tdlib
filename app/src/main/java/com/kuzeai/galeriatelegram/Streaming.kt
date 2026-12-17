@@ -172,7 +172,7 @@ object Streaming {
                 }
                 val cab = StringBuilder()
                 cab.append(if (parcial) "HTTP/1.1 206 Partial Content\r\n" else "HTTP/1.1 200 OK\r\n")
-                cab.append("Content-Type: video/mp4\r\nAccept-Ranges: bytes\r\n")
+                cab.append("Content-Type: video/mp4\r\nAccept-Ranges: bytes\r\ntransferMode.dlna.org: Streaming\r\ncontentFeatures.dlna.org: DLNA.ORG_OP=01;DLNA.ORG_CI=0\r\n")
                 if (parcial) cab.append("Content-Range: bytes $ini-$fin/$total\r\n")
                 cab.append("Content-Length: ${fin - ini + 1}\r\nConnection: close\r\n\r\n")
                 salida.write(cab.toString().toByteArray(Charsets.ISO_8859_1))

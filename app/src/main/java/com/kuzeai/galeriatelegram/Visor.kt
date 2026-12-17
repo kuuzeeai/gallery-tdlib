@@ -482,6 +482,8 @@ private fun VisorInterno(
     val vistos = remember { HashSet<Int>() }
     val automatica = remember { Reproduccion.automatica(ctx) }
     var yaInicio by remember(actual.id) { mutableStateOf(false) }
+    var pulso by remember(actual.id) { mutableIntStateOf(0) }
+    var pulsoPausa by remember(actual.id) { mutableStateOf(false) }
     LaunchedEffect(actual.id, reproduciendo) { if (reproduciendo) yaInicio = true }
 
     // Mantener pulsado: reproducir a 2x mientras se sostiene
@@ -704,6 +706,16 @@ private fun VisorInterno(
             contentAlignment = Alignment.Center
         ) {
             CorazonGrande(corazon, Modifier.align(Alignment.Center).zIndex(5f))
+            if (actual.esVideo) {
+                PulsoVideo(pulso, pulsoPausa, Modifier.align(Alignment.Center).zIndex(5f))
+                if (video != null && yaInicio && !reproduciendo && !verTv && Dlna.actual == null && Tv.sesion(ctx) == null) {
+                    Icon(
+                        painterResource(R.drawable.ic_play), null,
+                        Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp).size(20.dp).zIndex(5f),
+                        tint = Color.White.copy(alpha = 0.7f)
+                    )
+                }
+            }
             val pagina: @Composable (Int) -> Unit = { p ->
                 val x = lista.getOrNull(p)
                 if (x != null) {
@@ -720,10 +732,10 @@ private fun VisorInterno(
                         alDobleToqueVideo = {
                             val v = video
                             if (v != null) {
-                                if (reproduciendo) { v.pause(); reproduciendo = false }
+                                if (reproduciendo) { v.pause(); reproduciendo = false; pulsoPausa = true; pulso++ }
                                 else {
                                     if (duracion > 0 && posicion >= duracion - 300) v.seekTo(0)
-                                    v.start(); reproduciendo = true
+                                    v.start(); reproduciendo = true; pulsoPausa = false; pulso++
                                 }
                             }
                         },
@@ -918,10 +930,10 @@ private fun VisorInterno(
                                 IconButton(onClick = {
                                     val v = video
                                     if (v != null) {
-                                        if (reproduciendo) { v.pause(); reproduciendo = false }
+                                        if (reproduciendo) { v.pause(); reproduciendo = false; pulsoPausa = true; pulso++ }
                                         else {
                                             if (duracion > 0 && posicion >= duracion - 300) v.seekTo(0)
-                                            v.start(); reproduciendo = true
+                                            v.start(); reproduciendo = true; pulsoPausa = false; pulso++
                                         }
                                     }
                                 }, modifier = Modifier.size(40.dp)) {
