@@ -114,13 +114,28 @@ object Papelera {
         val c = TelegramAuth.cliente ?: return emptySet()
         val canal = prefs(ctx).getLong("canal_id", 0L)
         if (canal == 0L) return emptySet()
+        val pedidos = ids.toSet()
+        // Videos partidos: se borran también los mensajes de los demás trozos
+        var todos = pedidos
+        var cargado = false
+        for (id in pedidos) {
+            if (id in MensajesPartes.porPrimero) continue
+            val m = c.getMessage(chatId = canal, messageId = id)
+            val cont = (m as? TdlResult.Success)?.result?.content
+            val esParte = cont is dev.g000sha256.tdl.dto.MessageDocument && LEYENDA_PARTE.matchEntire(cont.caption.text.trim()) != null
+            if (esParte && !cargado) {
+                cargado = true
+                try { cargarItems(canal, c) } catch (_: Exception) {}
+            }
+        }
+        todos = pedidos.flatMap { MensajesPartes.porPrimero[it] ?: listOf(it) }.toSet()
         val borrados = HashSet<Long>()
-        for (grupo in ids.toList().chunked(100)) {
+        for (grupo in todos.toList().chunked(100)) {
             val r = c.deleteMessages(chatId = canal, messageIds = grupo.toLongArray(), revoke = true)
             if (r !is TdlResult.Success) break
             borrados.addAll(grupo)
         }
-        return borrados
+        return pedidos.filter { id -> (MensajesPartes.porPrimero[id] ?: listOf(id)).all { it in borrados } }.toSet()
     }
 }
 

@@ -122,6 +122,11 @@ class ItemGaleria(
 /** Un trozo de un video partido: archivo de Telegram y su peso. */
 class Parte(val archivoId: Int, val tam: Long)
 
+/** Mensajes de todos los trozos de cada video partido, por id del mensaje del trozo 1 (para borrarlos juntos). */
+internal object MensajesPartes {
+    val porPrimero = java.util.concurrent.ConcurrentHashMap<Long, List<Long>>()
+}
+
 private class TrozoMsg(
     val n: Int, val de: Int, val msgId: Long, val fileId: Int, val tam: Long, val fecha: Int,
     val miniId: Int?, val mini: ByteArray?, val vertical: Boolean?, val nombre: String, val total: Long
@@ -201,6 +206,7 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
         val ord = ps.sortedBy { it.n }
         if (ord.map { it.n } != (1..ord[0].de).toList()) continue
         val p1 = ord[0]
+        MensajesPartes.porPrimero[p1.msgId] = ord.map { it.msgId }
         lista.add(
             ItemGaleria(
                 p1.msgId, p1.nombre, true, p1.miniId, p1.fileId, p1.fecha, p1.mini, p1.vertical,
