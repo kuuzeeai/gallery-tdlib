@@ -41,7 +41,10 @@ internal suspend fun copiarPartes(
         } finally {
             colector.cancel()
         }
-        if (ruta == null) return@coroutineScope false
+        if (ruta == null) {
+            partes.forEach { Limpieza.borrarSeguro(c, it.archivoId) }
+            return@coroutineScope false
+        }
         var copiado = 0L
         java.io.File(ruta).inputStream().use { ent ->
             while (true) {

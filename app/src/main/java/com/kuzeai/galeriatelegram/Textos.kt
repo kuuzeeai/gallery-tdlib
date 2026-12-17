@@ -9,6 +9,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         contexto = this
+        Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()
     }
 
     companion object {

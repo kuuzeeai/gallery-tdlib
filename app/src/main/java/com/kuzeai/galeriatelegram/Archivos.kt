@@ -127,6 +127,7 @@ internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance:
             FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", destino)
         }
     } catch (e: Exception) {
+        try { File(ctx.cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {}
         Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_file) + (if (ps != null) " (" + (e.message ?: e.javaClass.simpleName) + ")" else ""), Toast.LENGTH_LONG).show()
         return
     }
