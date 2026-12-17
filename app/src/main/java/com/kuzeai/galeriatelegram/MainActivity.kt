@@ -1,6 +1,5 @@
 package com.kuzeai.galeriatelegram
 
-import com.kyant.backdrop.backdrops.layerBackdrop
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -345,13 +344,6 @@ fun Pantalla() {
     ) { _ ->
         Box(Modifier.fillMaxSize().fondoVivo()) {
             if (estado is TelegramAuth.Estado.Listo) {
-                val cristal = Apariencia.cristal(ctx)
-                val fondoCristal = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
-                Box(
-                    Modifier.fillMaxSize().then(
-                        if (cristal) Modifier.layerBackdrop(fondoCristal).fondoVivo() else Modifier
-                    )
-                ) {
                 CapaPestana(!verAjustes && pestana == 0, progresoAtras) {
                     Galeria(
                         modifier = Modifier.fillMaxSize(),
@@ -415,15 +407,13 @@ fun Pantalla() {
                         alAbrir = { ajusteAbierto = it }
                     )
                 }
-                }
                 BarraInferior(
                     seleccion = if (verAjustes) -1 else if (pestana == 2) 1 else pestana,
                     mostrarBusqueda = pestana == 0 && !verAjustes,
                     busquedaActiva = busqueda,
                     alElegir = { busqueda = false; verAjustes = false; pestana = it },
                     alBuscar = { busqueda = !busqueda },
-                    modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f),
-                    fondoCristal = if (cristal) fondoCristal else null
+                    modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f)
                 )
                 Crece(verPrivada, Modifier.zIndex(3f)) {
                     PantallaPrivada(

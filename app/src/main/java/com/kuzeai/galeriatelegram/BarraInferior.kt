@@ -2,7 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -17,7 +16,6 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -47,8 +45,7 @@ fun BarraInferior(
     busquedaActiva: Boolean,
     alElegir: (Int) -> Unit,
     alBuscar: () -> Unit,
-    modifier: Modifier = Modifier,
-    fondoCristal: com.kyant.backdrop.Backdrop? = null
+    modifier: Modifier = Modifier
 ) {
     if (Apariencia.seleccionando > 0) return
     Row(
@@ -61,19 +58,17 @@ fun BarraInferior(
     ) {
         Surface(
             shape = CircleShape,
-            color = if (fondoCristal != null) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = if (fondoCristal != null) 0.dp else 6.dp,
-            tonalElevation = 3.dp,
-            modifier = if (fondoCristal != null)
-                Modifier.cristal(fondoCristal, MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)) else Modifier
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 6.dp,
+            tonalElevation = 3.dp
         ) {
             Row(
                 modifier = Modifier.padding(6.84.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.42.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Pestana(R.drawable.ic_galeria, txt(R.string.s_gallery), seleccion == 0, fondoCristal != null) { alElegir(0) }
-                Pestana(R.drawable.ic_album, txt(R.string.s_albums), seleccion == 1, fondoCristal != null) { alElegir(1) }
+                Pestana(R.drawable.ic_galeria, txt(R.string.s_gallery), seleccion == 0) { alElegir(0) }
+                Pestana(R.drawable.ic_album, txt(R.string.s_albums), seleccion == 1) { alElegir(1) }
                 // Favoritos ya no está en la barra: se entra desde Álbumes
             }
         }
@@ -93,17 +88,12 @@ fun BarraInferior(
             Surface(
                 onClick = alBuscar,
                 shape = CircleShape,
-                color = if (fondoCristal != null) Color.Transparent else fondo,
-                contentColor = if (fondoCristal != null) Color.White else tinta,
-                shadowElevation = if (fondoCristal != null) 0.dp else 6.dp,
-                modifier = Modifier.size(54.72.dp).then(
-                    if (fondoCristal != null) Modifier.cristal(fondoCristal, fondo.copy(alpha = 0.55f)) else Modifier
-                )
+                color = fondo,
+                contentColor = tinta,
+                shadowElevation = 6.dp,
+                modifier = Modifier.size(54.72.dp)
             ) {
-                Box(
-                    Modifier.fillMaxSize().background(if (fondoCristal != null && busquedaActiva) Color.White.copy(alpha = 0.28f) else Color.Transparent),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painterResource(R.drawable.ic_buscar),
                         contentDescription = txt(R.string.s_search),
@@ -116,20 +106,18 @@ fun BarraInferior(
 }
 
 @Composable
-private fun Pestana(icono: Int, texto: String, elegida: Boolean, vidrio: Boolean, alTocar: () -> Unit) {
+private fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> Unit) {
     val animacion = spring<Color>(
         dampingRatio = Spring.DampingRatioMediumBouncy,
         stiffness = Spring.StiffnessMediumLow
     )
     val fondo by animateColorAsState(
-        targetValue = if (vidrio) (if (elegida) Color.White.copy(alpha = 0.28f) else Color.Transparent)
-        else if (elegida) MaterialTheme.colorScheme.primary else Color.Transparent,
+        targetValue = if (elegida) MaterialTheme.colorScheme.primary else Color.Transparent,
         animationSpec = animacion,
         label = "fondoPestana"
     )
     val contenido by animateColorAsState(
-        targetValue = if (vidrio) Color.White
-        else if (elegida) MaterialTheme.colorScheme.onPrimary
+        targetValue = if (elegida) MaterialTheme.colorScheme.onPrimary
         else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = animacion,
         label = "contenidoPestana"

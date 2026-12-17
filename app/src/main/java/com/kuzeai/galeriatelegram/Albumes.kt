@@ -2,7 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -127,8 +126,7 @@ private fun ListaAlbumes(
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
 
-    ConFondoCristal(modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -172,7 +170,6 @@ private fun ListaAlbumes(
             }
         }
     }
-    }
     if (creando) {
         DialogoApp(
             onDismissRequest = { creando = false },
@@ -203,8 +200,6 @@ private fun TarjetaAlbum(
     portada: ItemGaleria?,
     alTocar: () -> Unit
 ) {
-    val cristal = Apariencia.cristal(androidx.compose.ui.platform.LocalContext.current)
-    val fondoPortada = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
     Column(Modifier.fillMaxWidth()) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
@@ -213,7 +208,6 @@ private fun TarjetaAlbum(
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = alTocar)
         ) {
-            Box(Modifier.fillMaxSize().then(if (cristal) Modifier.layerBackdrop(fondoPortada) else Modifier)) {
             if (portada != null) {
                 Miniatura(portada, 480, true, Modifier.fillMaxSize())
             } else Column(Modifier.fillMaxSize()) {
@@ -231,17 +225,6 @@ private fun TarjetaAlbum(
                     }
                 }
             }
-            }
-            if (cristal) {
-                Text(
-                    textoCantidad(fotos.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = androidx.compose.ui.graphics.Color.White,
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(10.dp)
-                        .cristal(fondoPortada, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.25f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
         }
         Text(
             nombre,
@@ -250,7 +233,7 @@ private fun TarjetaAlbum(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 4.dp, top = 8.dp)
         )
-        if (!cristal) Text(
+        Text(
             textoCantidad(fotos.size),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,8 +248,8 @@ private fun BurbujaColeccion(icono: Int, texto: String, modifier: Modifier, alTo
     Surface(
         onClick = alTocar,
         shape = CircleShape,
-        color = colorCristal(MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = modifier.height(52.dp).cristalSiActivo(CircleShape, MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f))
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.height(52.dp)
     ) {
         Box(Modifier.fillMaxSize()) {
             Icon(
@@ -292,8 +275,7 @@ private fun TarjetaCrear(alTocar: () -> Unit) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
                 .clip(RoundedCornerShape(28.dp))
-                .cristalSiActivo(RoundedCornerShape(28.dp), MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f))
-                .background(colorCristal(MaterialTheme.colorScheme.surfaceContainerHigh))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = alTocar),
             contentAlignment = Alignment.Center
         ) {
@@ -344,8 +326,7 @@ private fun DetalleAlbum(
         elementos?.filter { it.id in ids } ?: emptyList()
     }
 
-    ConFondoCristal(modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -363,8 +344,7 @@ private fun DetalleAlbum(
             navigationIcon = {
                 FilledTonalIconButton(
                     onClick = atras,
-                    modifier = Modifier.padding(start = 8.dp).size(52.dp).cristalSiActivo(CircleShape),
-                    colors = colorBotonCristal()
+                    modifier = Modifier.padding(start = 8.dp).size(52.dp)
                 ) {
                     Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
@@ -410,7 +390,6 @@ private fun DetalleAlbum(
                 ) { navegables = lista; abierto = it }
             }
         }
-    }
     }
 
     if (dialogo == 1) {

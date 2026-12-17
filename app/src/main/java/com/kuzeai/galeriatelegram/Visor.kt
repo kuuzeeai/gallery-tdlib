@@ -46,7 +46,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.pager.HorizontalPager
-import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -454,8 +453,6 @@ private fun VisorInterno(
     val ctx = LocalContext.current
     val horizontal = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val tactiles = remember { Reproduccion.tactiles(ctx) }
-    val fondoVisor = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
-    val fondoV: com.kyant.backdrop.Backdrop? = if (Apariencia.cristal(ctx)) fondoVisor else null
     val alcance = rememberCoroutineScope()
     val inicial = remember { lista.indexOfFirst { it.id == item.id }.coerceAtLeast(0) }
     val pager = rememberPagerState(initialPage = inicial) { lista.size }
@@ -757,7 +754,7 @@ private fun VisorInterno(
             if (reels) {
                 VerticalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxSize().then(if (fondoV != null) Modifier.layerBackdrop(fondoVisor) else Modifier),
+                    modifier = Modifier.fillMaxSize(),
                     beyondViewportPageCount = 1,
                     userScrollEnabled = !zoomActivo,
                     key = { lista.getOrNull(it)?.id ?: it }
@@ -765,7 +762,7 @@ private fun VisorInterno(
             } else {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxSize().then(if (fondoV != null) Modifier.layerBackdrop(fondoVisor) else Modifier),
+                    modifier = Modifier.fillMaxSize(),
                     beyondViewportPageCount = 1,
                     userScrollEnabled = !zoomActivo,
                     key = { lista.getOrNull(it)?.id ?: it }
@@ -813,19 +810,12 @@ private fun VisorInterno(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilledTonalIconButton(
-                        onClick = salir,
-                        modifier = Modifier.size(56.dp).then(if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) else Modifier),
-                        colors = if (fondoV != null) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = Color.Transparent, contentColor = Color.White)
-                        else androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors()
-                    ) {
+                    FilledTonalIconButton(onClick = salir, modifier = Modifier.size(56.dp)) {
                         Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Surface(
                         shape = CircleShape,
-                        color = if (fondoV != null) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = if (fondoV != null) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) else Modifier
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Row(
                             Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
@@ -907,10 +897,8 @@ private fun VisorInterno(
                     if (!tactiles && actual.esVideo && video != null) {
                         Surface(
                             shape = CircleShape,
-                            color = if (fondoV != null) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = if (fondoV != null) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
-                                .then(if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) else Modifier)
                         ) {
                             Row(
                                 Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -959,10 +947,8 @@ private fun VisorInterno(
                     if (!horizontal) {
                     Surface(
                         shape = RoundedCornerShape(36.dp),
-                        color = if (fondoV != null) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = if (fondoV != null) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
-                            .then(if (fondoV != null) Modifier.cristal(fondoV, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f), RoundedCornerShape(36.dp)) else Modifier)
                     ) {
                         val esFavorito = actual.id in favoritos
                         Row(

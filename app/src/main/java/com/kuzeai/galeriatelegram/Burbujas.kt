@@ -215,14 +215,13 @@ private fun Burbuja(datos: DatosBurbuja, activo: Boolean, ancha: Boolean, alToca
         onClick = { OrigenToque.ultimo = centro; alTocar() },
         interactionSource = fuente,
         shape = CircleShape,
-        color = colorCristal(if (activo) MaterialTheme.colorScheme.surfaceContainerHighest
-        else MaterialTheme.colorScheme.surfaceContainerHigh),
+        color = if (activo) MaterialTheme.colorScheme.surfaceContainerHighest
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (activo) 8.dp else 0.dp,
         modifier = Modifier
             .onGloballyPositioned { centro = it.boundsInWindow().center }
             .graphicsLayer { scaleX = hundida; scaleY = hundida }
             .fillMaxSize()
-            .cristalSiActivo(CircleShape, MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (activo) 0.6f else 0.4f))
     ) {
         Box(Modifier.fillMaxSize()) {
             if (ancha) {

@@ -492,6 +492,4 @@
     <string name="s_time_left_0">"about %1$s left"</string>
     <string name="s_video_diag">"Video diagnosis"</string>
     <string name="s_copy_diag">"Copy"</string>
-    <string name="s_glass">"Glass effect"</string>
-    <string name="s_glass_desc">"Bottom bar and album covers. Full effect on Android 13 or newer."</string>
 </resources>

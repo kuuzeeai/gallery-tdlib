@@ -2,8 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import androidx.compose.runtime.CompositionLocalProvider
-import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -54,12 +52,7 @@ fun Ajustes(
     alAbrir: (String) -> Unit = {}
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val cristalA = Apariencia.cristal(androidx.compose.ui.platform.LocalContext.current)
-    val fondoA = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
-    Box(modifier.fillMaxSize()) {
-        if (cristalA) Box(Modifier.matchParentSize().layerBackdrop(fondoA).fondoVivo())
-        CompositionLocalProvider(LocalFondoCristal provides (if (cristalA) fondoA else null)) {
-    Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -69,8 +62,7 @@ fun Ajustes(
             navigationIcon = {
                 FilledTonalIconButton(
                     onClick = alVolver,
-                    modifier = Modifier.padding(start = 8.dp).size(52.dp).cristalSiActivo(androidx.compose.foundation.shape.CircleShape),
-                    colors = colorBotonCristal()
+                    modifier = Modifier.padding(start = 8.dp).size(52.dp)
                 ) {
                     Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
@@ -78,8 +70,7 @@ fun Ajustes(
             actions = {
                 FilledTonalIconButton(
                     onClick = { alAbrir("acerca") },
-                    modifier = Modifier.padding(end = 8.dp).size(52.dp).cristalSiActivo(androidx.compose.foundation.shape.CircleShape),
-                    colors = colorBotonCristal()
+                    modifier = Modifier.padding(end = 8.dp).size(52.dp)
                 ) {
                     Icon(painterResource(R.drawable.ic_info), contentDescription = txt(R.string.s_about))
                 }
@@ -104,8 +95,6 @@ fun Ajustes(
                 MaterialShapes.Sunny.toShape()) { alAbrir("apariencia") }
             FilaAbrir(txt(R.string.s_playback), txt(R.string.s_video_and_viewer_gestures), R.drawable.ic_play,
                 MaterialShapes.Cookie12Sided.toShape()) { alAbrir("reproduccion") }
-        }
-    }
         }
     }
 }
@@ -175,9 +164,9 @@ private fun TarjetaAjuste(
     val giro by animateFloatAsState(if (abierto) 90f else -90f, label = "flechaTarjeta")
     Surface(
         shape = RoundedCornerShape(32.dp),
-        color = if (tonoFuerte) c.primaryContainer else colorCristal(c.surfaceContainerHigh),
+        color = if (tonoFuerte) c.primaryContainer else c.surfaceContainerHigh,
         contentColor = if (tonoFuerte) c.onPrimaryContainer else c.onSurface,
-        modifier = Modifier.fillMaxWidth().then(if (tonoFuerte) Modifier else Modifier.cristalSiActivo(RoundedCornerShape(32.dp), c.surfaceContainerHigh.copy(alpha = 0.4f)))
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -239,8 +228,8 @@ private fun FilaAbrir(titulo: String, resumen: String, icono: Int, forma: Shape,
     Surface(
         onClick = alTocar,
         shape = RoundedCornerShape(32.dp),
-        color = colorCristal(c.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth().registraToque().cristalSiActivo(RoundedCornerShape(32.dp), c.surfaceContainerHigh.copy(alpha = 0.4f))
+        color = c.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().registraToque()
     ) {
         Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).background(c.secondaryContainer, forma), contentAlignment = Alignment.Center) {

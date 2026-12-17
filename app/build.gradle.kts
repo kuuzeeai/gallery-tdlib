@@ -57,7 +57,6 @@ dependencies {
     implementation("androidx.media3:media3-effect:1.10.1")
     implementation("androidx.media3:media3-exoplayer:1.10.1")
     implementation("androidx.media3:media3-common:1.10.1")
-    implementation("io.github.kyant0:backdrop:2.0.0")
 }
 
 android {

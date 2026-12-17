@@ -2,7 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kyant.backdrop.backdrops.layerBackdrop
 import android.content.Context
 import android.os.Build
 import android.widget.Toast
@@ -79,10 +78,7 @@ internal fun CuadriculaSeleccionable(
     val ids = remember(elegidos) { elegidos.map { it.id }.toSet() }
     BackHandler(enabled = ids.isNotEmpty()) { marcados = emptySet() }
 
-    val cristalS = Apariencia.cristal(LocalContext.current)
-    val fondoS = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().then(if (cristalS) Modifier.layerBackdrop(fondoS) else Modifier)) {
         Cuadricula(
             lista = lista,
             estado = estado,
@@ -98,7 +94,6 @@ internal fun CuadriculaSeleccionable(
             },
             alTocar = alTocar
         )
-        }
         if (ids.isNotEmpty()) {
             DisposableEffect(Unit) {
                 Apariencia.seleccionando++
@@ -106,7 +101,6 @@ internal fun CuadriculaSeleccionable(
             }
             BarraSeleccion(
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding(),
-                fondoCristal = if (cristalS) fondoS else null,
                 elegidos = elegidos,
                 elementos = elementos,
                 alCargar = alCargar,
@@ -125,7 +119,6 @@ internal fun CuadriculaSeleccionable(
 @Composable
 private fun BarraSeleccion(
     modifier: Modifier,
-    fondoCristal: com.kyant.backdrop.Backdrop? = null,
     elegidos: List<ItemGaleria>,
     elementos: List<ItemGaleria>?,
     alCargar: (List<ItemGaleria>) -> Unit,
@@ -205,12 +198,10 @@ private fun BarraSeleccion(
     }
 
     Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .then(if (fondoCristal != null) Modifier.cristal(fondoCristal, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f), RoundedCornerShape(36.dp)) else Modifier),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         shape = RoundedCornerShape(36.dp),
-        color = if (fondoCristal != null) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (fondoCristal != null) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
-        shadowElevation = if (fondoCristal != null) 0.dp else 6.dp
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shadowElevation = 6.dp
     ) {
         Row(
             Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
