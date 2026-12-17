@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import android.app.Activity
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.content.ClipData
@@ -116,6 +118,7 @@ internal fun Cuadricula(
     cabecera: (@Composable () -> Unit)? = null,
     seleccion: Set<Long> = emptySet(),
     alSeleccionar: ((ItemGaleria) -> Unit)? = null,
+    alMantenerDia: ((List<ItemGaleria>) -> Unit)? = null,
     alTocar: (ItemGaleria) -> Unit
 ) {
     val grupos = remember(lista) { agruparPorDia(lista) }
@@ -158,7 +161,7 @@ internal fun Cuadricula(
                 stickyHeader(key = "dia-${g.dia.toEpochDay()}") {
                     Row(
                         Modifier.fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
+                            .padding(start = 10.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -166,7 +169,12 @@ internal fun Cuadricula(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             modifier = Modifier
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                                .then(
+                                    if (alMantenerDia == null) Modifier
+                                    else Modifier.combinedClickable(onClick = {}, onLongClick = { alMantenerDia(g.items) })
+                                )
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         )
                         Spacer(Modifier.weight(1f))

@@ -88,6 +88,10 @@ internal fun CuadriculaSeleccionable(
             cabecera = cabecera,
             seleccion = ids,
             alSeleccionar = { x -> marcados = if (x.id in marcados) marcados - x.id else marcados + x.id },
+            alMantenerDia = { dia ->
+                val delDia = dia.map { it.id }.toSet()
+                marcados = if (marcados.containsAll(delDia)) marcados - delDia else marcados + delDia
+            },
             alTocar = alTocar
         )
         if (ids.isNotEmpty()) {

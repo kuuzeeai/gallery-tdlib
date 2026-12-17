@@ -129,6 +129,7 @@ private fun crearVistaGif(ctx: Context, ruta: String): ImageView = ImageView(ctx
 private fun PaginaVisor(
     item: ItemGaleria,
     activa: Boolean,
+    tapado: Boolean,
     alToque: () -> Unit,
     alZoom: (Boolean) -> Unit,
     fijarVideo: (VideoView?) -> Unit,
@@ -197,7 +198,7 @@ private fun PaginaVisor(
             // Los videos pequeños se bajan enteros: por tramos los muy cortos fallan
             val info = c.getFile(fileId = item.archivoId) as? dev.g000sha256.tdl.TdlResult.Success
             val peso = info?.let { maxOf(it.result.size, it.result.expectedSize) } ?: 0L
-            val porTramos = if (peso in 1L..8_000_000L) null else Streaming.url(c, item.archivoId)
+            val porTramos = if (peso in 1L..1_000_000L) null else Streaming.url(c, item.archivoId)
             val r = porTramos ?: bajarArchivo(c, item.archivoId) { avance = it }
             if (r == null) fallo = true else ruta = r
         }
@@ -241,7 +242,7 @@ private fun PaginaVisor(
                         onRelease = { (it.drawable as? AnimatedImageDrawable)?.stop() }
                     )
                 }
-            } else if (item.esVideo && activa && r != null) {
+            } else if (item.esVideo && activa && !tapado && r != null) {
                 key(item.id) {
                     AndroidView(
                         modifier = Modifier.fillMaxSize(),
@@ -691,6 +692,7 @@ private fun VisorInterno(
                     PaginaVisor(
                         item = x,
                         activa = p == pager.settledPage,
+                        tapado = editando != null,
                         alToque = { controles = !controles },
                         alZoom = { zoomActivo = it },
                         fijarVideo = { video = it },

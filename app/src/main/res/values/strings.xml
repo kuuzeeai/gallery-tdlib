@@ -488,4 +488,5 @@
     <string name="s_both_screens">"Both"</string>
     <string name="s_wallpaper_set">"Wallpaper set"</string>
     <string name="s_choose_files">"Choose files to upload"</string>
+    <string name="s_remaining_0">"%1$d left"</string>
 </resources>

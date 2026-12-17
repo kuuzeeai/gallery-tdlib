@@ -36,18 +36,7 @@ class ServicioSubida : Service() {
         Subidor.iniciar(this, Int.MAX_VALUE)
         if (vigilante?.isActive != true) {
             vigilante = scope.launch {
-                val actualizar = launch {
-                    Subidor.progreso.collect { p ->
-                        val texto = if (p.total > 0) {
-                            txt(R.string.s_uploaded_0_of_1, p.subidos, p.total)
-                        } else {
-                            p.mensaje ?: txt(R.string.s_preparing)
-                        }
-                        notificar(construir(texto, p.total, p.subidos, true))
-                    }
-                }
                 Subidor.esperar()
-                actualizar.cancel()
                 val fin = Subidor.progreso.value
                 notificar(construir(fin.mensaje ?: txt(R.string.s_finished), 0, 0, false))
                 stopForeground(STOP_FOREGROUND_DETACH)
