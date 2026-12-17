@@ -290,6 +290,8 @@ object Subidor {
         if (carpeta.usableSpace < TROZO + 100_000_000L) return "Sin espacio para partir el video (hacen falta ~2 GB libres)"
         val grupo = "${a.id}-$tam"
         val buf = ByteArray(1 shl 20)
+        val portada = Portada.crear(a.ruta)
+        try {
         RandomAccessFile(origen, "r").use { raf ->
             for (i in 1..n) {
                 currentCoroutineContext().ensureActive()
@@ -306,7 +308,7 @@ object Subidor {
                     }
                     progreso.update { it.copy(actual = "${a.nombre} ($i/$n)") }
                     rutaActual = tmp.path
-                    val fallo = enviarCon(c, canal, a.copy(ruta = tmp.path, nombre = tmp.name), null,
+                    val fallo = enviarCon(c, canal, a.copy(ruta = tmp.path, nombre = tmp.name), if (i == 1) portada else null,
                         "#parte g=$grupo n=$i/$n nombre=${a.nombre} tam=$tam")
                     bytesHechos += tmp.length()
                     if (fallo != null) return fallo
@@ -314,6 +316,9 @@ object Subidor {
                     tmp.delete()
                 }
             }
+        }
+        } finally {
+            portada?.archivo?.delete()
         }
         return null
     }

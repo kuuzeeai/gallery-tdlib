@@ -41,6 +41,23 @@ object Streaming {
         alcanceLimpieza.launch { turno.withLock { Limpieza.borrarSeguro(c, fileId) } }
     }
 
+    private val virtuales = ConcurrentHashMap<Int, List<Parte>>()
+
+    fun liberar(item: ItemGaleria) {
+        val ps = item.partes
+        if (ps == null) { liberar(item.archivoId); return }
+        virtuales.remove(item.archivoId)
+        ps.forEach { liberar(it.archivoId) }
+    }
+
+    /** Video partido en trozos: se sirve como un solo archivo (el id del primer trozo es la clave). */
+    suspend fun urlPartes(c: TdlClient, id: Int, partes: List<Parte>): String? {
+        partes.forEach { tamanos[it.archivoId] = it.tam; acumulado[it.archivoId] = 0L }
+        virtuales[id] = partes
+        val puerto = iniciar() ?: return null
+        return "http://127.0.0.1:$puerto/$clave/$id"
+    }
+
     suspend fun url(c: TdlClient, fileId: Int): String? {
         val r = c.getFile(fileId = fileId)
         if (r !is TdlResult.Success) return null
@@ -85,7 +102,8 @@ object Streaming {
                 val ruta = primera.split(" ").getOrNull(1)?.trim('/')?.split("/") ?: return
                 if (ruta.size != 2 || ruta[0] != clave) return
                 val fileId = ruta[1].toIntOrNull() ?: return
-                val total = tamanos[fileId] ?: return
+                val partes = virtuales[fileId]
+                val total = if (partes != null) partes.sumOf { it.tam } else (tamanos[fileId] ?: return)
                 val salida = s.getOutputStream().buffered()
 
                 var ini = 0L
@@ -126,7 +144,12 @@ object Streaming {
                 var pos = ini
                 while (pos <= fin) {
                     val n = minOf(TRAMO.toLong(), fin - pos + 1).toInt()
-                    val datos = leer(c, fileId, pos, n) ?: return
+                    val datos = (if (partes == null) leer(c, fileId, pos, n) else {
+                        var inicio = 0L
+                        var p = partes[0]
+                        for (x in partes) { p = x; if (pos < inicio + x.tam) break; inicio += x.tam }
+                        leer(c, p.archivoId, pos - inicio, minOf(n.toLong(), inicio + p.tam - pos).toInt())
+                    }) ?: return
                     if (datos.isEmpty()) return
                     salida.write(datos)
                     pos += datos.size

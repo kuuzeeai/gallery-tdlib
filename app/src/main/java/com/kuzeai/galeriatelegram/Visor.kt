@@ -201,7 +201,8 @@ private fun PaginaVisor(
             if (c == null) { fallo = true; return@LaunchedEffect }
             delay(200)
             registrar(item.archivoId)
-            val r = Streaming.url(c, item.archivoId) ?: bajarArchivo(c, item.archivoId) { avance = it }
+            val r = if (item.partes != null) Streaming.urlPartes(c, item.archivoId, item.partes)
+            else Streaming.url(c, item.archivoId) ?: bajarArchivo(c, item.archivoId) { avance = it }
             if (r == null) fallo = true else ruta = r
         }
     }
@@ -211,11 +212,11 @@ private fun PaginaVisor(
         if (item.esVideo && !activa && ruta != null) {
             ruta = null
             avance = -1f
-            Streaming.liberar(item.archivoId)
+            Streaming.liberar(item)
         }
     }
     DisposableEffect(item.id) {
-        onDispose { if (item.esVideo) Streaming.liberar(item.archivoId) }
+        onDispose { if (item.esVideo) Streaming.liberar(item) }
     }
     LaunchedEffect(activa) {
         if (!activa) { escala = 1f; desp = Offset.Zero }

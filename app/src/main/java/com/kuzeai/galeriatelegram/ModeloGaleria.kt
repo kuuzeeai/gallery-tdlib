@@ -114,8 +114,20 @@ class ItemGaleria(
     /** true si la foto es vertical según su miniatura de Telegram; null si no se sabe. */
     val vertical: Boolean? = null,
     /** Peso del archivo en bytes (0 si no se sabe). */
-    val tamano: Long = 0L
+    val tamano: Long = 0L,
+    /** Video grande partido en trozos de Telegram (en orden); null si es un solo archivo. */
+    val partes: List<Parte>? = null
 )
+
+/** Un trozo de un video partido: archivo de Telegram y su peso. */
+class Parte(val archivoId: Int, val tam: Long)
+
+private class TrozoMsg(
+    val n: Int, val de: Int, val msgId: Long, val fileId: Int, val tam: Long, val fecha: Int,
+    val miniId: Int?, val mini: ByteArray?, val vertical: Boolean?, val nombre: String, val total: Long
+)
+
+private val LEYENDA_PARTE = Regex("""#parte g=(\S+) n=(\d+)/(\d+) nombre=(.*) tam=(\d+)""")
 
 private val EXT_IMG = listOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "bmp")
 
@@ -135,6 +147,7 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
     val abierto = c.getChat(chatId = canal)
     if (estricto && abierto !is TdlResult.Success) throw FalloCarga(txt(R.string.s_could_not_open_the_channel))
     val lista = ArrayList<ItemGaleria>()
+    val grupos = LinkedHashMap<String, ArrayList<TrozoMsg>>()
     var ultimo = 0L
     while (lista.size < 5000) {
         val r = c.getChatHistory(
@@ -150,6 +163,20 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
             val cont = m.content
             if (cont is MessageDocument) {
                 val d = cont.document
+                val partido = LEYENDA_PARTE.matchEntire(cont.caption.text.trim())
+                if (partido != null) {
+                    val (g, n, de, nom, tot) = partido.destructured
+                    val an0 = d.thumbnail?.width ?: d.minithumbnail?.width ?: 0
+                    val al0 = d.thumbnail?.height ?: d.minithumbnail?.height ?: 0
+                    grupos.getOrPut(g) { ArrayList() }.add(
+                        TrozoMsg(
+                            n.toInt(), de.toInt(), m.id, d.document.id, d.document.size.toLong(), m.date,
+                            d.thumbnail?.file?.id, d.minithumbnail?.data,
+                            if (an0 > 0 && al0 > 0) al0 > an0 else null, nom, tot.toLong()
+                        )
+                    )
+                    continue
+                }
                 val ext = d.fileName.substringAfterLast('.', "").lowercase()
                 val vid = d.mimeType.startsWith("video/") || ext in EXT_VID
                 val img = d.mimeType.startsWith("image/") || ext in EXT_IMG
@@ -169,6 +196,19 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
         }
         ultimo = msgs.last().id
     }
+    // Videos partidos: un solo elemento por grupo, solo si están todos los trozos
+    for (ps in grupos.values) {
+        val ord = ps.sortedBy { it.n }
+        if (ord.map { it.n } != (1..ord[0].de).toList()) continue
+        val p1 = ord[0]
+        lista.add(
+            ItemGaleria(
+                p1.msgId, p1.nombre, true, p1.miniId, p1.fileId, p1.fecha, p1.mini, p1.vertical,
+                tamano = p1.total, partes = ord.map { Parte(it.fileId, it.tam) }
+            )
+        )
+    }
+    if (grupos.isNotEmpty()) lista.sortByDescending { it.fecha }
     return lista
 }
 
