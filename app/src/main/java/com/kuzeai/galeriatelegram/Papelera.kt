@@ -119,7 +119,7 @@ object Papelera {
         var todos = pedidos
         var cargado = false
         for (id in pedidos) {
-            if (id in MensajesPartes.porPrimero) continue
+            if (MensajesPartes.porPrimero.containsKey(id)) continue
             val m = c.getMessage(chatId = canal, messageId = id)
             val cont = (m as? TdlResult.Success)?.result?.content
             val esParte = cont is dev.g000sha256.tdl.dto.MessageDocument && LEYENDA_PARTE.matchEntire(cont.caption.text.trim()) != null
