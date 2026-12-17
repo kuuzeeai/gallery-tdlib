@@ -1146,7 +1146,7 @@ private fun VisorInterno(
         if (objetivo.esVideo) EditorVideo(item = objetivo, cerrar = { editando = null }) else EditorFoto(item = objetivo, cerrar = { editando = null })
     }
 
-    if (verTv) DialogoTransmitir { verTv = false }
+    if (verTv) DialogoTransmitir(actual) { verTv = false }
     if (verInfo) {
         DialogoApp(
             onDismissRequest = { verInfo = false },

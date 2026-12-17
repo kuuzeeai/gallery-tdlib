@@ -69,6 +69,46 @@ object Streaming {
         return "http://127.0.0.1:$puerto/$clave/$fileId"
     }
 
+    @Volatile private var servidorLan: ServerSocket? = null
+
+    /** IPv4 del teléfono en la Wi-Fi (para que la TV pueda pedirle el video). */
+    private fun ipWifi(): String? = try {
+        java.net.NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && !it.isLoopback }
+            .sortedByDescending { it.name.startsWith("wlan") }
+            .flatMap { it.inetAddresses.toList() }
+            .firstOrNull { it is java.net.Inet4Address && it.isSiteLocalAddress }
+            ?.hostAddress
+    } catch (_: Exception) { null }
+
+    @Synchronized
+    private fun iniciarLan(): Int? {
+        servidorLan?.let { if (!it.isClosed) return it.localPort }
+        return try {
+            val s = ServerSocket(0, 8)
+            servidorLan = s
+            thread(isDaemon = true, name = "stream-lan") {
+                while (!s.isClosed) {
+                    val cli = try { s.accept() } catch (_: IOException) { break }
+                    thread(isDaemon = true, name = "stream-cliente-lan") { atender(cli) }
+                }
+            }
+            s.localPort
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    /** URL para la TV (Cast): el mismo video, pero servido en la Wi-Fi. La clave secreta va en la ruta. */
+    suspend fun urlTv(c: TdlClient, item: ItemGaleria): String? {
+        val ps = item.partes
+        if (ps != null) urlPartes(c, item.archivoId, ps) ?: return null
+        else url(c, item.archivoId) ?: return null
+        val ip = ipWifi() ?: return null
+        val puerto = iniciarLan() ?: return null
+        return "http://$ip:$puerto/$clave/${item.archivoId}"
+    }
+
     @Synchronized
     private fun iniciar(): Int? {
         servidor?.let { if (!it.isClosed) return it.localPort }

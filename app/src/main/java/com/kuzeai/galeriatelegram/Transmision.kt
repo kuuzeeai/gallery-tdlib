@@ -13,7 +13,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.mediarouter.media.MediaRouter
+import android.widget.Toast
 import com.google.android.gms.cast.CastMediaControlIntent
+import com.google.android.gms.cast.MediaInfo
+import com.google.android.gms.cast.MediaLoadRequestData
+import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.SessionManagerListener
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastOptions
 import com.google.android.gms.cast.framework.OptionsProvider
@@ -29,9 +40,74 @@ class CastOptionsProvider : OptionsProvider {
     override fun getAdditionalSessionProviders(context: Context): List<SessionProvider>? = null
 }
 
+/** Manda el video a la TV con la sesión de Cast activa. */
+internal object Tv {
+    private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile var pendiente: ItemGaleria? = null
+    private var escuchando = false
+
+    fun sesion(ctx: Context): CastSession? = try {
+        @Suppress("DEPRECATION")
+        CastContext.getSharedInstance(ctx).sessionManager.currentCastSession
+    } catch (_: Exception) { null }
+
+    @Synchronized
+    fun escuchar(ctx: Context) {
+        if (escuchando) return
+        try {
+            @Suppress("DEPRECATION")
+            val sm = CastContext.getSharedInstance(ctx).sessionManager
+            val app = ctx.applicationContext
+            sm.addSessionManagerListener(object : SessionManagerListener<CastSession> {
+                override fun onSessionStarted(s: CastSession, id: String) { pendiente?.let { cargar(app, it) } }
+                override fun onSessionResumed(s: CastSession, w: Boolean) { }
+                override fun onSessionStarting(s: CastSession) { }
+                override fun onSessionStartFailed(s: CastSession, e: Int) {
+                    Toast.makeText(app, "No se pudo conectar a la TV (código $e)", Toast.LENGTH_LONG).show()
+                }
+                override fun onSessionEnding(s: CastSession) { }
+                override fun onSessionEnded(s: CastSession, e: Int) { }
+                override fun onSessionResuming(s: CastSession, id: String) { }
+                override fun onSessionResumeFailed(s: CastSession, e: Int) { }
+                override fun onSessionSuspended(s: CastSession, r: Int) { }
+            }, CastSession::class.java)
+            escuchando = true
+        } catch (_: Exception) { }
+    }
+
+    fun cargar(ctx: Context, item: ItemGaleria, posMs: Long = 0L) {
+        val app = ctx.applicationContext
+        alcance.launch {
+            val c = TelegramAuth.cliente
+            val remoto = sesion(app)?.remoteMediaClient
+            val url = if (c != null) Streaming.urlTv(c, item) else null
+            withContext(Dispatchers.Main) {
+                if (remoto == null || url == null) {
+                    Toast.makeText(app, if (url == null) "No se pudo preparar el video (¿Wi-Fi?)" else "Sin conexión con la TV", Toast.LENGTH_LONG).show()
+                    return@withContext
+                }
+                val meta = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply { putString(MediaMetadata.KEY_TITLE, item.nombre) }
+                val info = MediaInfo.Builder(url)
+                    .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+                    .setContentType("video/mp4")
+                    .setMetadata(meta)
+                    .build()
+                remoto.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(posMs).build())
+            }
+        }
+    }
+
+    fun dejar(ctx: Context) {
+        try {
+            @Suppress("DEPRECATION")
+            CastContext.getSharedInstance(ctx).sessionManager.endCurrentSession(true)
+        } catch (_: Exception) { }
+    }
+}
+
 /** Lista propia de TVs (el diálogo de Google no funciona con el tema translúcido de la app). */
 @Composable
-internal fun DialogoTransmitir(alCerrar: () -> Unit) {
+internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
     val ctx = LocalContext.current
     val cast = remember {
         try {
@@ -40,6 +116,8 @@ internal fun DialogoTransmitir(alCerrar: () -> Unit) {
         } catch (e: Exception) { null }
     }
     val router = remember { MediaRouter.getInstance(ctx) }
+    remember { Tv.escuchar(ctx); 0 }
+    val conectada = Tv.sesion(ctx)
     var rutas by remember { mutableStateOf(emptyList<MediaRouter.RouteInfo>()) }
     DisposableEffect(cast) {
         val sel = cast?.mergedSelector
@@ -67,10 +145,18 @@ internal fun DialogoTransmitir(alCerrar: () -> Unit) {
                 if (cast == null) Text("Transmitir no está disponible en este teléfono")
                 else if (rutas.isEmpty()) Text("Buscando TVs en tu Wi-Fi…")
                 else rutas.forEach { r ->
-                    TextButton(onClick = { r.select(); alCerrar() }) { Text(r.name) }
+                    TextButton(onClick = {
+                        Tv.pendiente = item
+                        if (conectada != null && conectada.castDevice?.friendlyName == r.name) Tv.cargar(ctx, item)
+                        else r.select()
+                        alCerrar()
+                    }) { Text(r.name) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = alCerrar) { Text("Cerrar") } }
+        confirmButton = { TextButton(onClick = alCerrar) { Text("Cerrar") } },
+        dismissButton = if (conectada != null) {
+            { TextButton(onClick = { Tv.dejar(ctx); alCerrar() }) { Text("Desconectar TV") } }
+        } else null
     )
 }
