@@ -961,7 +961,7 @@ private fun VisorInterno(
                                     painterResource(if (esFavorito) R.drawable.ic_corazon_lleno else R.drawable.ic_corazon),
                                     contentDescription = txt(R.string.s_favorite),
                                     modifier = Modifier.size(22.dp),
-                                    tint = if (esFavorito) MaterialTheme.colorScheme.primary
+                                    tint = if (esFavorito) Color(0xFFE53935)
                                     else MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             }

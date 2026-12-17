@@ -37,6 +37,6 @@ internal fun CorazonGrande(veces: Int, modifier: Modifier) {
             scaleY = escala.value
             alpha = alfa.value
         },
-        tint = Color.White
+        tint = Color(0xFFE53935)
     )
 }
