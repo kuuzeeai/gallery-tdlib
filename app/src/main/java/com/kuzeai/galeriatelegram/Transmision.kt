@@ -2,6 +2,7 @@ package com.kuzeai.galeriatelegram
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +23,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,11 +47,21 @@ internal object Tv {
     private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile var pendiente: ItemGaleria? = null
     private var escuchando = false
+    private val registro = StringBuilder()
+
+    fun log(m: String) {
+        synchronized(registro) {
+            registro.append(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())).append(' ').append(m).append('\n')
+            if (registro.length > 6000) registro.delete(0, registro.length - 4000)
+        }
+    }
+
+    fun diagnostico(): String = synchronized(registro) { registro.toString().ifBlank { "(sin eventos)" } }
 
     fun sesion(ctx: Context): CastSession? = try {
         @Suppress("DEPRECATION")
         CastContext.getSharedInstance(ctx).sessionManager.currentCastSession
-    } catch (_: Exception) { null }
+    } catch (e: Exception) { log("sesion(): " + e); null }
 
     @Synchronized
     fun escuchar(ctx: Context) {
@@ -59,31 +71,44 @@ internal object Tv {
             val sm = CastContext.getSharedInstance(ctx).sessionManager
             val app = ctx.applicationContext
             sm.addSessionManagerListener(object : SessionManagerListener<CastSession> {
-                override fun onSessionStarted(s: CastSession, id: String) { pendiente?.let { cargar(app, it) } }
-                override fun onSessionResumed(s: CastSession, w: Boolean) { pendiente?.let { cargar(app, it) } }
-                override fun onSessionStarting(s: CastSession) { }
+                override fun onSessionStarted(s: CastSession, id: String) { log("sesion iniciada"); pendiente?.let { cargar(app, it) } }
+                override fun onSessionResumed(s: CastSession, w: Boolean) { log("sesion reanudada"); pendiente?.let { cargar(app, it) } }
+                override fun onSessionStarting(s: CastSession) { log("sesion iniciando") }
                 override fun onSessionStartFailed(s: CastSession, e: Int) {
+                    log("sesion fallo al iniciar, codigo $e")
                     Toast.makeText(app, "No se pudo conectar a la TV (código $e)", Toast.LENGTH_LONG).show()
                 }
-                override fun onSessionEnding(s: CastSession) { }
-                override fun onSessionEnded(s: CastSession, e: Int) { }
-                override fun onSessionResuming(s: CastSession, id: String) { }
-                override fun onSessionResumeFailed(s: CastSession, e: Int) { }
-                override fun onSessionSuspended(s: CastSession, r: Int) { }
+                override fun onSessionEnding(s: CastSession) { log("sesion terminando") }
+                override fun onSessionEnded(s: CastSession, e: Int) { log("sesion terminada, codigo $e") }
+                override fun onSessionResuming(s: CastSession, id: String) { log("sesion reanudando") }
+                override fun onSessionResumeFailed(s: CastSession, e: Int) { log("sesion fallo al reanudar, codigo $e") }
+                override fun onSessionSuspended(s: CastSession, r: Int) { log("sesion suspendida, razon $r") }
             }, CastSession::class.java)
             escuchando = true
-        } catch (_: Exception) { }
+        } catch (e: Exception) { log("escuchar(): " + e) }
     }
 
     fun cargar(ctx: Context, item: ItemGaleria, posMs: Long = 0L) {
         val app = ctx.applicationContext
         alcance.launch {
+            log("cargar: ${item.nombre} partes=${item.partes?.size ?: 0}")
             val c = TelegramAuth.cliente
-            val remoto = sesion(app)?.remoteMediaClient
-            val url = if (c != null) Streaming.urlTv(c, item) else null
+            val url = try { if (c != null) Streaming.urlTv(c, item) else null } catch (e: Exception) { log("urlTv: " + e); null }
+            log("url=" + (url ?: "null (sin Wi-Fi o sin Telegram)"))
+            var remoto: com.google.android.gms.cast.framework.media.RemoteMediaClient? = null
+            for (i in 1..16) {
+                val s = sesion(app)
+                remoto = s?.remoteMediaClient
+                if (i == 1 || remoto != null) log("intento $i: sesion=${s != null} conectada=${s?.isConnected} control=${remoto != null}")
+                if (remoto != null && s?.isConnected == true) break
+                remoto = null
+                delay(500)
+            }
             withContext(Dispatchers.Main) {
                 if (remoto == null || url == null) {
-                    Toast.makeText(app, if (url == null) "No se pudo preparar el video (¿Wi-Fi?)" else "Sin conexión con la TV", Toast.LENGTH_LONG).show()
+                    val msg = if (url == null) "No se pudo preparar el video (¿Wi-Fi?)" else "Sin conexión con la TV"
+                    log("ABORTADO: $msg")
+                    Toast.makeText(app, "$msg (ver diagnóstico)", Toast.LENGTH_LONG).show()
                     return@withContext
                 }
                 val meta = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply { putString(MediaMetadata.KEY_TITLE, item.nombre) }
@@ -95,6 +120,7 @@ internal object Tv {
                 Toast.makeText(app, "Enviando a la TV…", Toast.LENGTH_SHORT).show()
                 remoto.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(posMs).build())
                     .setResultCallback { r ->
+                        log("load resultado: codigo=${r.status.statusCode} ok=${r.status.isSuccess} msg=${r.status.statusMessage}")
                         if (!r.status.isSuccess) Toast.makeText(app, "La TV no pudo reproducirlo (código ${r.status.statusCode})", Toast.LENGTH_LONG).show()
                     }
             }
@@ -102,6 +128,7 @@ internal object Tv {
     }
 
     fun dejar(ctx: Context) {
+        log("dejar()")
         try {
             @Suppress("DEPRECATION")
             CastContext.getSharedInstance(ctx).sessionManager.endCurrentSession(true)
@@ -151,6 +178,7 @@ internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
                 else rutas.forEach { r ->
                     TextButton(onClick = {
                         Tv.pendiente = item
+                        Tv.log("tocada TV '${r.name}' conectada=${conectada != null}")
                         val viva = conectada != null && conectada.isConnected && conectada.remoteMediaClient != null
                         if (viva && (router.selectedRoute.id == r.id || conectada?.castDevice?.friendlyName == r.name)) Tv.cargar(ctx, item)
                         else if (conectada != null) {
@@ -163,7 +191,16 @@ internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = alCerrar) { Text("Cerrar") } },
+        confirmButton = {
+            Row {
+                TextButton(onClick = {
+                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("diagnostico", Tv.diagnostico()))
+                    android.widget.Toast.makeText(ctx, "Diagnóstico copiado", android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text("Copiar diagnóstico") }
+                TextButton(onClick = alCerrar) { Text("Cerrar") }
+            }
+        },
         dismissButton = if (conectada != null) {
             { TextButton(onClick = { Tv.dejar(ctx); alCerrar() }) { Text("Desconectar TV") } }
         } else null
