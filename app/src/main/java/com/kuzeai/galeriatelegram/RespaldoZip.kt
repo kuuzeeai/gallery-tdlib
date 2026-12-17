@@ -53,12 +53,13 @@ internal suspend fun bajarAZip(ctx: Context, c: TdlClient, items: List<Elemento>
         for (e in items) {
             currentCoroutineContext().ensureActive()
             Respaldo.estado.update { it.copy(actual = e.nombre) }
-            val ruta = Miniaturas.rutaArchivo(c, e.fileId)
-            if (ruta == null) {
+            val ps = e.partes
+            val ruta = if (ps == null) Miniaturas.rutaArchivo(c, e.fileId) else null
+            if (ps == null && ruta == null) {
                 errores++
                 seguidos++
             } else {
-                val tam = File(ruta).length()
+                val tam = if (ps != null) e.bytes else File(ruta!!).length()
                 if (zip == null || bytesParte + tam > LIMITE_PARTE || entradas >= MAX_ENTRADAS) {
                     zip?.close()
                     parte++
@@ -78,14 +79,22 @@ internal suspend fun bajarAZip(ctx: Context, c: TdlClient, items: List<Elemento>
                 val entrada = ZipEntry(nombreUnico(e, usados))
                 entrada.time = e.fecha * 1000L
                 z.putNextEntry(entrada)
-                File(ruta).inputStream().use { it.copyTo(z, 256 * 1024) }
+                val bien = if (ps != null) copiarPartes(c, ps, z) { } else {
+                    File(ruta!!).inputStream().use { it.copyTo(z, 256 * 1024) }
+                    true
+                }
                 z.closeEntry()
                 bytesParte += tam
                 entradas++
-                // Si luego extraes el .zip en el teléfono, esos archivos no se vuelven a subir
-                Subidor.registrarHuella(ctx, ruta)
-                ok++
-                seguidos = 0
+                if (bien) {
+                    // Si luego extraes el .zip en el teléfono, esos archivos no se vuelven a subir
+                    if (ruta != null) Subidor.registrarHuella(ctx, ruta)
+                    ok++
+                    seguidos = 0
+                } else {
+                    errores++
+                    seguidos++
+                }
             }
             Limpieza.borrarSeguro(c, e.fileId)
             Respaldo.estado.update { it.copy(hechos = ok, errores = errores) }

@@ -20,8 +20,12 @@ internal class Elemento(
     val esVideo: Boolean,
     val fileId: Int,
     val bytes: Long,
-    val fecha: Int
+    val fecha: Int,
+    /** Video grande partido en trozos (en orden); null si es un solo archivo. */
+    val partes: List<Parte>? = null
 )
+
+private class TrozoR(val n: Int, val de: Int, val fileId: Int, val tam: Long, val fecha: Int, val nombre: String, val total: Long)
 
 /** Descarga TODO lo que hay en tu canal (a la galería del teléfono o en archivos .zip). */
 object Respaldo {
@@ -90,6 +94,7 @@ object Respaldo {
     private suspend fun listar(c: TdlClient, canal: Long): List<Elemento> {
         c.getChat(chatId = canal)
         val lista = ArrayList<Elemento>()
+        val grupos = HashMap<String, ArrayList<TrozoR>>()
         var ultimo = 0L
         while (true) {
             val r = c.getChatHistory(
@@ -102,6 +107,14 @@ object Respaldo {
                 val cont = m.content
                 if (cont is MessageDocument) {
                     val d = cont.document
+                    val pt = LEYENDA_PARTE.matchEntire(cont.caption.text.trim())
+                    if (pt != null) {
+                        val (g, n, de, nom, tot) = pt.destructured
+                        grupos.getOrPut(g) { ArrayList() }.add(
+                            TrozoR(n.toInt(), de.toInt(), d.document.id, d.document.size, m.date, nom, tot.toLong())
+                        )
+                        continue
+                    }
                     val ext = d.fileName.substringAfterLast('.', "").lowercase()
                     val vid = d.mimeType.startsWith("video/") || ext in listOf("mp4", "mov", "mkv", "webm", "3gp", "avi")
                     val img = d.mimeType.startsWith("image/") || ext in listOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "bmp")
@@ -111,6 +124,13 @@ object Respaldo {
                 }
             }
             ultimo = msgs.last().id
+        }
+        // Videos partidos: un solo elemento por grupo, solo si están todos los trozos
+        for (ps in grupos.values) {
+            val ord = ps.sortedBy { it.n }
+            if (ord.map { it.n } != (1..ord[0].de).toList()) continue
+            val p1 = ord[0]
+            lista.add(Elemento(p1.nombre, true, p1.fileId, p1.total, p1.fecha, ord.map { Parte(it.fileId, it.tam) }))
         }
         return lista
     }

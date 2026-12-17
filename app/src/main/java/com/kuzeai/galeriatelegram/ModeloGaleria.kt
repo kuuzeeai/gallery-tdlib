@@ -127,7 +127,7 @@ private class TrozoMsg(
     val miniId: Int?, val mini: ByteArray?, val vertical: Boolean?, val nombre: String, val total: Long
 )
 
-private val LEYENDA_PARTE = Regex("""#parte g=(\S+) n=(\d+)/(\d+) nombre=(.*) tam=(\d+)""")
+internal val LEYENDA_PARTE = Regex("""#parte g=(\S+) n=(\d+)/(\d+) nombre=(.*) tam=(\d+)""")
 
 private val EXT_IMG = listOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "bmp")
 

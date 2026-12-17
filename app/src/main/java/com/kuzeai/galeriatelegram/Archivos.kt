@@ -106,8 +106,9 @@ import kotlinx.coroutines.withContext
 /** Copia el archivo a una carpeta temporal y abre el menú de compartir de Android. */
 internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance: (Float) -> Unit) {
     val c = TelegramAuth.cliente
-    val ruta = if (c != null) bajarArchivo(c, item.archivoId, alAvance) else null
-    if (ruta == null) {
+    val ps = item.partes
+    val ruta = if (c != null && ps == null) bajarArchivo(c, item.archivoId, alAvance) else null
+    if (ruta == null && ps == null) {
         Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_file), Toast.LENGTH_SHORT).show()
         return
     }
@@ -118,7 +119,11 @@ internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance:
             dir.listFiles()?.forEach { it.delete() }
             val nombre = item.nombre.replace(Regex("[^\\p{L}\\p{N}._ -]"), "_").ifBlank { "archivo" }
             val destino = File(dir, nombre)
-            File(ruta).copyTo(destino, overwrite = true)
+            if (ps != null && c != null) {
+                destino.outputStream().buffered(1 shl 20).use { o ->
+                    if (!copiarPartes(c, ps, o, alAvance)) throw java.io.IOException("trozos")
+                }
+            } else File(ruta!!).copyTo(destino, overwrite = true)
             FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", destino)
         }
     } catch (e: Exception) {
@@ -165,10 +170,12 @@ private fun mimeDe(item: ItemGaleria): String {
 internal suspend fun guardarEnTelefono(ctx: Context, item: ItemGaleria, alAvance: (Float) -> Unit): Boolean {
     if (Build.VERSION.SDK_INT < 29) return false
     val c = TelegramAuth.cliente ?: return false
-    val ruta = bajarArchivo(c, item.archivoId) { alAvance(it * 0.9f) } ?: return false
+    val ps = item.partes
+    val ruta = if (ps == null) (bajarArchivo(c, item.archivoId) { alAvance(it * 0.9f) } ?: return false) else null
     return withContext(Dispatchers.IO) {
+        var creado: android.net.Uri? = null
         try {
-            val origen = File(ruta)
+            val origen = File(ruta ?: "")
             val coleccion = if (item.esVideo) {
                 MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
             } else {
@@ -184,6 +191,7 @@ internal suspend fun guardarEnTelefono(ctx: Context, item: ItemGaleria, alAvance
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = ctx.contentResolver.insert(coleccion, valores) ?: return@withContext false
+            creado = uri
             val total = origen.length().coerceAtLeast(1L)
             val salida = ctx.contentResolver.openOutputStream(uri)
             if (salida == null) {
@@ -191,7 +199,9 @@ internal suspend fun guardarEnTelefono(ctx: Context, item: ItemGaleria, alAvance
                 return@withContext false
             }
             salida.use { out ->
-                origen.inputStream().use { entrada ->
+                if (ps != null) {
+                    if (!copiarPartes(c, ps, out) { alAvance(it * 0.98f) }) throw java.io.IOException("trozos")
+                } else origen.inputStream().use { entrada ->
                     val buf = ByteArray(256 * 1024)
                     var copiado = 0L
                     while (true) {
@@ -204,12 +214,18 @@ internal suspend fun guardarEnTelefono(ctx: Context, item: ItemGaleria, alAvance
                 }
             }
             // Se registra como ya subido para que la subida automática no lo vuelva a subir
-            Subidor.registrarDescargado(ctx, ContentUris.parseId(uri), ruta)
+            if (ruta != null) Subidor.registrarDescargado(ctx, ContentUris.parseId(uri), ruta)
             valores.clear()
             valores.put(MediaStore.MediaColumns.IS_PENDING, 0)
             ctx.contentResolver.update(uri, valores, null, null)
+            if (ruta == null) {
+                val f = File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_MOVIES + "/TeleGalería/" + item.nombre)
+                if (f.exists()) Subidor.registrarDescargado(ctx, ContentUris.parseId(uri), f.path)
+            }
+            alAvance(1f)
             true
         } catch (e: Exception) {
+            creado?.let { try { ctx.contentResolver.delete(it, null, null) } catch (_: Exception) {} }
             false
         }
     }

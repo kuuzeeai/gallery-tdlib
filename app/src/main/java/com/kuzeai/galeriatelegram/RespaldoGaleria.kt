@@ -45,7 +45,7 @@ private fun yaEsta(ctx: Context, e: Elemento): Boolean = try {
     false
 }
 
-private suspend fun guardar(ctx: Context, e: Elemento, ruta: String): Boolean =
+private suspend fun guardar(ctx: Context, c: TdlClient, e: Elemento, ruta: String?): Boolean =
     withContext(Dispatchers.IO) {
         var creado: Uri? = null
         try {
@@ -58,14 +58,25 @@ private suspend fun guardar(ctx: Context, e: Elemento, ruta: String): Boolean =
             val uri = ctx.contentResolver.insert(coleccion(e), valores) ?: return@withContext false
             creado = uri
             val salida = ctx.contentResolver.openOutputStream(uri) ?: throw IOException(txt(R.string.s_no_output))
-            salida.use { out -> File(ruta).inputStream().use { it.copyTo(out, 256 * 1024) } }
+            val ps = e.partes
+            salida.use { out ->
+                if (ps != null) {
+                    if (!copiarPartes(c, ps, out) { }) throw IOException("trozos")
+                } else {
+                    File(ruta!!).inputStream().use { it.copyTo(out, 256 * 1024) }
+                }
+            }
             // Se registra como ya subido (no se vuelve a subir) y protegido de «Liberar espacio»
             val id = ContentUris.parseId(uri)
-            Subidor.registrarDescargado(ctx, id, ruta)
+            if (ruta != null) Subidor.registrarDescargado(ctx, id, ruta)
             Respaldo.proteger(ctx, id)
             valores.clear()
             valores.put(MediaStore.MediaColumns.IS_PENDING, 0)
             ctx.contentResolver.update(uri, valores, null, null)
+            if (ruta == null) {
+                val f = File(android.os.Environment.getExternalStorageDirectory(), relativa(e) + e.nombre)
+                if (f.exists()) Subidor.registrarDescargado(ctx, id, f.path)
+            }
             true
         } catch (x: Exception) {
             creado?.let { try { ctx.contentResolver.delete(it, null, null) } catch (_: Exception) {} }
@@ -88,8 +99,8 @@ internal suspend fun bajarAGaleria(ctx: Context, c: TdlClient, items: List<Eleme
         if (yaEsta(ctx, e)) {
             omitidos++
         } else {
-            val ruta = Miniaturas.rutaArchivo(c, e.fileId)
-            if (ruta != null && guardar(ctx, e, ruta)) {
+            val ruta = if (e.partes == null) Miniaturas.rutaArchivo(c, e.fileId) else null
+            if ((e.partes != null || ruta != null) && guardar(ctx, c, e, ruta)) {
                 ok++
                 seguidos = 0
             } else {
