@@ -74,7 +74,6 @@ object Subidor {
         val app = ctx.applicationContext
         progreso.value = Progreso(corriendo = true)
         trabajo = scope.launch {
-            val barra = launch { progreso.collect { avisarBarra(app, it) } }
             try {
                 subirTodo(app, limite, maxBytes)
             } catch (e: CancellationException) {
@@ -82,10 +81,8 @@ object Subidor {
             } catch (e: Exception) {
                 aviso(txt(R.string.s_error_0, e.message))
             } finally {
-                barra.cancel()
                 medidor?.cancel()
                 progreso.update { it.copy(corriendo = false, actual = "") }
-                avisarBarra(app, progreso.value)
             }
         }
     }
@@ -98,7 +95,6 @@ object Subidor {
         trabajo = scope.launch {
             var ok = 0
             var errores = 0
-            val barra = launch { progreso.collect { avisarBarra(app, it) } }
             try {
                 val c = TelegramAuth.cliente
                 if (c == null) {
@@ -138,10 +134,8 @@ object Subidor {
                 }
                 aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores))
             } finally {
-                barra.cancel()
                 medidor?.cancel()
                 progreso.update { it.copy(corriendo = false, actual = "") }
-                avisarBarra(app, progreso.value)
             }
         }
     }
@@ -157,31 +151,6 @@ object Subidor {
             destino.outputStream().use { entrada.copyTo(it) }
         }
         return destino
-    }
-
-    /** Notificación con la barra, los subidos y los que faltan. */
-    private fun avisarBarra(ctx: Context, p: Progreso) {
-        if (p.total <= 0) return
-        val m = ctx.getSystemService(android.app.NotificationManager::class.java)
-        m.createNotificationChannel(
-            android.app.NotificationChannel("subida", txt(R.string.s_upload_to_telegram), android.app.NotificationManager.IMPORTANCE_LOW)
-        )
-        val faltan = (p.total - p.subidos - p.errores).coerceAtLeast(0)
-        val abrir = android.app.PendingIntent.getActivity(
-            ctx, 0,
-            android.content.Intent(ctx, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        val b = android.app.Notification.Builder(ctx, "subida")
-            .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("TeleGalería")
-            .setContentText(txt(R.string.s_uploaded_0_of_1, p.subidos, p.total) + " · " + txt(R.string.s_remaining_0, faltan) +
-                (if (p.falta >= 0) " · " + txt(R.string.s_time_left_0, android.text.format.DateUtils.formatElapsedTime(p.falta)) else ""))
-            .setContentIntent(abrir)
-            .setOngoing(p.corriendo)
-            .setOnlyAlertOnce(true)
-        if (p.corriendo) b.setProgress(p.total, p.subidos + p.errores, false)
-        m.notify(1, b.build())
     }
 
     suspend fun esperar() {
