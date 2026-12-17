@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import android.app.Activity
@@ -138,6 +140,10 @@ internal fun Cuadricula(
     val etiquetas = remember(grupos) { grupos.map { etiquetaMes(it.dia) } }
     ColoresDeFondo(lista, estado, if (conCarrusel) elegirDelDia(listaCarrusel ?: lista) else null)
     Box(Modifier.fillMaxSize()) {
+        val cristalC = Apariencia.cristal(LocalContext.current)
+        val fondoC = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
+        if (cristalC) Box(Modifier.matchParentSize().layerBackdrop(fondoC).fondoVivo())
+        CompositionLocalProvider(LocalFondoCristal provides (if (cristalC) fondoC else null)) {
         LazyVerticalGrid(
             state = estado,
             columns = GridCells.Fixed(4),
@@ -170,7 +176,8 @@ internal fun Cuadricula(
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                                .cristalSiActivo(CircleShape, MaterialTheme.colorScheme.surface.copy(alpha = 0.45f))
+                                .background(colorCristal(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)))
                                 .then(
                                     if (alMantenerDia == null) Modifier
                                     else Modifier.combinedClickable(onClick = {}, onLongClick = { alMantenerDia(g.items) })
@@ -179,7 +186,8 @@ internal fun Cuadricula(
                         )
                         Spacer(Modifier.weight(1f))
                         Box(
-                            Modifier.background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+                            Modifier.cristalSiActivo(CircleShape, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
+                                .background(colorCristal(MaterialTheme.colorScheme.secondaryContainer), CircleShape)
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Text(
@@ -202,6 +210,7 @@ internal fun Cuadricula(
                     }
                 }
             }
+        }
         }
         BarraTiempo(estado = estado, inicios = inicios, etiquetas = etiquetas)
     }
@@ -300,10 +309,12 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
 }
 
 @Composable
-private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 32.4.dp) {
+private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 32.4.dp, fondo: com.kyant.backdrop.Backdrop? = null) {
     Box(
-        modifier.size(lado)
-            .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+        modifier.size(lado).then(
+            if (fondo != null) Modifier.cristal(fondo, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), MaterialShapes.Cookie9Sided.toShape())
+            else Modifier.background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape())
+        ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -414,9 +425,10 @@ private fun Celda(
         // 4 columnas: la miniatura se pide del tamaño real de la celda en esta pantalla
         val lado = (LocalConfiguration.current.screenWidthDp *
             LocalContext.current.resources.displayMetrics.density / 4f).roundToInt().coerceAtLeast(96)
-        Miniatura(item, lado, true, Modifier.fillMaxSize(), ajustar = true)
+        val fondoM = if (item.esVideo && Apariencia.cristal(LocalContext.current)) com.kyant.backdrop.backdrops.rememberLayerBackdrop() else null
+        Miniatura(item, lado, true, Modifier.fillMaxSize().then(if (fondoM != null) Modifier.layerBackdrop(fondoM) else Modifier), ajustar = true)
         if (item.esVideo) {
-            InsigniaVideo(Modifier.align(Alignment.BottomStart).padding(8.dp), 28.dp)
+            InsigniaVideo(Modifier.align(Alignment.BottomStart).padding(8.dp), 28.dp, fondoM)
         }
         if (favorito) {
             Icon(

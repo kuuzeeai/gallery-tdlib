@@ -138,12 +138,7 @@ private fun FiltrosRapidos(seleccion: Int, alElegir: (Int) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FILTROS_RAPIDOS.forEachIndexed { i, t ->
-            FilterChip(
-                selected = seleccion == i,
-                onClick = { alElegir(if (seleccion == i) -1 else i) },
-                shape = CircleShape,
-                label = { Text(t) }
-            )
+            ChipCristal(seleccion == i, { alElegir(if (seleccion == i) -1 else i) }, t)
         }
     }
 }
@@ -159,12 +154,7 @@ private fun CabeceraGaleria(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         listOf(txt(R.string.s_all), txt(R.string.s_photos), txt(R.string.s_videos)).forEachIndexed { i, t ->
-            FilterChip(
-                selected = filtro == i,
-                onClick = { alFiltrar(i) },
-                shape = CircleShape,
-                label = { Text(t) }
-            )
+            ChipCristal(filtro == i, { alFiltrar(i) }, t)
         }
     }
 }

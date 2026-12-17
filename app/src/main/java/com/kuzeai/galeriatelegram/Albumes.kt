@@ -127,7 +127,8 @@ private fun ListaAlbumes(
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
 
-    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+    ConFondoCristal(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -170,6 +171,7 @@ private fun ListaAlbumes(
                 )
             }
         }
+    }
     }
     if (creando) {
         DialogoApp(
@@ -263,8 +265,8 @@ private fun BurbujaColeccion(icono: Int, texto: String, modifier: Modifier, alTo
     Surface(
         onClick = alTocar,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.height(52.dp)
+        color = colorCristal(MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = modifier.height(52.dp).cristalSiActivo(CircleShape, MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f))
     ) {
         Box(Modifier.fillMaxSize()) {
             Icon(
@@ -290,7 +292,8 @@ private fun TarjetaCrear(alTocar: () -> Unit) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
                 .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .cristalSiActivo(RoundedCornerShape(28.dp), MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f))
+                .background(colorCristal(MaterialTheme.colorScheme.surfaceContainerHigh))
                 .clickable(onClick = alTocar),
             contentAlignment = Alignment.Center
         ) {
@@ -341,7 +344,8 @@ private fun DetalleAlbum(
         elementos?.filter { it.id in ids } ?: emptyList()
     }
 
-    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+    ConFondoCristal(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -359,7 +363,8 @@ private fun DetalleAlbum(
             navigationIcon = {
                 FilledTonalIconButton(
                     onClick = atras,
-                    modifier = Modifier.padding(start = 8.dp).size(52.dp)
+                    modifier = Modifier.padding(start = 8.dp).size(52.dp).cristalSiActivo(CircleShape),
+                    colors = colorBotonCristal()
                 ) {
                     Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
@@ -405,6 +410,7 @@ private fun DetalleAlbum(
                 ) { navegables = lista; abierto = it }
             }
         }
+    }
     }
 
     if (dialogo == 1) {

@@ -1,5 +1,14 @@
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButtonColors
@@ -58,3 +67,37 @@ internal fun colorCristal(normal: Color): Color =
 @Composable
 internal fun colorBotonCristal(): IconButtonColors =
     IconButtonDefaults.filledTonalIconButtonColors(containerColor = colorCristal(MaterialTheme.colorScheme.secondaryContainer))
+
+/**
+ * Pantalla con fondo vivo grabado para el cristal: el fondo va en una capa aparte y el contenido
+ * (con sus tarjetas de cristal) queda como hermano, nunca dentro de la capa que se graba.
+ */
+@Composable
+internal fun ConFondoCristal(modifier: Modifier = Modifier, contenido: @Composable () -> Unit) {
+    if (!Apariencia.cristal(LocalContext.current)) {
+        Box(modifier) { contenido() }
+        return
+    }
+    val fondo = rememberLayerBackdrop()
+    Box(modifier) {
+        Box(Modifier.matchParentSize().layerBackdrop(fondo).fondoVivo())
+        CompositionLocalProvider(LocalFondoCristal provides fondo) { contenido() }
+    }
+}
+
+/** Filtro tipo píldora; de cristal cuando hay fondo grabado. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ChipCristal(seleccionado: Boolean, alTocar: () -> Unit, texto: String) {
+    val c = MaterialTheme.colorScheme
+    val vidrio = LocalFondoCristal.current != null
+    FilterChip(
+        selected = seleccionado,
+        onClick = alTocar,
+        shape = CircleShape,
+        modifier = Modifier.cristalSiActivo(CircleShape, c.secondaryContainer.copy(alpha = if (seleccionado) 0.7f else 0.2f)),
+        colors = if (vidrio) FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, selectedContainerColor = Color.Transparent)
+        else FilterChipDefaults.filterChipColors(),
+        label = { Text(texto) }
+    )
+}
