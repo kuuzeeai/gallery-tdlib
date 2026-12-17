@@ -463,6 +463,7 @@ private fun VisorInterno(
     var zoomActivo by remember { mutableStateOf(false) }
     var controles by remember { mutableStateOf(true) }
     var verInfo by remember { mutableStateOf(false) }
+    var verTv by remember { mutableStateOf(false) }
     var editando by remember { mutableStateOf<ItemGaleria?>(null) }
     var menu by remember { mutableStateOf(false) }
     var girar by remember { mutableStateOf(false) }
@@ -861,7 +862,7 @@ private fun VisorInterno(
                                         ItemMenuExpresivo(
                                             text = { Text(txt(R.string.s_cast_to_tv)) },
                                             leadingIcon = { Icon(painterResource(R.drawable.ic_cast), null) },
-                                            onClick = { menu = false; Transmision.elegirTv(ctx) }
+                                            onClick = { menu = false; verTv = true }
                                         )
                                     }
                                     ItemMenuExpresivo(
@@ -1145,6 +1146,7 @@ private fun VisorInterno(
         if (objetivo.esVideo) EditorVideo(item = objetivo, cerrar = { editando = null }) else EditorFoto(item = objetivo, cerrar = { editando = null })
     }
 
+    if (verTv) DialogoTransmitir { verTv = false }
     if (verInfo) {
         DialogoApp(
             onDismissRequest = { verInfo = false },
