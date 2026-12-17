@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -72,7 +74,11 @@ internal fun PantallaAjuste(
     BackHandler { alCerrar() }
     val entrada = remember { Animatable(0f) }
     LaunchedEffect(Unit) { entrada.animateTo(1f, spring(0.7f, Spring.StiffnessLow)) }
-    Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
+    val cristalP = Apariencia.cristal(androidx.compose.ui.platform.LocalContext.current)
+    val fondoP = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
+    Box(modifier.fillMaxSize().then(if (cristalP) Modifier else Modifier.fondoVivo()).pointerInput(Unit) {}) {
+        if (cristalP) Box(Modifier.matchParentSize().layerBackdrop(fondoP).fondoVivo())
+        CompositionLocalProvider(LocalFondoCristal provides (if (cristalP) fondoP else null)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Box(
                 Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(c.primaryContainer, Color.Transparent)))
@@ -89,7 +95,7 @@ internal fun PantallaAjuste(
                         .background(c.primary.copy(alpha = 0.35f), forma)
                 )
                 Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp)) {
-                    FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
+                    FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp).cristalSiActivo(CircleShape), colors = colorBotonCristal()) {
                         Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Spacer(Modifier.height(28.dp))
@@ -120,6 +126,7 @@ internal fun PantallaAjuste(
             )
         }
     }
+    }
 }
 
 /** Título de sección y, debajo, un bloque redondeado que entra con retraso según su [indice]. */
@@ -130,7 +137,10 @@ internal fun SeccionAjuste(texto: String, indice: Int = 0, contenido: @Composabl
             texto, style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, top = 8.dp)
         )
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            shape = RoundedCornerShape(28.dp), color = colorCristal(MaterialTheme.colorScheme.surfaceContainerHigh),
+            modifier = Modifier.fillMaxWidth().cristalSiActivo(RoundedCornerShape(28.dp), MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f))
+        ) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = contenido)
         }
     }
