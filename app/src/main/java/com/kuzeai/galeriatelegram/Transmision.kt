@@ -37,6 +37,24 @@ class CastOptionsProvider : OptionsProvider {
     override fun getCastOptions(context: Context): CastOptions =
         CastOptions.Builder()
             .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)
+            .setCastMediaOptions(
+                com.google.android.gms.cast.framework.media.CastMediaOptions.Builder()
+                    .setNotificationOptions(
+                        com.google.android.gms.cast.framework.media.NotificationOptions.Builder()
+                            .setActions(
+                                listOf(
+                                    com.google.android.gms.cast.framework.media.MediaIntentReceiver.ACTION_REWIND,
+                                    com.google.android.gms.cast.framework.media.MediaIntentReceiver.ACTION_TOGGLE_PLAYBACK,
+                                    com.google.android.gms.cast.framework.media.MediaIntentReceiver.ACTION_FORWARD,
+                                    com.google.android.gms.cast.framework.media.MediaIntentReceiver.ACTION_STOP_CASTING
+                                ),
+                                intArrayOf(0, 1, 2)
+                            )
+                            .setSkipStepMs(15_000L)
+                            .build()
+                    )
+                    .build()
+            )
             .build()
 
     override fun getAdditionalSessionProviders(context: Context): List<SessionProvider>? = null
@@ -46,6 +64,32 @@ class CastOptionsProvider : OptionsProvider {
 internal object Tv {
     private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile var pendiente: ItemGaleria? = null
+    @Volatile var pendienteMs: Long = 0L
+    private var wifi: android.net.wifi.WifiManager.WifiLock? = null
+    private var cpu: android.os.PowerManager.WakeLock? = null
+
+    /** Mientras se transmite: Wi-Fi y CPU despiertos aunque se apague la pantalla. */
+    @Synchronized
+    private fun mantener(app: Context) {
+        try {
+            if (wifi == null) {
+                val wm = app.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+                wifi = wm.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "galeria:tv")
+            }
+            if (wifi?.isHeld == false) wifi?.acquire()
+            if (cpu == null) {
+                val pm = app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                cpu = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "galeria:tv")
+            }
+            if (cpu?.isHeld == false) cpu?.acquire(4 * 60 * 60 * 1000L)
+        } catch (e: Exception) { log("mantener(): $e") }
+    }
+
+    @Synchronized
+    private fun soltar() {
+        try { if (wifi?.isHeld == true) wifi?.release() } catch (_: Exception) { }
+        try { if (cpu?.isHeld == true) cpu?.release() } catch (_: Exception) { }
+    }
     private var escuchando = false
     private val registro = StringBuilder()
 
@@ -71,15 +115,15 @@ internal object Tv {
             val sm = CastContext.getSharedInstance(ctx).sessionManager
             val app = ctx.applicationContext
             sm.addSessionManagerListener(object : SessionManagerListener<CastSession> {
-                override fun onSessionStarted(s: CastSession, id: String) { log("sesion iniciada"); pendiente?.let { cargar(app, it) } }
-                override fun onSessionResumed(s: CastSession, w: Boolean) { log("sesion reanudada"); pendiente?.let { cargar(app, it) } }
+                override fun onSessionStarted(s: CastSession, id: String) { log("sesion iniciada"); pendiente?.let { cargar(app, it, pendienteMs) } }
+                override fun onSessionResumed(s: CastSession, w: Boolean) { log("sesion reanudada"); pendiente?.let { cargar(app, it, pendienteMs) } }
                 override fun onSessionStarting(s: CastSession) { log("sesion iniciando") }
                 override fun onSessionStartFailed(s: CastSession, e: Int) {
                     log("sesion fallo al iniciar, codigo $e")
                     Toast.makeText(app, "No se pudo conectar a la TV (código $e)", Toast.LENGTH_LONG).show()
                 }
                 override fun onSessionEnding(s: CastSession) { log("sesion terminando") }
-                override fun onSessionEnded(s: CastSession, e: Int) { log("sesion terminada, codigo $e") }
+                override fun onSessionEnded(s: CastSession, e: Int) { log("sesion terminada, codigo $e"); soltar() }
                 override fun onSessionResuming(s: CastSession, id: String) { log("sesion reanudando") }
                 override fun onSessionResumeFailed(s: CastSession, e: Int) { log("sesion fallo al reanudar, codigo $e") }
                 override fun onSessionSuspended(s: CastSession, r: Int) { log("sesion suspendida, razon $r") }
@@ -121,6 +165,7 @@ internal object Tv {
                     .setMetadata(meta)
                     .build()
                 Toast.makeText(app, "Enviando a la TV…", Toast.LENGTH_SHORT).show()
+                mantener(app)
                 remoto.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(posMs).build())
                     .setResultCallback { r ->
                         log("load resultado: codigo=${r.status.statusCode} ok=${r.status.isSuccess} msg=${r.status.statusMessage}")
@@ -141,7 +186,7 @@ internal object Tv {
 
 /** Lista propia de TVs (el diálogo de Google no funciona con el tema translúcido de la app). */
 @Composable
-internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
+internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar: () -> Unit) {
     val ctx = LocalContext.current
     val cast = remember {
         try {
@@ -176,14 +221,24 @@ internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
         title = { Text("Transmitir a TV") },
         text = {
             Column {
+                val rc = conectada?.remoteMediaClient
+                if (rc != null && conectada.isConnected) {
+                    Row {
+                        TextButton(onClick = { rc.seek(com.google.android.gms.cast.MediaSeekOptions.Builder().setPosition((rc.approximateStreamPosition - 15_000L).coerceAtLeast(0L)).build()) }) { Text("−15 s") }
+                        TextButton(onClick = { rc.togglePlayback() }) { Text("Pausa / Play") }
+                        TextButton(onClick = { rc.seek(com.google.android.gms.cast.MediaSeekOptions.Builder().setPosition(rc.approximateStreamPosition + 15_000L).build()) }) { Text("+15 s") }
+                    }
+                }
                 if (cast == null) Text("Transmitir no está disponible en este teléfono")
                 else if (rutas.isEmpty()) Text("Buscando TVs en tu Wi-Fi…")
                 else rutas.forEach { r ->
                     TextButton(onClick = {
                         Tv.pendiente = item
+                        Tv.pendienteMs = (video?.currentPosition ?: 0).toLong()
+                        try { video?.pause() } catch (_: Exception) { }
                         Tv.log("tocada TV '${r.name}' conectada=${conectada != null}")
                         val viva = conectada != null && conectada.isConnected && conectada.remoteMediaClient != null
-                        if (viva && (router.selectedRoute.id == r.id || conectada?.castDevice?.friendlyName == r.name)) Tv.cargar(ctx, item)
+                        if (viva && (router.selectedRoute.id == r.id || conectada?.castDevice?.friendlyName == r.name)) Tv.cargar(ctx, item, Tv.pendienteMs)
                         else if (conectada != null) {
                             // Sesión vieja o a medias: se cierra y se vuelve a conectar desde cero
                             Tv.dejar(ctx)
