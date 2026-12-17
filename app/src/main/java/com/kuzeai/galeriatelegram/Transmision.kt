@@ -151,8 +151,13 @@ internal fun DialogoTransmitir(item: ItemGaleria, alCerrar: () -> Unit) {
                 else rutas.forEach { r ->
                     TextButton(onClick = {
                         Tv.pendiente = item
-                        if (conectada != null && (router.selectedRoute.id == r.id || conectada.castDevice?.friendlyName == r.name)) Tv.cargar(ctx, item)
-                        else r.select()
+                        val viva = conectada != null && conectada.isConnected && conectada.remoteMediaClient != null
+                        if (viva && (router.selectedRoute.id == r.id || conectada?.castDevice?.friendlyName == r.name)) Tv.cargar(ctx, item)
+                        else if (conectada != null) {
+                            // Sesión vieja o a medias: se cierra y se vuelve a conectar desde cero
+                            Tv.dejar(ctx)
+                            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ r.select() }, 1000)
+                        } else r.select()
                         alCerrar()
                     }) { Text(r.name) }
                 }
