@@ -180,11 +180,9 @@ internal fun SeccionDlna(item: ItemGaleria, video: ControlVideo?, alCerrar: () -
         }
         TextButton(onClick = { Dlna.mando("detener") }) { Text("Detener") }
     }
-    Text("Otras TVs (DLNA)")
     val l = tvs
     when {
-        l == null -> Text("Buscando…")
-        l.isEmpty() -> Text("No se encontraron")
+        l == null -> Unit
         else -> l.forEach { tv ->
             TextButton(onClick = {
                 val pos = (video?.currentPosition ?: 0).toLong()

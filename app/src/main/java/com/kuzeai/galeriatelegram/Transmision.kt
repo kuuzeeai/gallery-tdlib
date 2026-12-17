@@ -96,7 +96,11 @@ internal object Tv {
     private var escuchando = false
     private val registro = StringBuilder()
 
+    var fallo by mutableStateOf(false)
+
     fun log(m: String) {
+        if ("ABORTADO" in m || "fallo al iniciar" in m || "ok=false" in m) fallo = true
+        else if (m.startsWith("tocada TV") || m.startsWith("dlna enviar")) fallo = false
         synchronized(registro) {
             registro.append(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())).append(' ').append(m).append('\n')
             if (registro.length > 6000) registro.delete(0, registro.length - 4000)
@@ -256,7 +260,7 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
         },
         confirmButton = {
             Row {
-                TextButton(onClick = {
+                if (Tv.fallo) TextButton(onClick = {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     cm.setPrimaryClip(android.content.ClipData.newPlainText("diagnostico", Tv.diagnostico()))
                     android.widget.Toast.makeText(ctx, "Diagnóstico copiado", android.widget.Toast.LENGTH_SHORT).show()

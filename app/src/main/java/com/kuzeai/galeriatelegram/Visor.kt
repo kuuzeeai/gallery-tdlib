@@ -708,7 +708,15 @@ private fun VisorInterno(
             CorazonGrande(corazon, Modifier.align(Alignment.Center).zIndex(5f))
             if (actual.esVideo) {
                 PulsoVideo(pulso, pulsoPausa, Modifier.align(Alignment.Center).zIndex(5f))
-                if (video != null && yaInicio && !reproduciendo && !verTv && Dlna.actual == null && Tv.sesion(ctx) == null) {
+                var trianguloListo by remember(actual.id) { mutableStateOf(false) }
+                LaunchedEffect(actual.id, reproduciendo, pulso) {
+                    trianguloListo = false
+                    if (!reproduciendo) {
+                        kotlinx.coroutines.delay(if (pulso > 0) 1000L else 0L)
+                        trianguloListo = true
+                    }
+                }
+                if (trianguloListo && video != null && yaInicio && !reproduciendo && !verTv && Dlna.actual == null && Tv.sesion(ctx) == null) {
                     Icon(
                         painterResource(R.drawable.ic_play), null,
                         Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp).size(20.dp).zIndex(5f),
