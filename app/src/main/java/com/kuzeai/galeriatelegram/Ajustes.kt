@@ -95,6 +95,10 @@ fun Ajustes(
                 MaterialShapes.Sunny.toShape()) { alAbrir("apariencia") }
             FilaAbrir(txt(R.string.s_playback), txt(R.string.s_video_and_viewer_gestures), R.drawable.ic_play,
                 MaterialShapes.Cookie12Sided.toShape()) { alAbrir("reproduccion") }
+
+            val ctxReporte = androidx.compose.ui.platform.LocalContext.current
+            FilaAbrir("Reportar error", "Se abre GitHub con el reporte listo para enviar", R.drawable.ic_info,
+                MaterialShapes.Cookie9Sided.toShape()) { ReporteError.abrir(ctxReporte) }
         }
     }
 }

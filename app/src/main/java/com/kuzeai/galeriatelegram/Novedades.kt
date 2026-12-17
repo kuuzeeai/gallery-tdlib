@@ -35,7 +35,8 @@ internal fun PantallaNovedades() {
                 listOf(
                     "Transmitir a la TV" to "Abre un video, toca los tres puntos y elige Transmitir a TV. El teléfono y la TV deben estar en la misma Wi-Fi.",
                     "Videos de más de 2 GB" to "Ahora puedes subirlos, verlos, guardarlos y compartirlos. La app los divide y los une por ti.",
-                    "Subir archivos manualmente" to "En Copia de seguridad, toca Elegir archivos para subir solo lo que quieras."
+                    "Subir archivos manualmente" to "En Copia de seguridad, toca Elegir archivos para subir solo lo que quieras.",
+                    "Reportar error" to "¿Algo falla? En Ajustes, toca Reportar error. Necesitas una cuenta de GitHub y el reporte es público."
                 ).forEach { (titulo, detalle) ->
                     Column {
                         Text(titulo, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
