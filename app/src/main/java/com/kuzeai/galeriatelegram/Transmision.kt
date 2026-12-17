@@ -97,10 +97,13 @@ internal object Tv {
             log("url=" + (url ?: "null (sin Wi-Fi o sin Telegram)"))
             var remoto: com.google.android.gms.cast.framework.media.RemoteMediaClient? = null
             for (i in 1..16) {
-                val s = sesion(app)
-                remoto = s?.remoteMediaClient
-                if (i == 1 || remoto != null) log("intento $i: sesion=${s != null} conectada=${s?.isConnected} control=${remoto != null}")
-                if (remoto != null && s?.isConnected == true) break
+                val par = withContext(Dispatchers.Main) {
+                    val ss = sesion(app)
+                    Triple(ss?.remoteMediaClient, ss != null, ss?.isConnected)
+                }
+                remoto = par.first
+                if (i == 1 || remoto != null) log("intento $i: sesion=${par.second} conectada=${par.third} control=${remoto != null}")
+                if (remoto != null && par.third == true) break
                 remoto = null
                 delay(500)
             }
