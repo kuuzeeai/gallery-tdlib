@@ -121,13 +121,13 @@ internal suspend fun compartirArchivo(ctx: Context, item: ItemGaleria, alAvance:
             val destino = File(dir, nombre)
             if (ps != null && c != null) {
                 destino.outputStream().buffered(1 shl 20).use { o ->
-                    if (!copiarPartes(c, ps, o, alAvance)) throw java.io.IOException("trozos")
+                    if (!copiarPartes(c, ps, o, alAvance)) throw java.io.IOException("no se pudo bajar un trozo de Telegram")
                 }
             } else File(ruta!!).copyTo(destino, overwrite = true)
             FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", destino)
         }
     } catch (e: Exception) {
-        Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_file), Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, txt(R.string.s_could_not_prepare_the_file) + (if (ps != null) " (" + (e.message ?: e.javaClass.simpleName) + ")" else ""), Toast.LENGTH_LONG).show()
         return
     }
     val envio = Intent(Intent.ACTION_SEND).apply {
