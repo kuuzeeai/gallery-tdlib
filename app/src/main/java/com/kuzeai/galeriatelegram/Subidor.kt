@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Tamaño máximo de cada trozo (Telegram admite 2000 MiB; queda margen). */
+private const val TROZO = 1_900L * 1024 * 1024
+
 private data class Archivo(val id: Long, val ruta: String, val nombre: String)
 
 object Subidor {
@@ -199,8 +202,9 @@ object Subidor {
             }
             progreso.update { it.copy(actual = a.nombre) }
             rutaActual = a.ruta
-            val fallo = enviar(c, canal, a)
-            bytesHechos += File(a.ruta).length()
+            val grande = File(a.ruta).length() > TROZO
+            val fallo = if (grande) enviarPartido(ctx, c, canal, a) else enviar(c, canal, a)
+            if (!grande) bytesHechos += File(a.ruta).length()
             if (fallo == null) {
                 ok++
                 seguidos = 0
@@ -246,7 +250,7 @@ object Subidor {
         }
     }
 
-    private suspend fun enviarCon(c: TdlClient, canal: Long, a: Archivo, p: PortadaVideo?): String? {
+    private suspend fun enviarCon(c: TdlClient, canal: Long, a: Archivo, p: PortadaVideo?, leyenda: String? = null): String? {
         repeat(3) {
             val r = c.sendMessage(
                 chatId = canal,
@@ -256,7 +260,7 @@ object Subidor {
                         thumbnail = if (p != null) InputThumbnail(thumbnail = InputFileLocal(path = p.archivo.path), width = p.ancho, height = p.alto) else null,
                         disableContentTypeDetection = true
                     ),
-                    caption = null
+                    caption = if (leyenda != null) FormattedText(text = leyenda, entities = emptyArray()) else null
                 )
             )
             when (r) {
@@ -275,6 +279,43 @@ object Subidor {
             }
         }
         return txt(R.string.s_telegram_asked_to_wait_too_l)
+    }
+
+    /** Videos de más de ~1,9 GB: se parten en trozos, cada uno con su leyenda "#parte g=… n=i/N nombre=… tam=…". */
+    private suspend fun enviarPartido(ctx: Context, c: TdlClient, canal: Long, a: Archivo): String? {
+        val origen = File(a.ruta)
+        val tam = origen.length()
+        val n = ((tam + TROZO - 1) / TROZO).toInt()
+        val carpeta = ctx.cacheDir
+        if (carpeta.usableSpace < TROZO + 100_000_000L) return "Sin espacio para partir el video (hacen falta ~2 GB libres)"
+        val grupo = "${a.id}-$tam"
+        val buf = ByteArray(1 shl 20)
+        RandomAccessFile(origen, "r").use { raf ->
+            for (i in 1..n) {
+                currentCoroutineContext().ensureActive()
+                val tmp = File(carpeta, "%s.parte%03d".format(a.nombre, i))
+                try {
+                    raf.seek((i - 1) * TROZO)
+                    var falta = minOf(TROZO, tam - (i - 1) * TROZO)
+                    tmp.outputStream().buffered(1 shl 20).use { o ->
+                        while (falta > 0) {
+                            val k = raf.read(buf, 0, minOf(buf.size.toLong(), falta).toInt())
+                            if (k < 0) break
+                            o.write(buf, 0, k); falta -= k
+                        }
+                    }
+                    progreso.update { it.copy(actual = "${a.nombre} ($i/$n)") }
+                    rutaActual = tmp.path
+                    val fallo = enviarCon(c, canal, a.copy(ruta = tmp.path, nombre = tmp.name), null,
+                        "#parte g=$grupo n=$i/$n nombre=${a.nombre} tam=$tam")
+                    bytesHechos += tmp.length()
+                    if (fallo != null) return fallo
+                } finally {
+                    tmp.delete()
+                }
+            }
+        }
+        return null
     }
 
     private suspend fun enviar(c: TdlClient, canal: Long, a: Archivo): String? {
@@ -299,8 +340,9 @@ object Subidor {
             while (c.moveToNext()) {
                 val ruta = c.getString(iRuta) ?: continue
                 val archivo = File(ruta)
-                if (!archivo.exists() || archivo.length() > 2_097_152_000L) continue
+                if (!archivo.exists()) continue
                 val nombre = c.getString(iNombre) ?: archivo.name
+                if (archivo.length() > 2_097_152_000L && !Portada.esVideo(nombre)) continue
                 if (nombre.startsWith(".")) continue
                 if ((archivo.parent ?: "") in ignoradas) continue
                 lista.add(Archivo(c.getLong(iId), ruta, nombre))
