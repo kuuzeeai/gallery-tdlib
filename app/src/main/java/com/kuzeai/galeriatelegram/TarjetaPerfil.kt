@@ -78,11 +78,27 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** Fecha en que se instaló la app, como «15 dic 2026». */
-internal fun fechaDeUnion(ctx: android.content.Context): String = try {
-    val t = ctx.packageManager.getPackageInfo(ctx.packageName, 0).firstInstallTime
-    java.text.SimpleDateFormat(txt(R.string.s_mmm_d_yyyy), java.util.Locale(txt(R.string.lang))).format(java.util.Date(t)).replace(".", "")
-} catch (e: Exception) {
-    ""
+@Composable
+internal fun fechaDelCanal(): String {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("galeria", android.content.Context.MODE_PRIVATE) }
+    var segundos by remember { mutableStateOf(prefs.getInt("canal_fecha", 0)) }
+    LaunchedEffect(Unit) {
+        runCatching {
+            val c = TelegramAuth.cliente ?: return@runCatching
+            val canal = buscarCanalExistente(ctx, c) ?: return@runCatching
+            val chat = c.getChat(chatId = canal) as? dev.g000sha256.tdl.TdlResult.Success ?: return@runCatching
+            val tipo = chat.result.type as? dev.g000sha256.tdl.dto.ChatTypeSupergroup ?: return@runCatching
+            // Para el dueño del canal, esta fecha es la de creación
+            val grupo = c.getSupergroup(supergroupId = tipo.supergroupId) as? dev.g000sha256.tdl.TdlResult.Success
+                ?: return@runCatching
+            segundos = grupo.result.date
+            prefs.edit().putInt("canal_fecha", segundos).apply()
+        }
+    }
+    if (segundos == 0) return ""
+    return java.text.SimpleDateFormat(txt(R.string.s_mmm_d_yyyy), java.util.Locale(txt(R.string.lang)))
+        .format(java.util.Date(segundos * 1000L)).replace(".", "")
 }
 
 /**
@@ -219,7 +235,7 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
     BackHandler { alCerrar() }
     val d by Perfil.datos.collectAsState()
     val uso by Perfil.uso.collectAsState()
-    val desde = remember { fechaDeUnion(ctx) }
+    val desde = fechaDelCanal()
     val brillo = remember { Animatable(0f) }
     LaunchedEffect(Unit) { brillo.animateTo(1f, tween(900)) }
     LaunchedEffect(Unit) { runCatching { Perfil.cargarUso(ctx) } }
@@ -294,7 +310,7 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
 internal fun TarjetaPerfilAjustes(alTocar: () -> Unit) {
     val ctx = LocalContext.current
     val d by Perfil.datos.collectAsState()
-    val desde = remember { fechaDeUnion(ctx) }
+    val desde = fechaDelCanal()
     LaunchedEffect(Unit) {
         var intentos = 0
         while (Perfil.datos.value == null && intentos < 5) {

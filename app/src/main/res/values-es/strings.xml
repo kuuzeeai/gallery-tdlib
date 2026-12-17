@@ -487,4 +487,5 @@
     <string name="s_lock_screen">"Pantalla de bloqueo"</string>
     <string name="s_both_screens">"Ambas"</string>
     <string name="s_wallpaper_set">"Fondo de pantalla puesto"</string>
+    <string name="s_choose_files">"Elegir archivos para subir"</string>
 </resources>

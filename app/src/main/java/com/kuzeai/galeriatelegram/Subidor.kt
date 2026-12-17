@@ -59,6 +59,65 @@ object Subidor {
         }
     }
 
+    /** Sube los archivos elegidos a mano, aunque estén en carpetas ignoradas. */
+    fun subirElegidos(ctx: Context, uris: List<android.net.Uri>) {
+        if (uris.isEmpty() || trabajo?.isActive == true) return
+        val app = ctx.applicationContext
+        progreso.value = Progreso(corriendo = true, total = uris.size)
+        trabajo = scope.launch {
+            var ok = 0
+            var errores = 0
+            try {
+                val c = TelegramAuth.cliente
+                if (c == null) {
+                    aviso(txt(R.string.s_telegram_is_not_ready))
+                    return@launch
+                }
+                val canal = obtenerCanal(app, c) ?: return@launch
+                for (uri in uris) {
+                    currentCoroutineContext().ensureActive()
+                    var copia: File? = null
+                    try {
+                        copia = copiar(app, uri)
+                        progreso.update { it.copy(actual = copia.name) }
+                        val fallo = enviar(c, canal, Archivo(0L, copia.path, copia.name))
+                        if (fallo == null) {
+                            ok++
+                            registrarHuella(app, copia.path)
+                        } else {
+                            errores++
+                            aviso(fallo)
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        errores++
+                        aviso(txt(R.string.s_error_0, e.message))
+                    } finally {
+                        copia?.parentFile?.deleteRecursively()
+                    }
+                    progreso.update { it.copy(subidos = ok, errores = errores) }
+                }
+                aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores))
+            } finally {
+                progreso.update { it.copy(corriendo = false, actual = "") }
+            }
+        }
+    }
+
+    /** Copia temporal con el nombre original (TDLib necesita una ruta). */
+    private fun copiar(ctx: Context, uri: android.net.Uri): File {
+        val nombre = ctx.contentResolver.query(
+            uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null
+        )?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "archivo_${System.currentTimeMillis()}"
+        val carpeta = File(ctx.cacheDir, "manual/${System.nanoTime()}").apply { mkdirs() }
+        val destino = File(carpeta, nombre.replace('/', '_'))
+        ctx.contentResolver.openInputStream(uri)!!.use { entrada ->
+            destino.outputStream().use { entrada.copyTo(it) }
+        }
+        return destino
+    }
+
     suspend fun esperar() {
         trabajo?.join()
     }

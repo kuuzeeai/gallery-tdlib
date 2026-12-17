@@ -48,6 +48,10 @@ fun PanelSubida() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permiso = tienePermiso(ctx) }
 
+    val elegir = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { Subidor.subirElegidos(ctx, it) }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (!permiso) {
             Text(
@@ -85,6 +89,11 @@ fun PanelSubida() {
                 shapes = androidx.compose.material3.ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight)
             ) { Text(if (p.corriendo) txt(R.string.s_pause) else txt(R.string.s_upload_all)) }
+            androidx.compose.material3.OutlinedButton(
+                onClick = { elegir.launch(arrayOf("image/*", "video/*")) },
+                enabled = !p.corriendo,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(txt(R.string.s_choose_files)) }
         }
     }
 }
