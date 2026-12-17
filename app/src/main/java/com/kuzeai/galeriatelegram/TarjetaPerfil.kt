@@ -2,6 +2,7 @@
 
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.animation.core.VectorConverter
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.FilledTonalButton
@@ -92,8 +93,7 @@ internal fun fechaDeUnion(ctx: android.content.Context): String = try {
 internal fun TarjetaIdentidad(d: Perfil.Datos?, desde: String, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val entrada = remember { Animatable(0f) }
-    val inclX = remember { Animatable(0f) }
-    val inclY = remember { Animatable(0f) }
+    val arrastre = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     LaunchedEffect(Unit) { entrada.animateTo(1f, spring(0.6f, Spring.StiffnessVeryLow)) }
     val inf = rememberInfiniteTransition(label = "tarjeta")
     val flota by inf.animateFloat(
@@ -108,10 +108,10 @@ internal fun TarjetaIdentidad(d: Perfil.Datos?, desde: String, modifier: Modifie
             .graphicsLayer {
                 val p = entrada.value
                 cameraDistance = 14f * density
-                rotationY = (1f - p) * -100f + inclY.value
-                rotationX = inclX.value + (flota - 0.5f) * 4f
-                rotationZ = -7f - (1f - p) * 25f + (flota - 0.5f) * 2f
-                translationY = (1f - p) * 500f + (flota - 0.5f) * 18f
+                rotationY = (1f - p) * -100f + (arrastre.value.x * 0.15f).coerceIn(-35f, 35f)
+                rotationX = (-arrastre.value.y * 0.15f).coerceIn(-35f, 35f)
+                translationX = arrastre.value.x * 0.25f
+                translationY = (1f - p) * 500f + arrastre.value.y * 0.25f + (flota - 0.5f) * 12f
                 val e = 0.8f + 0.2f * p
                 scaleX = e
                 scaleY = e
@@ -119,18 +119,11 @@ internal fun TarjetaIdentidad(d: Perfil.Datos?, desde: String, modifier: Modifie
             }
             .pointerInput(Unit) {
                 detectDragGestures(
-                    onDragEnd = {
-                        scope.launch { inclX.animateTo(0f, spring(0.4f, Spring.StiffnessLow)) }
-                        scope.launch { inclY.animateTo(0f, spring(0.4f, Spring.StiffnessLow)) }
-                    },
-                    onDragCancel = {
-                        scope.launch { inclX.animateTo(0f, spring(0.4f, Spring.StiffnessLow)) }
-                        scope.launch { inclY.animateTo(0f, spring(0.4f, Spring.StiffnessLow)) }
-                    }
+                    onDragEnd = { scope.launch { arrastre.animateTo(Offset.Zero, spring(0.4f, Spring.StiffnessLow)) } },
+                    onDragCancel = { scope.launch { arrastre.animateTo(Offset.Zero, spring(0.4f, Spring.StiffnessLow)) } }
                 ) { cambio, delta ->
                     cambio.consume()
-                    scope.launch { inclY.snapTo((inclY.value + delta.x * 0.15f).coerceIn(-35f, 35f)) }
-                    scope.launch { inclX.snapTo((inclX.value - delta.y * 0.15f).coerceIn(-35f, 35f)) }
+                    scope.launch { arrastre.snapTo(arrastre.value + delta) }
                 }
             }
             .clip(forma)
