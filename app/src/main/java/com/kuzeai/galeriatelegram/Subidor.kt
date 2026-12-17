@@ -190,6 +190,7 @@ object Subidor {
         var ok = 0
         var errores = 0
         var seguidos = 0
+        var ultimoError: String? = null
         for (a in pendientes) {
             currentCoroutineContext().ensureActive()
             val h = huella(a.ruta)
@@ -213,12 +214,13 @@ object Subidor {
             } else {
                 errores++
                 seguidos++
+                ultimoError = fallo
                 aviso(fallo)
                 if (seguidos >= 5) return
             }
             progreso.update { it.copy(subidos = ok, errores = errores) }
         }
-        if (pendientes.isNotEmpty()) aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores))
+        if (pendientes.isNotEmpty()) aviso(txt(R.string.s_finished_0_uploaded_1_failed, ok, errores) + (if (ultimoError != null) "\nÚltimo error: $ultimoError" else ""))
     }
 
     private suspend fun obtenerCanal(ctx: Context, c: TdlClient): Long? {
