@@ -133,7 +133,7 @@ private fun PaginaVisor(
     tapado: Boolean,
     alToque: () -> Unit,
     alZoom: (Boolean) -> Unit,
-    fijarVideo: (VideoView?) -> Unit,
+    fijarVideo: (ControlVideo?) -> Unit,
     fijarMotor: (MediaPlayer) -> Unit,
     alCompletar: () -> Unit,
     registrar: (Int) -> Unit,
@@ -246,7 +246,7 @@ private fun PaginaVisor(
                 }
             } else if (item.esVideo && activa && r != null && respaldo) {
                 key(item.id) {
-                    ReproductorRespaldo(item.archivoId, r, tapado) { codigo ->
+                    ReproductorRespaldo(item.archivoId, r, tapado, fijarVideo) { codigo ->
                         alcance.launch { diagnostico = diagnosticarVideo(item.archivoId, item.nombre, r, codigo, 0) }
                     }
                 }
@@ -256,8 +256,10 @@ private fun PaginaVisor(
                         modifier = Modifier.fillMaxSize(),
                         factory = { x ->
                             VideoView(x).apply {
+                                val ctl = ControlVideoNativo(this)
                                 setVideoPath(r)
                                 setOnPreparedListener { mp ->
+                                    ctl.mp = mp
                                     fijarMotor(mp)
                                     val dur = mp.duration
                                     // Videos muy cortos (como un GIF) se repiten solos
@@ -280,7 +282,7 @@ private fun PaginaVisor(
                                     respaldo = true
                                     true
                                 }
-                                fijarVideo(this)
+                                fijarVideo(ctl)
                             }
                         },
                         update = { if (tapado) it.pause() },
@@ -468,7 +470,7 @@ private fun VisorInterno(
     var tarea by remember { mutableStateOf<String?>(null) }
     var avance by remember { mutableFloatStateOf(-1f) }
 
-    var video by remember(actual.id) { mutableStateOf<VideoView?>(null) }
+    var video by remember(actual.id) { mutableStateOf<ControlVideo?>(null) }
     var motor by remember(actual.id) { mutableStateOf<MediaPlayer?>(null) }
     var reproduciendo by remember(actual.id) { mutableStateOf(false) }
     var posicion by remember(actual.id) { mutableIntStateOf(0) }
@@ -483,12 +485,12 @@ private fun VisorInterno(
     // Mantener pulsado: reproducir a 2x mientras se sostiene
     var acelerado by remember(actual.id) { mutableStateOf(false) }
     fun acelerar(encender: Boolean) {
-        val mp = motor ?: return
+        val vc = video ?: return
         if (encender == acelerado) return
         if (encender && !reproduciendo) return
         val sonaba = reproduciendo
         try {
-            mp.playbackParams = mp.playbackParams.setSpeed(if (encender) 2f else 1f)
+            vc.velocidad(if (encender) 2f else 1f)
             acelerado = encender
             // Cambiar la velocidad no debe reanudar un video que ya terminó o estaba en pausa
             if (!sonaba) { video?.pause(); reproduciendo = false }
@@ -934,7 +936,7 @@ private fun VisorInterno(
                                 IconButton(onClick = {
                                     silencio = !silencio
                                     val v = if (silencio) 0f else 1f
-                                    motor?.setVolume(v, v)
+                                    video?.volumen(v)
                                 }, modifier = Modifier.size(40.dp)) {
                                     Icon(
                                         painterResource(if (silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),

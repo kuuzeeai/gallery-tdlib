@@ -18,7 +18,7 @@ import java.io.File
 
 /** Para los videos que el lector de Android rechaza (algunos MP4 cortos): ExoPlayer, en bucle. */
 @Composable
-internal fun ReproductorRespaldo(archivoId: Int, ruta: String, tapado: Boolean, alFallar: (Int) -> Unit) {
+internal fun ReproductorRespaldo(archivoId: Int, ruta: String, tapado: Boolean, fijarVideo: (ControlVideo?) -> Unit, alFallar: (Int) -> Unit) {
     val ctx = LocalContext.current
     var local by remember { mutableStateOf(if (ruta.startsWith("http")) null else ruta) }
     LaunchedEffect(Unit) {
@@ -46,6 +46,13 @@ internal fun ReproductorRespaldo(archivoId: Int, ruta: String, tapado: Boolean, 
         reproductor.addListener(oyente)
         reproductor.prepare()
         onDispose { reproductor.release() }
+    }
+    LaunchedEffect(reproductor) {
+        val ctl = ControlVideoExo(reproductor)
+        fijarVideo(ctl)
+        try {
+            while (true) { ctl.actualizar(); kotlinx.coroutines.delay(150) }
+        } finally { fijarVideo(null) }
     }
     LaunchedEffect(reproductor, tapado) { reproductor.playWhenReady = !tapado }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
