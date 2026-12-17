@@ -200,11 +200,7 @@ private fun PaginaVisor(
             if (c == null) { fallo = true; return@LaunchedEffect }
             delay(200)
             registrar(item.archivoId)
-            // Los videos pequeños se bajan enteros: por tramos los muy cortos fallan
-            val info = c.getFile(fileId = item.archivoId) as? dev.g000sha256.tdl.TdlResult.Success
-            val peso = info?.let { maxOf(it.result.size, it.result.expectedSize) } ?: 0L
-            val porTramos = if (peso in 1L..1_000_000L) null else Streaming.url(c, item.archivoId)
-            val r = porTramos ?: bajarArchivo(c, item.archivoId) { avance = it }
+            val r = Streaming.url(c, item.archivoId) ?: bajarArchivo(c, item.archivoId) { avance = it }
             if (r == null) fallo = true else ruta = r
         }
     }
@@ -258,8 +254,7 @@ private fun PaginaVisor(
                                     fijarMotor(mp)
                                     val dur = mp.duration
                                     // Videos muy cortos (como un GIF) se repiten solos
-                                    val corto = dur <= 8000
-                                    mp.isLooping = bucle || corto
+                                    mp.isLooping = bucle || dur in 1..8000
                                     val guardado = if (reanudar && dur >= Reproduccion.MIN_LARGO)
                                         Reproduccion.posicionGuardada(ctxPagina, item.id) else 0
                                     val retomar = if (guardado in 1 until dur - 10_000) guardado else 0
@@ -269,7 +264,7 @@ private fun PaginaVisor(
                                             ctxPagina, txt(R.string.s_resuming_from_0, tiempo(retomar)), Toast.LENGTH_SHORT
                                         ).show()
                                     } else if (!automatica) seekTo(1)
-                                    if ((automatica || corto) && !tapadoActual) start()
+                                    if (automatica && !tapadoActual) start()
                                 }
                                 setOnCompletionListener { alCompletar() }
                                 setOnErrorListener { _, que, extra ->

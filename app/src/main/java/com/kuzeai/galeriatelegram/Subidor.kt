@@ -166,10 +166,6 @@ object Subidor {
         m.createNotificationChannel(
             android.app.NotificationChannel("subida", txt(R.string.s_upload_to_telegram), android.app.NotificationManager.IMPORTANCE_LOW)
         )
-        if (!p.corriendo && Automatico.activo(ctx)) {
-            m.notify(3, ServicioVigilante.normal(ctx))
-            return
-        }
         val faltan = (p.total - p.subidos - p.errores).coerceAtLeast(0)
         val abrir = android.app.PendingIntent.getActivity(
             ctx, 0,
@@ -185,7 +181,7 @@ object Subidor {
             .setOngoing(p.corriendo)
             .setOnlyAlertOnce(true)
         if (p.corriendo) b.setProgress(p.total, p.subidos + p.errores, false)
-        m.notify(3, b.build())
+        m.notify(1, b.build())
     }
 
     suspend fun esperar() {
