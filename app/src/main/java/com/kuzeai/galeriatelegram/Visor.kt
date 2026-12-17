@@ -149,6 +149,7 @@ private fun PaginaVisor(
     val tapadoActual by rememberUpdatedState(tapado)
     val alcance = rememberCoroutineScope()
     var diagnostico by remember(item.id) { mutableStateOf<String?>(null) }
+    var respaldo by remember(item.id) { mutableStateOf(false) }
     DialogoDiagnostico(diagnostico) { diagnostico = null }
     val ctxPagina = LocalContext.current
     val automatica = remember { Reproduccion.automatica(ctxPagina) }
@@ -243,6 +244,12 @@ private fun PaginaVisor(
                         onRelease = { (it.drawable as? AnimatedImageDrawable)?.stop() }
                     )
                 }
+            } else if (item.esVideo && activa && r != null && respaldo) {
+                key(item.id) {
+                    ReproductorRespaldo(item.archivoId, r, tapado) { codigo ->
+                        alcance.launch { diagnostico = diagnosticarVideo(item.archivoId, item.nombre, r, codigo, 0) }
+                    }
+                }
             } else if (item.esVideo && activa && r != null) {
                 key(item.id) {
                     AndroidView(
@@ -267,8 +274,10 @@ private fun PaginaVisor(
                                     if (automatica && !tapadoActual) start()
                                 }
                                 setOnCompletionListener { alCompletar() }
-                                setOnErrorListener { _, que, extra ->
-                                    alcance.launch { diagnostico = diagnosticarVideo(item.archivoId, item.nombre, r, que, extra) }
+                                setOnErrorListener { _, _, _ ->
+                                    // El lector de Android no pudo: se intenta con ExoPlayer
+                                    fijarVideo(null)
+                                    respaldo = true
                                     true
                                 }
                                 fijarVideo(this)
