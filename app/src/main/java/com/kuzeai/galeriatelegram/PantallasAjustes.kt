@@ -192,6 +192,18 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
         }
         SeccionAjuste(txt(R.string.s_background), 2) { SelectorFondo() }
         SeccionAjuste(txt(R.string.s_app_icon), 3) { SelectorIcono() }
+        SeccionAjuste(txt(R.string.s_glass), 4) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    txt(R.string.s_glass_desc), Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                androidx.compose.material3.Switch(
+                    checked = Apariencia.cristal(ctx),
+                    onCheckedChange = { Apariencia.fijarCristal(ctx, it) }
+                )
+            }
+        }
     }
 }
 

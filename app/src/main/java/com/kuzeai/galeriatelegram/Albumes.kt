@@ -2,6 +2,7 @@
 
 package com.kuzeai.galeriatelegram
 
+import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -200,6 +201,8 @@ private fun TarjetaAlbum(
     portada: ItemGaleria?,
     alTocar: () -> Unit
 ) {
+    val cristal = Apariencia.cristal(androidx.compose.ui.platform.LocalContext.current)
+    val fondoPortada = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
     Column(Modifier.fillMaxWidth()) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
@@ -208,6 +211,7 @@ private fun TarjetaAlbum(
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = alTocar)
         ) {
+            Box(Modifier.fillMaxSize().then(if (cristal) Modifier.layerBackdrop(fondoPortada) else Modifier)) {
             if (portada != null) {
                 Miniatura(portada, 480, true, Modifier.fillMaxSize())
             } else Column(Modifier.fillMaxSize()) {
@@ -225,6 +229,17 @@ private fun TarjetaAlbum(
                     }
                 }
             }
+            }
+            if (cristal) {
+                Text(
+                    textoCantidad(fotos.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(10.dp)
+                        .cristal(fondoPortada, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.25f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
         }
         Text(
             nombre,
@@ -233,7 +248,7 @@ private fun TarjetaAlbum(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 4.dp, top = 8.dp)
         )
-        Text(
+        if (!cristal) Text(
             textoCantidad(fotos.size),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

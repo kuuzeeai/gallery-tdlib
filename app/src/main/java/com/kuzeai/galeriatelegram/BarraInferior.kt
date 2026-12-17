@@ -45,7 +45,8 @@ fun BarraInferior(
     busquedaActiva: Boolean,
     alElegir: (Int) -> Unit,
     alBuscar: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fondoCristal: com.kyant.backdrop.Backdrop? = null
 ) {
     if (Apariencia.seleccionando > 0) return
     Row(
@@ -58,9 +59,11 @@ fun BarraInferior(
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 6.dp,
-            tonalElevation = 3.dp
+            color = if (fondoCristal != null) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = if (fondoCristal != null) 0.dp else 6.dp,
+            tonalElevation = 3.dp,
+            modifier = if (fondoCristal != null)
+                Modifier.cristal(fondoCristal, MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)) else Modifier
         ) {
             Row(
                 modifier = Modifier.padding(6.84.dp),
@@ -88,10 +91,12 @@ fun BarraInferior(
             Surface(
                 onClick = alBuscar,
                 shape = CircleShape,
-                color = fondo,
+                color = if (fondoCristal != null) Color.Transparent else fondo,
                 contentColor = tinta,
-                shadowElevation = 6.dp,
-                modifier = Modifier.size(54.72.dp)
+                shadowElevation = if (fondoCristal != null) 0.dp else 6.dp,
+                modifier = Modifier.size(54.72.dp).then(
+                    if (fondoCristal != null) Modifier.cristal(fondoCristal, fondo.copy(alpha = 0.55f)) else Modifier
+                )
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(

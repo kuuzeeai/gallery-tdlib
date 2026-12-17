@@ -492,4 +492,6 @@
     <string name="s_time_left_0">"quedan aprox. %1$s"</string>
     <string name="s_video_diag">"Diagnóstico del video"</string>
     <string name="s_copy_diag">"Copiar"</string>
+    <string name="s_glass">"Efecto de cristal"</string>
+    <string name="s_glass_desc">"Barra inferior y portadas de álbumes. Completo en Android 13 o superior."</string>
 </resources>

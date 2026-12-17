@@ -57,6 +57,15 @@ internal object Apariencia {
     }
 
     fun negro(ctx: Context): Boolean = modo(ctx) == 3
+
+    private var estadoCristal: MutableState<Boolean>? = null
+    private fun cristalEstado(ctx: Context): MutableState<Boolean> = estadoCristal
+        ?: mutableStateOf(prefs(ctx).getBoolean("efecto_cristal", false)).also { estadoCristal = it }
+    fun cristal(ctx: Context): Boolean = cristalEstado(ctx).value
+    fun fijarCristal(ctx: Context, valor: Boolean) {
+        cristalEstado(ctx).value = valor
+        prefs(ctx).edit().putBoolean("efecto_cristal", valor).apply()
+    }
 }
 
 internal fun ColorScheme.negroPuro() = copy(
