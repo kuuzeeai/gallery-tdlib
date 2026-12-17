@@ -38,7 +38,8 @@ class ServicioSubida : Service() {
             vigilante = scope.launch {
                 Subidor.esperar()
                 val fin = Subidor.progreso.value
-                notificar(construir(fin.mensaje ?: txt(R.string.s_finished), 0, 0, false))
+                notificar(if (Automatico.activo(this@ServicioSubida)) ServicioVigilante.normal(this@ServicioSubida)
+                    else construir(fin.mensaje ?: txt(R.string.s_finished), 0, 0, false))
                 stopForeground(STOP_FOREGROUND_DETACH)
                 stopSelf()
             }
@@ -85,7 +86,7 @@ class ServicioSubida : Service() {
     }
 
     companion object {
-        private const val ID = 1
+        private const val ID = 3
         private const val CANAL = "subida"
 
         fun arrancar(ctx: Context) {

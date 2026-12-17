@@ -44,6 +44,7 @@ internal suspend fun diagnosticarVideo(archivoId: Int, nombre: String, ruta: Str
         } else {
             t.appendLine("En disco: no existe")
         }
+        if (archivo.exists()) runCatching { t.appendLine("Cajas:" + cajas(archivo)) }
         val x = MediaExtractor()
         try {
             x.setDataSource(ruta)
@@ -79,4 +80,38 @@ internal fun DialogoDiagnostico(texto: String?, alCerrar: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = alCerrar) { Text("OK") } }
     )
+}
+
+/** Lista las partes del MP4 (y el códec declarado) para ver qué le falta. */
+private fun cajas(archivo: File): String {
+    val t = StringBuilder()
+    val dentro = setOf("moov", "trak", "mdia", "minf", "stbl", "mvex", "moof", "traf")
+    java.io.RandomAccessFile(archivo, "r").use { r ->
+        var lineas = 0
+        fun leer(ini: Long, fin: Long, nivel: Int) {
+            var p = ini
+            while (p + 8 <= fin && lineas < 40) {
+                r.seek(p)
+                var largo = r.readInt().toLong() and 0xffffffffL
+                val b = ByteArray(4).also { r.readFully(it) }
+                val tipo = String(b, Charsets.ISO_8859_1)
+                var cab = 8L
+                if (largo == 1L) { largo = r.readLong(); cab = 16L }
+                if (largo == 0L) largo = fin - p
+                if (largo < cab) return
+                var extra = ""
+                if (tipo == "stsd" && largo >= cab + 16) {
+                    r.seek(p + cab + 12)
+                    extra = " " + String(ByteArray(4).also { r.readFully(it) }, Charsets.ISO_8859_1)
+                }
+                t.append("\n").append("  ".repeat(nivel)).append(tipo).append(' ').append(largo).append(extra)
+                if (p + largo > fin) t.append(" (CORTADA)")
+                lineas++
+                if (tipo in dentro) leer(p + cab, minOf(p + largo, fin), nivel + 1)
+                p += largo
+            }
+        }
+        leer(0L, r.length(), 0)
+    }
+    return t.toString()
 }

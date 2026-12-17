@@ -39,7 +39,7 @@ class ServicioVigilante : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         crearCanal()
-        val n = construir()
+        val n = normal(this)
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -134,17 +134,22 @@ class ServicioVigilante : Service() {
         )
     }
 
-    private fun construir(): Notification =
-        Notification.Builder(this, CANAL)
-            .setSmallIcon(android.R.drawable.stat_sys_upload_done)
-            .setContentTitle("TeleGalería")
-            .setContentText(txt(R.string.s_watching_for_new_photos_and))
-            .setOngoing(true)
-            .build()
-
     companion object {
         private const val ID = 3
         private const val CANAL = "vigilante"
+
+        /** La notificación de reposo; las subidas usan su mismo número y luego la reponen. */
+        fun normal(ctx: Context): Notification {
+            ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CANAL, txt(R.string.s_new_file_watcher), NotificationManager.IMPORTANCE_MIN)
+            )
+            return Notification.Builder(ctx, CANAL)
+                .setSmallIcon(android.R.drawable.stat_sys_upload_done)
+                .setContentTitle("TeleGalería")
+                .setContentText(txt(R.string.s_watching_for_new_photos_and))
+                .setOngoing(true)
+                .build()
+        }
 
         fun arrancar(ctx: Context) {
             try {

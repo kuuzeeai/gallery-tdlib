@@ -147,9 +147,9 @@ class TrabajoSubida(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             .setOngoing(true)
             .build()
         return if (Build.VERSION.SDK_INT >= 29) {
-            ForegroundInfo(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ForegroundInfo(3, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
-            ForegroundInfo(2, n)
+            ForegroundInfo(3, n)
         }
     }
 
