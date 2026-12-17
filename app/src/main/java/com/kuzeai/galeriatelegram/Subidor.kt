@@ -270,10 +270,10 @@ object Subidor {
                 }
                 is TdlResult.Success -> {
                     val id = r.result.id
-                    for (i in 1..1200) {
+                    for (i in 1..7200) {
                         val res = resultados.remove(id)
                         if (res != null) return if (res.isEmpty()) null else res
-                        delay(500); if (i == 1200) return txt(R.string.s_no_confirmation_from_telegra)
+                        delay(500); if (i == 7200) return txt(R.string.s_no_confirmation_from_telegra)
                     }
                 }
             }
