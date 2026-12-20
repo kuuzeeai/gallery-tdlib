@@ -387,7 +387,7 @@ private fun DetalleAlbum(
                     guardarAlbumes = guardarAlbumes,
                     albumActual = nombre,
                     alPortada = { x -> alPortada(x.id) }
-                ) { navegables = lista; abierto = it }
+                ) { if (it.esVideo) Streaming.precargar(it); navegables = lista; abierto = it }
             }
         }
     }

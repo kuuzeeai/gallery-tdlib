@@ -33,8 +33,32 @@ object Streaming {
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
     )
 
+    private val precargados = ConcurrentHashMap.newKeySet<Int>()
+
+    /** Deja listo el servidor local (y el motor de video del sistema) para que el primer video no pague su arranque. */
+    fun calentar() {
+        alcanceLimpieza.launch {
+            iniciar()
+            try { android.media.MediaPlayer().release() } catch (_: Exception) {}
+        }
+    }
+
+    /** Empieza a preparar un video (archivo, servidor y primer tramo) antes de que se abra su página. */
+    fun precargar(item: ItemGaleria) {
+        if (!item.esVideo || !precargados.add(item.archivoId)) return
+        val c = TelegramAuth.cliente ?: run { precargados.remove(item.archivoId); return }
+        alcanceLimpieza.launch {
+            val ps = item.partes
+            if (ps != null) urlPartes(c, item.archivoId, ps) else url(c, item.archivoId)
+            val primero = ps?.firstOrNull()?.archivoId ?: item.archivoId
+            val tam = ps?.firstOrNull()?.tam ?: tamanos[item.archivoId] ?: return@launch
+            leer(c, primero, 0, minOf(TRAMO.toLong(), tam).toInt())
+        }
+    }
+
     /** Borra del disco lo que se bajó de este video (al salir de su página). */
     fun liberar(fileId: Int) {
+        precargados.remove(fileId)
         tamanos.remove(fileId)
         acumulado.remove(fileId)
         val c = TelegramAuth.cliente ?: return
@@ -47,6 +71,7 @@ object Streaming {
         val ps = item.partes
         if (ps == null) { liberar(item.archivoId); return }
         virtuales.remove(item.archivoId)
+        precargados.remove(item.archivoId)
         ps.forEach { liberar(it.archivoId) }
     }
 

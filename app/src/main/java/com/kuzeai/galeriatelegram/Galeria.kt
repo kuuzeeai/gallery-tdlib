@@ -196,6 +196,8 @@ fun Galeria(
     var fallo by remember { mutableStateOf(false) }
     var intento by remember { mutableIntStateOf(0) }
 
+    LaunchedEffect(Unit) { Streaming.calentar() }
+
     LaunchedEffect(elementos) {
         val cl = TelegramAuth.cliente
         if (cl != null && elementos != null && elementos.isNotEmpty()) Etiquetado.procesar(ctx, cl, elementos)
@@ -367,6 +369,7 @@ fun Galeria(
                     ) {
                         // Una foto del carrusel puede no estar en la lista de «Videos»
                         navegables = if (it in visibles) visibles else elementos.filter { x -> !x.esVideo }
+                        if (it.esVideo) Streaming.precargar(it)
                         abierto = it
                     }
                 }

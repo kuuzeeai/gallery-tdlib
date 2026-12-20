@@ -159,7 +159,7 @@ private fun PaginaVisor(
     val saltoActual by rememberUpdatedState(alSaltoVideo)
     val aceleradoActual by rememberUpdatedState(alAcelerar)
     var grande by remember(item.id) { mutableStateOf<Bitmap?>(null) }
-    var chica by remember(item.id) { mutableStateOf<Bitmap?>(null) }
+    var chica by remember(item.id) { mutableStateOf<Bitmap?>(item.miniId?.let { Miniaturas.cacheado(it) }) }
     var ruta by remember(item.id) { mutableStateOf<String?>(null) }
     var fallo by remember(item.id) { mutableStateOf(false) }
     var gifRuta by remember(item.id) { mutableStateOf<String?>(null) }
@@ -179,7 +179,7 @@ private fun PaginaVisor(
         val fid = item.miniId
         if (fid != null) chica = Miniaturas.bitmap(c, fid, 256, true)
         if (!item.esVideo) {
-            delay(150)
+            if (!activa) delay(150)
             registrar(item.archivoId)
             val rutaFoto = bajarArchivo(c, item.archivoId) { avance = it }
             if (rutaFoto == null) {
@@ -199,7 +199,6 @@ private fun PaginaVisor(
         if (item.esVideo && activa && ruta == null) {
             val c = TelegramAuth.cliente
             if (c == null) { fallo = true; return@LaunchedEffect }
-            delay(200)
             registrar(item.archivoId)
             val r = if (item.partes != null) Streaming.urlPartes(c, item.archivoId, item.partes)
             else Streaming.url(c, item.archivoId) ?: bajarArchivo(c, item.archivoId) { avance = it }
