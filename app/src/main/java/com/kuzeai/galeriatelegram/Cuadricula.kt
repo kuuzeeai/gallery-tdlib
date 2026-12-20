@@ -323,7 +323,7 @@ private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.
 @Composable
 internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier: Modifier, ajustar: Boolean = false) {
     val fid = item.miniId ?: if (!item.esVideo) item.archivoId else null
-    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.id)) }
+    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.archivoId.toLong())) }
     var img by remember(item.id) {
         mutableStateOf(
             if (guardar && fid != null) Miniaturas.cacheado(fid)?.asImageBitmap() else null
@@ -332,7 +332,7 @@ internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier:
     LaunchedEffect(item.id) {
         val datos = item.mini
         if (mini == null && datos != null) {
-            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.id, datos) }
+            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.archivoId.toLong(), datos) }
         }
         if (img == null) {
             val c = TelegramAuth.cliente
@@ -351,7 +351,7 @@ internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier:
 /** Foto del carrusel: borrosa al instante, luego la miniatura y al final la original nítida. */
 @Composable
 private fun ImagenGrande(item: ItemGaleria, modifier: Modifier) {
-    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.id)) }
+    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.archivoId.toLong())) }
     var chica by remember(item.id) { mutableStateOf<ImageBitmap?>(null) }
     var grande by remember(item.id) {
         mutableStateOf(Miniaturas.grandeGuardada(item.archivoId)?.asImageBitmap())
@@ -360,7 +360,7 @@ private fun ImagenGrande(item: ItemGaleria, modifier: Modifier) {
         val c = TelegramAuth.cliente ?: return@LaunchedEffect
         val datos = item.mini
         if (mini == null && datos != null) {
-            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.id, datos) }
+            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.archivoId.toLong(), datos) }
         }
         if (grande == null) {
             item.miniId?.let { chica = Miniaturas.bitmap(c, it, if (item.esVideo) 1080 else 640, true)?.asImageBitmap() }

@@ -127,7 +127,7 @@ internal object MensajesPartes {
     val porPrimero = java.util.concurrent.ConcurrentHashMap<Long, List<Long>>()
 }
 
-private class TrozoMsg(
+internal class TrozoMsg(
     val n: Int, val de: Int, val msgId: Long, val fileId: Int, val tam: Long, val fecha: Int,
     val miniId: Int?, val mini: ByteArray?, val vertical: Boolean?, val nombre: String, val total: Long
 )
@@ -148,13 +148,25 @@ internal suspend fun cargarItems(canal: Long, c: TdlClient): List<ItemGaleria> =
 internal suspend fun cargarItemsEstricto(canal: Long, c: TdlClient): List<ItemGaleria> =
     leerCanal(canal, c, estricto = true)
 
-private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): List<ItemGaleria> {
+/** Hasta dónde se leyó un canal (para ir pidiendo más al deslizar) y los trozos de videos partidos que esperan el resto. */
+internal class CursorCanal(var ultimo: Long = 0L, var termino: Boolean = false) {
+    val pendientes = LinkedHashMap<String, ArrayList<TrozoMsg>>()
+}
+
+/** Lee el canal de a poco: devuelve al menos [minimo] elementos (o todos los que queden) desde donde quedó el cursor. */
+internal suspend fun cargarPaginaEstricta(canal: Long, c: TdlClient, cursor: CursorCanal, minimo: Int = 60): List<ItemGaleria> =
+    leerCanal(canal, c, estricto = true, desde = cursor.ultimo, maxItems = minimo, cursor = cursor, registrarPartes = false)
+
+private suspend fun leerCanal(
+    canal: Long, c: TdlClient, estricto: Boolean,
+    desde: Long = 0L, maxItems: Int = 5000, cursor: CursorCanal? = null, registrarPartes: Boolean = true
+): List<ItemGaleria> {
     val abierto = c.getChat(chatId = canal)
     if (estricto && abierto !is TdlResult.Success) throw FalloCarga(txt(R.string.s_could_not_open_the_channel))
     val lista = ArrayList<ItemGaleria>()
-    val grupos = LinkedHashMap<String, ArrayList<TrozoMsg>>()
-    var ultimo = 0L
-    while (lista.size < 5000) {
+    val grupos = cursor?.pendientes ?: LinkedHashMap<String, ArrayList<TrozoMsg>>()
+    var ultimo = desde
+    while (lista.size < maxItems) {
         val r = c.getChatHistory(
             chatId = canal, fromMessageId = ultimo, offset = 0, limit = 100, onlyLocal = false
         )
@@ -163,7 +175,7 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
             break
         }
         val msgs = r.result.messages.filterNotNull()
-        if (msgs.isEmpty()) break
+        if (msgs.isEmpty()) { cursor?.termino = true; break }
         for (m in msgs) {
             val cont = m.content
             if (cont is MessageDocument) {
@@ -202,11 +214,16 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
         ultimo = msgs.last().id
     }
     // Videos partidos: un solo elemento por grupo, solo si están todos los trozos
-    for (ps in grupos.values) {
+    var huboPartes = false
+    val itGrupos = grupos.values.iterator()
+    while (itGrupos.hasNext()) {
+        val ps = itGrupos.next()
         val ord = ps.sortedBy { it.n }
         if (ord.map { it.n } != (1..ord[0].de).toList()) continue
+        if (cursor != null) itGrupos.remove()
+        huboPartes = true
         val p1 = ord[0]
-        MensajesPartes.porPrimero[p1.msgId] = ord.map { it.msgId }
+        if (registrarPartes) MensajesPartes.porPrimero[p1.msgId] = ord.map { it.msgId }
         lista.add(
             ItemGaleria(
                 p1.msgId, p1.nombre, true, p1.miniId, p1.fileId, p1.fecha, p1.mini, p1.vertical,
@@ -214,7 +231,8 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
             )
         )
     }
-    if (grupos.isNotEmpty()) lista.sortByDescending { it.fecha }
+    if (huboPartes) lista.sortByDescending { it.fecha }
+    cursor?.ultimo = ultimo
     return lista
 }
 

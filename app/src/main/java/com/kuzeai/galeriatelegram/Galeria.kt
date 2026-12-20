@@ -434,20 +434,45 @@ fun Galeria(
     val listas = remember { mutableStateMapOf<Long, List<ItemGaleria>>() }
     var fallo by remember { mutableStateOf(false) }
     var intento by remember { mutableIntStateOf(0) }
+    val cursores = remember { HashMap<Long, CursorCanal>() }
+    var cargandoMas by remember { mutableStateOf(false) }
     val extra = canalId
     var favExtra by remember(extra) { mutableStateOf(if (extra != null) CanalesExtra.favoritos(ctx, extra) else emptySet()) }
     var carpExtra by remember(extra) { mutableStateOf(if (extra != null) CanalesExtra.carpetas(ctx, extra) else emptyMap()) }
 
+    // Canal extra: se lee de a poco; al deslizar cerca del final se pide la siguiente tanda
+    suspend fun traerPagina(canal: Long) {
+        val cur = cursores.getOrPut(canal) { CursorCanal() }
+        if (cur.termino || cargandoMas) return
+        cargandoMas = true
+        try {
+            val c = TelegramAuth.cliente ?: throw FalloCarga("sin cliente")
+            val nuevos = cargarPaginaEstricta(canal, c, cur)
+            listas[canal] = ((listas[canal] ?: emptyList()) + nuevos).distinctBy { it.id }
+        } finally {
+            cargandoMas = false
+        }
+    }
     LaunchedEffect(extra, intento) {
         if (extra == null || listas.containsKey(extra)) return@LaunchedEffect
         fallo = false
         try {
-            val c = TelegramAuth.cliente ?: throw FalloCarga("sin cliente")
-            listas[extra] = cargarItemsEstricto(extra, c)
+            traerPagina(extra)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             fallo = true
+        }
+    }
+    LaunchedEffect(extra) {
+        if (extra == null) return@LaunchedEffect
+        snapshotFlow {
+            val li = cuadricula.layoutInfo
+            Triple(li.visibleItemsInfo.lastOrNull()?.index ?: 0, li.totalItemsCount, listas[extra]?.size ?: 0)
+        }.collect { (ultimo, total, _) ->
+            if (total > 0 && ultimo >= total - 12) {
+                try { traerPagina(extra) } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+            }
         }
     }
     LaunchedEffect(extra) { cuadricula.scrollToItem(0) }
@@ -463,13 +488,14 @@ fun Galeria(
     }
     val control = if (extra == null) null else ControlExtra(
         fallo = fallo,
-        reintentar = { listas.remove(extra); intento++ },
+        reintentar = { listas.remove(extra); cursores.remove(extra); intento++ },
         refrescar = {
             try {
                 val c = TelegramAuth.cliente
                 if (c != null) {
-                    val nuevos = cargarItems(extra, c)
-                    if (nuevos.isNotEmpty()) listas[extra] = nuevos
+                    val cur = CursorCanal()
+                    val nuevos = cargarPaginaEstricta(extra, c, cur)
+                    if (nuevos.isNotEmpty()) { cursores[extra] = cur; listas[extra] = nuevos }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -478,7 +504,7 @@ fun Galeria(
         }
     )
 
-    GaleriaContenido(
+    key(extra) { GaleriaContenido(
         modifier = modifier,
         elementos = if (extra == null) elementos else listas[extra],
         alCargar = if (extra == null) alCargar else alCargarExtra,
@@ -501,7 +527,7 @@ fun Galeria(
                 alQuitar = { quitando = it }
             )
         }
-    )
+    ) }
 
     if (agregando) {
         DialogoAgregarCanal(

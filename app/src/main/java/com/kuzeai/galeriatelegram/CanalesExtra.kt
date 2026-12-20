@@ -95,13 +95,16 @@ internal class ControlExtra(
     val refrescar: suspend () -> Unit
 )
 
-/** Foto de un chat (la baja si hace falta); null mientras carga o si no tiene. */
+/** Foto del canal: se pide a Telegram por su id (y se guarda en disco); null mientras carga o si no tiene. */
 @Composable
-private fun fotoDeChat(fileId: Int?): Bitmap? {
-    var b by remember(fileId) { mutableStateOf<Bitmap?>(fileId?.let { Miniaturas.cacheado(it) }) }
-    LaunchedEffect(fileId) {
-        val cl = TelegramAuth.cliente
-        if (fileId != null && b == null && cl != null) b = Miniaturas.bitmap(cl, fileId, 160, true)
+private fun fotoDeCanal(canal: Long, guardado: Int?): Bitmap? {
+    var b by remember(canal) { mutableStateOf<Bitmap?>(guardado?.let { Miniaturas.cacheado(it) }) }
+    LaunchedEffect(canal) {
+        if (b != null) return@LaunchedEffect
+        val cl = TelegramAuth.cliente ?: return@LaunchedEffect
+        val ch = cl.getChat(chatId = canal)
+        val f = (if (ch is TdlResult.Success) ch.result.photo?.small?.id else null) ?: guardado
+        if (f != null) b = Miniaturas.bitmap(cl, f, 160, true)
     }
     return b
 }
@@ -162,6 +165,17 @@ internal fun BarraCanales(
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var principal by remember { mutableStateOf<Bitmap?>(null) }
+    val iconoApp = remember {
+        try {
+            val d = ctx.packageManager.getApplicationIcon(ctx.packageName)
+            Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888).also {
+                d.setBounds(0, 0, 160, 160)
+                d.draw(android.graphics.Canvas(it))
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
     LaunchedEffect(Unit) {
         val cl = TelegramAuth.cliente ?: return@LaunchedEffect
         val id = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).getLong("canal_id", 0L)
@@ -175,11 +189,11 @@ internal fun BarraCanales(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Burbuja(txt(R.string.s_main_channel), principal, R.drawable.ic_galeria, "M", elegido == null, { alElegir(null) })
+        Burbuja(txt(R.string.s_main_channel), principal ?: iconoApp, R.drawable.ic_galeria, "M", elegido == null, { alElegir(null) })
         canales.forEach { c ->
             Burbuja(
                 nombre = c.nombre,
-                foto = fotoDeChat(c.foto),
+                foto = fotoDeCanal(c.id, c.foto),
                 icono = null,
                 inicial = c.nombre.take(1).uppercase(),
                 elegida = elegido == c.id,
