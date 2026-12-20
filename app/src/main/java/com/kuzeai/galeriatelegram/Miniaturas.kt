@@ -112,7 +112,10 @@ object Miniaturas {
     }
     private val cacheMinis = LruCache<Long, ImageBitmap>(3000)
     private val limite = Semaphore(3)
-    private val limiteFotogramas = Semaphore(2)
+    private val limiteFotogramas = Semaphore(4)
+    private val limiteFondo = Semaphore(2)
+    private val alcanceFondo = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
+    private val trabajosFondo = java.util.concurrent.CopyOnWriteArrayList<kotlinx.coroutines.Job>()
     private val cacheFotogramas = object : LruCache<Int, Bitmap>(30 * 1024 * 1024) {
         override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount
     }
@@ -130,9 +133,18 @@ object Miniaturas {
                 val r = android.media.MediaMetadataRetriever()
                 try {
                     r.setDataSource(url, HashMap<String, String>())
-                    val f = r.getFrameAtTime(1_000_000L, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                        ?: r.getFrameAtTime(0L)
-                    f?.let {
+                    val md = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                    val t = (md / 2) * 1000L
+                    val vw = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+                    val vh = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+                    val rot = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+                    val (ow, oh) = if (rot == 90 || rot == 270) vh to vw else vw to vh
+                    val f = if (android.os.Build.VERSION.SDK_INT >= 27 && ow > 0 && oh > 0) {
+                        val k = minOf(1f, lado.toFloat() / maxOf(ow, oh))
+                        r.getScaledFrameAtTime(t, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC, (ow * k).toInt().coerceAtLeast(1), (oh * k).toInt().coerceAtLeast(1))
+                    } else null
+                    val g = f ?: r.getFrameAtTime(t, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: r.getFrameAtTime(0L)
+                    g?.let {
                         val k = lado.toFloat() / maxOf(it.width, it.height)
                         if (k >= 1f) it else Bitmap.createScaledBitmap(it, (it.width * k).toInt().coerceAtLeast(1), (it.height * k).toInt().coerceAtLeast(1), true)
                     }
@@ -147,6 +159,21 @@ object Miniaturas {
             b
         }
     }
+
+    /** Saca en segundo plano los fotogramas de videos sin miniatura (2 a la vez, en orden) para que ya esten listos al deslizar. */
+    fun precalentarFotogramas(items: List<ItemGaleria>, lado: Int = 360) {
+        val lista = items.filter { it.esVideo && it.miniId == null && cacheFotogramas.get(it.archivoId) == null }
+        if (lista.isEmpty()) return
+        val j = alcanceFondo.launch {
+            kotlinx.coroutines.coroutineScope {
+                for (v in lista) launch { limiteFondo.withPermit { fotogramaVideo(v, lado) } }
+            }
+        }
+        trabajosFondo.add(j)
+        j.invokeOnCompletion { trabajosFondo.remove(j) }
+    }
+
+    fun cancelarFondo() { trabajosFondo.forEach { it.cancel() }; trabajosFondo.clear() }
 
     fun vaciar() { cache.evictAll(); cacheGrandes.evictAll(); cacheMinis.evictAll() }
 
