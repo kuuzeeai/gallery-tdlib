@@ -112,8 +112,8 @@ object Miniaturas {
     }
     private val cacheMinis = LruCache<Long, ImageBitmap>(3000)
     private val limite = Semaphore(3)
-    private val limiteFotogramas = Semaphore(4)
-    private val limiteFondo = Semaphore(2)
+    private val limiteFotogramas = Semaphore(10)
+    private val limiteFondo = Semaphore(6)
     private val alcanceFondo = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
     private val trabajosFondo = java.util.concurrent.CopyOnWriteArrayList<kotlinx.coroutines.Job>()
     private val cacheFotogramas = object : LruCache<Int, Bitmap>(30 * 1024 * 1024) {
