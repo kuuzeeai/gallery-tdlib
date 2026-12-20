@@ -116,6 +116,7 @@ internal fun Cuadricula(
     listaCarrusel: List<ItemGaleria>? = null,
     insignias: Map<Long, String>? = null,
     cabecera: (@Composable () -> Unit)? = null,
+    barraSuperior: (@Composable () -> Unit)? = null,
     seleccion: Set<Long> = emptySet(),
     alSeleccionar: ((ItemGaleria) -> Unit)? = null,
     alMantenerDia: ((List<ItemGaleria>) -> Unit)? = null,
@@ -125,7 +126,7 @@ internal fun Cuadricula(
     val hoy = remember(lista) { LocalDate.now() }
     val arrastre = rememberArrastreSeleccion(lista, estado, seleccion, alSeleccionar)
     // Posición de cada encabezado de día dentro de la cuadrícula (para la barra de salto en el tiempo)
-    val previos = (if (cabecera != null) 1 else 0) + (if (conCarrusel) 1 else 0)
+    val previos = (if (cabecera != null) 1 else 0) + (if (conCarrusel) 1 else 0) + (if (barraSuperior != null) 1 else 0)
     val inicios = remember(grupos, previos) {
         val r = IntArray(grupos.size)
         var p = previos
@@ -147,6 +148,11 @@ internal fun Cuadricula(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // El carrusel va arriba del todo y, debajo, la cabecera (en la galería: Todo / Fotos / Videos)
+            if (barraSuperior != null) {
+                item(key = "barra-superior", span = { GridItemSpan(maxLineSpan) }) {
+                    Box(Modifier.padding(horizontal = 12.dp)) { barraSuperior() }
+                }
+            }
             if (conCarrusel) {
                 item(key = "carrusel", span = { GridItemSpan(maxLineSpan) }) {
                     Box(Modifier.padding(horizontal = 12.dp)) { Carrusel(listaCarrusel ?: lista, alTocar) }

@@ -1,6 +1,15 @@
 package com.kuzeai.galeriatelegram
 
 import android.content.Context
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -22,7 +31,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Un canal (o grupo) extra que se quiere ver en la galería, solo para mirar fotos y videos. */
-class CanalExtra(val id: Long, val nombre: String)
+class CanalExtra(val id: Long, val nombre: String, val foto: Int? = null)
 
 /** Canales extra guardados en el teléfono, con sus propios favoritos y carpetas. */
 object CanalesExtra {
@@ -32,7 +41,7 @@ object CanalesExtra {
         val t = prefs(ctx).getString("canales_extra", null) ?: return emptyList()
         return try {
             val a = JSONArray(t)
-            (0 until a.length()).map { val o = a.getJSONObject(it); CanalExtra(o.getLong("id"), o.getString("nombre")) }
+            (0 until a.length()).map { val o = a.getJSONObject(it); CanalExtra(o.getLong("id"), o.getString("nombre"), if (o.has("foto")) o.getInt("foto") else null) }
         } catch (_: Exception) {
             emptyList()
         }
@@ -40,7 +49,7 @@ object CanalesExtra {
 
     fun guardar(ctx: Context, lista: List<CanalExtra>) {
         val a = JSONArray()
-        lista.forEach { a.put(JSONObject().put("id", it.id).put("nombre", it.nombre)) }
+        lista.forEach { a.put(JSONObject().put("id", it.id).put("nombre", it.nombre).also { o -> it.foto?.let { f -> o.put("foto", f) } }) }
         prefs(ctx).edit().putString("canales_extra", a.toString()).apply()
     }
 
@@ -86,7 +95,63 @@ internal class ControlExtra(
     val refrescar: suspend () -> Unit
 )
 
-/** Burbujas arriba del inicio: «Mi Galería», cada canal extra y «+» para agregar otro. */
+/** Foto de un chat (la baja si hace falta); null mientras carga o si no tiene. */
+@Composable
+private fun fotoDeChat(fileId: Int?): Bitmap? {
+    var b by remember(fileId) { mutableStateOf<Bitmap?>(fileId?.let { Miniaturas.cacheado(it) }) }
+    LaunchedEffect(fileId) {
+        val cl = TelegramAuth.cliente
+        if (fileId != null && b == null && cl != null) b = Miniaturas.bitmap(cl, fileId, 160, true)
+    }
+    return b
+}
+
+/** Círculo con la portada del canal y su nombre debajo; el elegido lleva un aro de color. */
+@Composable
+private fun Burbuja(
+    nombre: String,
+    foto: Bitmap?,
+    icono: Int?,
+    inicial: String,
+    elegida: Boolean,
+    alTocar: () -> Unit,
+    alMantener: (() -> Unit)? = null
+) {
+    val col = MaterialTheme.colorScheme
+    Column(
+        Modifier.width(76.dp).pointerInput(alMantener != null) {
+            detectTapGestures(onTap = { alTocar() }, onLongPress = { alMantener?.invoke() })
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            Modifier.size(64.dp)
+                .border(if (elegida) 3.dp else 1.dp, if (elegida) col.primary else col.outlineVariant, CircleShape)
+                .padding(5.dp)
+                .clip(CircleShape)
+                .background(col.secondaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            if (foto != null) {
+                Image(foto.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else if (icono != null) {
+                Icon(painterResource(icono), null, Modifier.size(28.dp), tint = col.onSecondaryContainer)
+            } else {
+                Text(inicial, style = MaterialTheme.typography.titleLarge, color = col.onSecondaryContainer)
+            }
+        }
+        Text(
+            nombre,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = if (elegida) col.primary else col.onSurface
+        )
+    }
+}
+
+/** Burbujas arriba del inicio: «Mi Galería», cada canal extra (mantén pulsado para quitarlo) y «+». */
 @Composable
 internal fun BarraCanales(
     canales: List<CanalExtra>,
@@ -95,45 +160,38 @@ internal fun BarraCanales(
     alAgregar: () -> Unit,
     alQuitar: (CanalExtra) -> Unit
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var principal by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(Unit) {
+        val cl = TelegramAuth.cliente ?: return@LaunchedEffect
+        val id = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).getLong("canal_id", 0L)
+        if (id == 0L) return@LaunchedEffect
+        val ch = cl.getChat(chatId = id)
+        val f = if (ch is TdlResult.Success) ch.result.photo?.small?.id else null
+        if (f != null) principal = Miniaturas.bitmap(cl, f, 160, true)
+    }
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-            .padding(start = 4.dp, end = 4.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        FilterChip(
-            selected = elegido == null,
-            onClick = { alElegir(null) },
-            shape = CircleShape,
-            label = { Text(txt(R.string.s_main_channel)) }
-        )
+        Burbuja(txt(R.string.s_main_channel), principal, R.drawable.ic_galeria, "M", elegido == null, { alElegir(null) })
         canales.forEach { c ->
-            val activo = elegido == c.id
-            FilterChip(
-                selected = activo,
-                onClick = { alElegir(c.id) },
-                shape = CircleShape,
-                label = { Text(c.nombre, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp)) },
-                trailingIcon = if (activo) {
-                    {
-                        Icon(
-                            painterResource(R.drawable.ic_cerrar),
-                            contentDescription = txt(R.string.s_remove_channel),
-                            modifier = Modifier.size(18.dp).clickable { alQuitar(c) }
-                        )
-                    }
-                } else null
+            Burbuja(
+                nombre = c.nombre,
+                foto = fotoDeChat(c.foto),
+                icono = null,
+                inicial = c.nombre.take(1).uppercase(),
+                elegida = elegido == c.id,
+                alTocar = { alElegir(c.id) },
+                alMantener = { alQuitar(c) }
             )
         }
-        AssistChip(
-            onClick = alAgregar,
-            shape = CircleShape,
-            label = { Text("+ " + txt(R.string.s_add_channel)) }
-        )
+        Burbuja(txt(R.string.s_add_channel), null, null, "+", false, alAgregar)
     }
 }
 
-private class ChatElegible(val id: Long, val titulo: String)
+private class ChatElegible(val id: Long, val titulo: String, val foto: Int?)
 
 /** Lista los canales y grupos de tu cuenta para elegir cuál agregar. */
 @Composable
@@ -159,7 +217,7 @@ internal fun DialogoAgregarCanal(
                     if (id in excluir) continue
                     val chat = c.getChat(chatId = id)
                     if (chat !is TdlResult.Success) continue
-                    if (chat.result.type is ChatTypeSupergroup) salida.add(ChatElegible(id, chat.result.title))
+                    if (chat.result.type is ChatTypeSupergroup) salida.add(ChatElegible(id, chat.result.title, chat.result.photo?.small?.id))
                 }
             }
             chats = salida
@@ -197,7 +255,7 @@ internal fun DialogoAgregarCanal(
                                     overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.fillMaxWidth()
-                                        .clickable { alElegir(CanalExtra(ch.id, ch.titulo)) }
+                                        .clickable { alElegir(CanalExtra(ch.id, ch.titulo, ch.foto)) }
                                         .padding(vertical = 12.dp)
                                 )
                             }

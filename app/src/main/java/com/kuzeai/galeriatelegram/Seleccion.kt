@@ -68,6 +68,7 @@ internal fun CuadriculaSeleccionable(
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
     albumActual: String? = null,
     cabecera: (@Composable () -> Unit)? = null,
+    barraSuperior: (@Composable () -> Unit)? = null,
     alSacar: ((List<ItemGaleria>) -> Unit)? = null,
     alPortada: ((ItemGaleria) -> Unit)? = null,
     soloVer: Boolean = false,
@@ -87,6 +88,7 @@ internal fun CuadriculaSeleccionable(
             favoritos = favoritos,
             listaCarrusel = listaCarrusel,
             cabecera = cabecera,
+            barraSuperior = barraSuperior,
             seleccion = ids,
             alSeleccionar = { x -> marcados = if (x.id in marcados) marcados - x.id else marcados + x.id },
             alMantenerDia = { dia ->

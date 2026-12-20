@@ -285,16 +285,14 @@ private fun GaleriaContenido(
             }
         ) {
             val cabecera: @Composable () -> Unit = {
-                Column {
-                    barraCanales()
-                    CabeceraGaleria(
-                        filtro = filtro,
-                        alFiltrar = { filtro = it }
-                    )
-                }
+                CabeceraGaleria(
+                    filtro = filtro,
+                    alFiltrar = { filtro = it }
+                )
             }
             if (elementos == null) {
                 Column(Modifier.fillMaxSize()) {
+                    barraCanales()
                     cabecera()
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         if (fallo || extra?.fallo == true) {
@@ -335,6 +333,7 @@ private fun GaleriaContenido(
                 }
                 if (visibles.isEmpty()) {
                     Column(Modifier.fillMaxSize()) {
+                        barraCanales()
                         cabecera()
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             Column(
@@ -373,6 +372,7 @@ private fun GaleriaContenido(
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
                         soloVer = extra != null,
+                        barraSuperior = barraCanales,
                         cabecera = cabecera
                     ) {
                         // Una foto del carrusel puede no estar en la lista de «Videos»
