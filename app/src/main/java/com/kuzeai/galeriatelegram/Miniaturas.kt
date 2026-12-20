@@ -114,6 +114,8 @@ object Miniaturas {
     private val limite = Semaphore(3)
     private val limiteFotogramas = Semaphore(10)
     private val limiteFondo = Semaphore(6)
+    private val limitePrefetch = Semaphore(6)
+    private val visiblesEsperando = java.util.concurrent.atomic.AtomicInteger(0)
     private val alcanceFondo = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
     private val trabajosFondo = java.util.concurrent.CopyOnWriteArrayList<kotlinx.coroutines.Job>()
     private val cacheFotogramas = object : LruCache<Int, Bitmap>(30 * 1024 * 1024) {
@@ -121,7 +123,20 @@ object Miniaturas {
     }
 
     /** Miniatura de un video que no trae ninguna: se saca un fotograma leyendo solo lo necesario por el servidor local. */
-    suspend fun fotogramaVideo(item: ItemGaleria, lado: Int): Bitmap? {
+    suspend fun fotogramaVideo(item: ItemGaleria, lado: Int, fondo: Boolean = false): Bitmap? {
+        cacheFotogramas.get(item.archivoId)?.let { return it }
+        if (fondo) return sacarFotograma(item, lado)
+        // Los que se ven en pantalla pasan primero: el segundo plano espera mientras haya alguno pendiente
+        visiblesEsperando.incrementAndGet()
+        try {
+            Streaming.precargarInicio(item, 32)
+            return sacarFotograma(item, lado)
+        } finally {
+            visiblesEsperando.decrementAndGet()
+        }
+    }
+
+    private suspend fun sacarFotograma(item: ItemGaleria, lado: Int): Bitmap? {
         cacheFotogramas.get(item.archivoId)?.let { return it }
         val c = TelegramAuth.cliente ?: return null
         return limiteFotogramas.withPermit {
@@ -166,12 +181,17 @@ object Miniaturas {
         if (lista.isEmpty()) return
         val j = alcanceFondo.launch {
             kotlinx.coroutines.coroutineScope {
-                for (v in lista) launch { limiteFondo.withPermit { fotogramaVideo(v, lado) } }
+                for (v in lista) launch {
+                    limitePrefetch.withPermit { esperarVisibles(); Streaming.precargarInicio(v, 8) }
+                    limiteFondo.withPermit { esperarVisibles(); fotogramaVideo(v, lado, true) }
+                }
             }
         }
         trabajosFondo.add(j)
         j.invokeOnCompletion { trabajosFondo.remove(j) }
     }
+
+    private suspend fun esperarVisibles() { while (visiblesEsperando.get() > 0) delay(60) }
 
     fun cancelarFondo() { trabajosFondo.forEach { it.cancel() }; trabajosFondo.clear() }
 

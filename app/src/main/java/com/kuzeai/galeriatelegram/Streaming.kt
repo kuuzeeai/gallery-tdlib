@@ -59,6 +59,20 @@ object Streaming {
         }
     }
 
+    /** Baja en paralelo los primeros ~2 MB de un video (sin pasar por el servidor local) para que el fotograma salga de disco. */
+    suspend fun precargarInicio(item: ItemGaleria, prioridad: Int) {
+        if (!item.esVideo || item.partes != null) return
+        val c = TelegramAuth.cliente ?: return
+        val lim = if (item.tamano > 0L) minOf(2_000_000L, item.tamano) else 2_000_000L
+        try {
+            kotlinx.coroutines.withTimeoutOrNull(15_000L) {
+                c.downloadFile(fileId = item.archivoId, priority = prioridad, offset = 0L, limit = lim, synchronous = true)
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {}
+    }
+
     /** Borra del disco lo que se bajó de este video (al salir de su página). */
     fun liberar(fileId: Int) {
         precargados.remove(fileId)
