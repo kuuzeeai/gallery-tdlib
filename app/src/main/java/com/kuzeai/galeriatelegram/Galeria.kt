@@ -449,12 +449,10 @@ fun Galeria(
             val c = TelegramAuth.cliente ?: throw FalloCarga("sin cliente")
             val nuevos = cargarPaginaEstricta(canal, c, cur)
             listas[canal] = ((listas[canal] ?: emptyList()) + nuevos).distinctBy { it.id }
-            Miniaturas.precalentarFotogramas(nuevos)
         } finally {
             cargandoMas = false
         }
     }
-    androidx.compose.runtime.DisposableEffect(extra) { onDispose { Miniaturas.cancelarFondo() } }
     LaunchedEffect(extra, intento) {
         if (extra == null || listas.containsKey(extra)) return@LaunchedEffect
         fallo = false
