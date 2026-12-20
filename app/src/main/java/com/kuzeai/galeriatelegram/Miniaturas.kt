@@ -112,6 +112,41 @@ object Miniaturas {
     }
     private val cacheMinis = LruCache<Long, ImageBitmap>(3000)
     private val limite = Semaphore(3)
+    private val limiteFotogramas = Semaphore(2)
+    private val cacheFotogramas = object : LruCache<Int, Bitmap>(30 * 1024 * 1024) {
+        override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount
+    }
+
+    /** Miniatura de un video que no trae ninguna: se saca un fotograma leyendo solo lo necesario por el servidor local. */
+    suspend fun fotogramaVideo(item: ItemGaleria, lado: Int): Bitmap? {
+        cacheFotogramas.get(item.archivoId)?.let { return it }
+        val c = TelegramAuth.cliente ?: return null
+        return limiteFotogramas.withPermit {
+            cacheFotogramas.get(item.archivoId)?.let { return@withPermit it }
+            val ps = item.partes
+            val url = (if (ps != null) Streaming.urlPartes(c, item.archivoId, ps) else Streaming.url(c, item.archivoId))
+                ?: return@withPermit null
+            val b = withContext(Dispatchers.IO) {
+                val r = android.media.MediaMetadataRetriever()
+                try {
+                    r.setDataSource(url, HashMap<String, String>())
+                    val f = r.getFrameAtTime(1_000_000L, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                        ?: r.getFrameAtTime(0L)
+                    f?.let {
+                        val k = lado.toFloat() / maxOf(it.width, it.height)
+                        if (k >= 1f) it else Bitmap.createScaledBitmap(it, (it.width * k).toInt().coerceAtLeast(1), (it.height * k).toInt().coerceAtLeast(1), true)
+                    }
+                } catch (_: Exception) {
+                    null
+                } finally {
+                    try { r.release() } catch (_: Exception) {}
+                }
+            }
+            if (!Streaming.enUso(item.archivoId)) Streaming.liberar(item)
+            if (b != null) cacheFotogramas.put(item.archivoId, b)
+            b
+        }
+    }
 
     fun vaciar() { cache.evictAll(); cacheGrandes.evictAll(); cacheMinis.evictAll() }
 

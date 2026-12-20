@@ -253,7 +253,7 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
     LaunchedEffect(items) {
         val c = TelegramAuth.cliente ?: return@LaunchedEffect
         items.forEach { x ->
-            if (x.esVideo) x.miniId?.let { Miniaturas.bitmap(c, it, 1080, true) }
+            if (x.esVideo) { if (x.miniId != null) Miniaturas.bitmap(c, x.miniId, 1080, true) else Miniaturas.fotogramaVideo(x, 1080) }
             else Miniaturas.grande(c, x.archivoId, 1080)
         }
         // Con videos no se toca la lista de originales del día: ahí solo se guardan fotos
@@ -337,6 +337,7 @@ internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier:
         if (img == null) {
             val c = TelegramAuth.cliente
             if (c != null && fid != null) img = Miniaturas.bitmap(c, fid, lado, guardar, ajustar)?.asImageBitmap()
+            else if (c != null && item.esVideo) img = Miniaturas.fotogramaVideo(item, lado)?.asImageBitmap()
         }
     }
     val alfaEntrada by animateFloatAsState(

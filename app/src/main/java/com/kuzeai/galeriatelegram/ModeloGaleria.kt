@@ -87,7 +87,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import dev.g000sha256.tdl.TdlClient
 import dev.g000sha256.tdl.TdlResult
+import dev.g000sha256.tdl.dto.MessageAnimation
 import dev.g000sha256.tdl.dto.MessageDocument
+import dev.g000sha256.tdl.dto.MessagePhoto
+import dev.g000sha256.tdl.dto.MessageVideo
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -208,6 +211,49 @@ private suspend fun leerCanal(
                             tamano = d.document.size.toLong()
                         )
                     )
+                }
+            } else if (cursor != null) {
+                // Canal extra: también fotos, videos y GIF enviados de forma normal
+                when (cont) {
+                    is MessagePhoto -> {
+                        val ps = cont.photo.sizes.filterNotNull()
+                        val grande = ps.maxByOrNull { it.width * it.height }
+                        if (grande != null) {
+                            val chica = ps.sortedBy { it.width * it.height }
+                                .firstOrNull { maxOf(it.width, it.height) >= 320 } ?: grande
+                            lista.add(
+                                ItemGaleria(
+                                    m.id, "foto_${m.id}.jpg", false, chica.photo.id, grande.photo.id, m.date,
+                                    cont.photo.minithumbnail?.data,
+                                    if (grande.width > 0 && grande.height > 0) grande.height > grande.width else null,
+                                    tamano = grande.photo.size.toLong()
+                                )
+                            )
+                        }
+                    }
+                    is MessageVideo -> {
+                        val v = cont.video
+                        lista.add(
+                            ItemGaleria(
+                                m.id, v.fileName.ifEmpty { "video_${m.id}.mp4" }, true, v.thumbnail?.file?.id,
+                                v.video.id, m.date, v.minithumbnail?.data,
+                                if (v.width > 0 && v.height > 0) v.height > v.width else null,
+                                tamano = v.video.size.toLong()
+                            )
+                        )
+                    }
+                    is MessageAnimation -> {
+                        val a = cont.animation
+                        lista.add(
+                            ItemGaleria(
+                                m.id, a.fileName.ifEmpty { "animacion_${m.id}.mp4" }, true, a.thumbnail?.file?.id,
+                                a.animation.id, m.date, a.minithumbnail?.data,
+                                if (a.width > 0 && a.height > 0) a.height > a.width else null,
+                                tamano = a.animation.size.toLong()
+                            )
+                        )
+                    }
+                    else -> {}
                 }
             }
         }

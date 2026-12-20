@@ -35,6 +35,9 @@ object Streaming {
 
     private val precargados = ConcurrentHashMap.newKeySet<Int>()
 
+    /** true si el video ya se está preparando para abrirse (no hay que borrarle lo bajado). */
+    fun enUso(fileId: Int): Boolean = precargados.contains(fileId)
+
     /** Deja listo el servidor local (y el motor de video del sistema) para que el primer video no pague su arranque. */
     fun calentar() {
         alcanceLimpieza.launch {
