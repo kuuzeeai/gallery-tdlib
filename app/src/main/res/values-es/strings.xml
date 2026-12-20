@@ -444,6 +444,10 @@
     <string name="s_photo">"Foto"</string>
     <string name="s_video">"Video"</string>
     <string name="s_type">"Tipo: "</string>
+    <string name="s_format">"Formato: "</string>
+    <string name="s_size_label">"Tamaño: "</string>
+    <string name="s_duration">"Duración: "</string>
+    <string name="s_parts">"Partes: "</string>
     <string name="s_information">"Información"</string>
     <string name="s_done">"Listo"</string>
     <string name="s_after_30_days_it_is_removed">"a los 30 días se borra solo de tu canal de Telegram."</string>

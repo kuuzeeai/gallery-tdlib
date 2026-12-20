@@ -1175,6 +1175,12 @@ private fun VisorInterno(
                     Text(actual.nombre, style = MaterialTheme.typography.titleMedium)
                     Text(txt(R.string.s_type) + if (actual.esVideo) txt(R.string.s_video) else txt(R.string.s_photo))
                     Text(txt(R.string.s_date) + fechaCompleta(actual.fecha))
+                    val ext = actual.nombre.substringAfterLast('.', "").uppercase()
+                    if (ext.isNotEmpty()) Text(txt(R.string.s_format) + ext)
+                    if (actual.tamano > 0L) Text(txt(R.string.s_size_label) + android.text.format.Formatter.formatShortFileSize(App.contexto, actual.tamano))
+                    val dur = if (actual.esVideo) try { video?.duration ?: 0 } catch (_: Exception) { 0 } else 0
+                    if (dur > 0) Text(txt(R.string.s_duration) + tiempo(dur))
+                    actual.partes?.let { Text(txt(R.string.s_parts) + it.size) }
                 }
             },
             confirmButton = { TextButton(onClick = { verInfo = false }) { Text(txt(R.string.s_close)) } }
