@@ -112,7 +112,7 @@ object Miniaturas {
     }
     private val cacheMinis = LruCache<Long, ImageBitmap>(3000)
     private val limite = Semaphore(3)
-    private val limiteFotogramas = Semaphore(2)
+    private val limiteFotogramas = Semaphore(10)
     private val cacheFotogramas = object : LruCache<Int, Bitmap>(30 * 1024 * 1024) {
         override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount
     }
