@@ -70,6 +70,7 @@ internal fun CuadriculaSeleccionable(
     cabecera: (@Composable () -> Unit)? = null,
     alSacar: ((List<ItemGaleria>) -> Unit)? = null,
     alPortada: ((ItemGaleria) -> Unit)? = null,
+    soloVer: Boolean = false,
     alTocar: (ItemGaleria) -> Unit
 ) {
     var marcados by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -109,6 +110,7 @@ internal fun CuadriculaSeleccionable(
                 albumActual = albumActual,
                 alSacar = alSacar,
                 alPortada = alPortada,
+                soloVer = soloVer,
                 alTodo = { marcados = lista.map { it.id }.toSet() },
                 alSalir = { marcados = emptySet() }
             )
@@ -127,6 +129,7 @@ private fun BarraSeleccion(
     albumActual: String?,
     alSacar: ((List<ItemGaleria>) -> Unit)?,
     alPortada: ((ItemGaleria) -> Unit)?,
+    soloVer: Boolean,
     alTodo: () -> Unit,
     alSalir: () -> Unit
 ) {
@@ -240,7 +243,7 @@ private fun BarraSeleccion(
                     )
                 }
             }
-            IconButton(onClick = { dialogo = 2 }, enabled = !ocupado) {
+            if (!soloVer) IconButton(onClick = { dialogo = 2 }, enabled = !ocupado) {
                 Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete))
             }
         }

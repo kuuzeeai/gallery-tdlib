@@ -422,6 +422,7 @@ internal fun Visor(
     carpetas: Map<String, Set<Long>>,
     alAlternar: (String, ItemGaleria) -> Unit,
     alNueva: (String, ItemGaleria) -> Unit,
+    soloVer: Boolean = false,
     cerrar: () -> Unit
 ) {
     val ctxVisor = LocalContext.current
@@ -435,7 +436,7 @@ internal fun Visor(
         } else lista
     }
     VisorInterno(
-        item, navegables, reels, alBorrado, favoritos, alFavorito, carpetas, alAlternar, alNueva, cerrar
+        item, navegables, reels, alBorrado, favoritos, alFavorito, carpetas, alAlternar, alNueva, soloVer, cerrar
     )
 }
 
@@ -450,6 +451,7 @@ private fun VisorInterno(
     carpetas: Map<String, Set<Long>>,
     alAlternar: (String, ItemGaleria) -> Unit,
     alNueva: (String, ItemGaleria) -> Unit,
+    soloVer: Boolean,
     cerrar: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -1019,7 +1021,7 @@ private fun VisorInterno(
                             ) {
                                 Icon(painterResource(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download), modifier = Modifier.size(22.dp))
                             }
-                            IconButton(
+                            if (!soloVer) IconButton(
                                 enabled = tarea == null,
                                 onClick = { if (actual.esVideo) { video?.pause(); reproduciendo = false }; editando = actual },
                                 modifier = Modifier.size(40.dp)
@@ -1041,7 +1043,7 @@ private fun VisorInterno(
                             ) {
                                 Icon(painterResource(R.drawable.ic_compartir), contentDescription = txt(R.string.s_share), modifier = Modifier.size(22.dp))
                             }
-                            IconButton(enabled = tarea == null, onClick = { porBorrar = actual }, modifier = Modifier.size(40.dp)) {
+                            if (!soloVer) IconButton(enabled = tarea == null, onClick = { porBorrar = actual }, modifier = Modifier.size(40.dp)) {
                                 Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete), modifier = Modifier.size(22.dp))
                             }
                         }

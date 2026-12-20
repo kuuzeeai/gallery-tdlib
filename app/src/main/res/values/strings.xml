@@ -448,6 +448,12 @@
     <string name="s_size_label">"Size: "</string>
     <string name="s_duration">"Duration: "</string>
     <string name="s_parts">"Parts: "</string>
+    <string name="s_main_channel">"My Gallery"</string>
+    <string name="s_add_channel">"Add channel"</string>
+    <string name="s_remove_channel">"Remove channel"</string>
+    <string name="s_remove_channel_msg">"It will only be removed from this app. Nothing is deleted in Telegram."</string>
+    <string name="s_search_channel">"Search your channels"</string>
+    <string name="s_no_channels_found">"No channels found. Join the channel in Telegram first."</string>
     <string name="s_information">"Information"</string>
     <string name="s_done">"Done"</string>
     <string name="s_after_30_days_it_is_removed">"after 30 days it is removed from your Telegram channel."</string>
