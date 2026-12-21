@@ -36,23 +36,18 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 
-private const val VERSION_NOVEDADES = "4.0.0"
+private const val VERSION_NOVEDADES = "3.1"
 
 private class Novedad(val icono: String, val titulo: String, val detalle: String)
 
 private val NOVEDADES = listOf(
     Novedad(
-        "🗂️", "Mira otros canales de tu Telegram",
-        "Agrega otros canales de tu cuenta desde las burbujas de arriba del inicio y mira sus fotos y videos, " +
-            "aunque estén enviados como archivo. Son solo para ver: cada canal tiene sus propios favoritos y carpetas."
+        "⚡", "Reproducción más rápida",
+        "Los videos y las fotos abren y se reproducen con más rapidez."
     ),
     Novedad(
-        "⚡", "Fotos y videos más rápidos",
-        "Ahora los videos y las fotos de la galería abren más rápido, sin esperar al entrar."
-    ),
-    Novedad(
-        "🛠️", "Menos errores",
-        "Corregimos varios fallos y mejoramos la estabilidad de la app."
+        "ℹ️", "Más información del contenido",
+        "Ahora puedes ver el formato, el peso, la duración y las partes de cada archivo."
     )
 )
 

@@ -87,10 +87,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import dev.g000sha256.tdl.TdlClient
 import dev.g000sha256.tdl.TdlResult
-import dev.g000sha256.tdl.dto.MessageAnimation
 import dev.g000sha256.tdl.dto.MessageDocument
-import dev.g000sha256.tdl.dto.MessagePhoto
-import dev.g000sha256.tdl.dto.MessageVideo
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -130,7 +127,7 @@ internal object MensajesPartes {
     val porPrimero = java.util.concurrent.ConcurrentHashMap<Long, List<Long>>()
 }
 
-internal class TrozoMsg(
+private class TrozoMsg(
     val n: Int, val de: Int, val msgId: Long, val fileId: Int, val tam: Long, val fecha: Int,
     val miniId: Int?, val mini: ByteArray?, val vertical: Boolean?, val nombre: String, val total: Long
 )
@@ -151,25 +148,13 @@ internal suspend fun cargarItems(canal: Long, c: TdlClient): List<ItemGaleria> =
 internal suspend fun cargarItemsEstricto(canal: Long, c: TdlClient): List<ItemGaleria> =
     leerCanal(canal, c, estricto = true)
 
-/** Hasta dónde se leyó un canal (para ir pidiendo más al deslizar) y los trozos de videos partidos que esperan el resto. */
-internal class CursorCanal(var ultimo: Long = 0L, var termino: Boolean = false) {
-    val pendientes = LinkedHashMap<String, ArrayList<TrozoMsg>>()
-}
-
-/** Lee el canal de a poco: devuelve al menos [minimo] elementos (o todos los que queden) desde donde quedó el cursor. */
-internal suspend fun cargarPaginaEstricta(canal: Long, c: TdlClient, cursor: CursorCanal, minimo: Int = 60): List<ItemGaleria> =
-    leerCanal(canal, c, estricto = true, desde = cursor.ultimo, maxItems = minimo, cursor = cursor, registrarPartes = false)
-
-private suspend fun leerCanal(
-    canal: Long, c: TdlClient, estricto: Boolean,
-    desde: Long = 0L, maxItems: Int = 5000, cursor: CursorCanal? = null, registrarPartes: Boolean = true
-): List<ItemGaleria> {
+private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): List<ItemGaleria> {
     val abierto = c.getChat(chatId = canal)
     if (estricto && abierto !is TdlResult.Success) throw FalloCarga(txt(R.string.s_could_not_open_the_channel))
     val lista = ArrayList<ItemGaleria>()
-    val grupos = cursor?.pendientes ?: LinkedHashMap<String, ArrayList<TrozoMsg>>()
-    var ultimo = desde
-    while (lista.size < maxItems) {
+    val grupos = LinkedHashMap<String, ArrayList<TrozoMsg>>()
+    var ultimo = 0L
+    while (lista.size < 5000) {
         val r = c.getChatHistory(
             chatId = canal, fromMessageId = ultimo, offset = 0, limit = 100, onlyLocal = false
         )
@@ -178,7 +163,7 @@ private suspend fun leerCanal(
             break
         }
         val msgs = r.result.messages.filterNotNull()
-        if (msgs.isEmpty()) { cursor?.termino = true; break }
+        if (msgs.isEmpty()) break
         for (m in msgs) {
             val cont = m.content
             if (cont is MessageDocument) {
@@ -212,64 +197,16 @@ private suspend fun leerCanal(
                         )
                     )
                 }
-            } else if (cursor != null) {
-                // Canal extra: también fotos, videos y GIF enviados de forma normal
-                when (cont) {
-                    is MessagePhoto -> {
-                        val ps = cont.photo.sizes.filterNotNull()
-                        val grande = ps.maxByOrNull { it.width * it.height }
-                        if (grande != null) {
-                            val chica = ps.sortedBy { it.width * it.height }
-                                .firstOrNull { maxOf(it.width, it.height) >= 320 } ?: grande
-                            lista.add(
-                                ItemGaleria(
-                                    m.id, "foto_${m.id}.jpg", false, chica.photo.id, grande.photo.id, m.date,
-                                    cont.photo.minithumbnail?.data,
-                                    if (grande.width > 0 && grande.height > 0) grande.height > grande.width else null,
-                                    tamano = grande.photo.size.toLong()
-                                )
-                            )
-                        }
-                    }
-                    is MessageVideo -> {
-                        val v = cont.video
-                        lista.add(
-                            ItemGaleria(
-                                m.id, v.fileName.ifEmpty { "video_${m.id}.mp4" }, true, v.thumbnail?.file?.id,
-                                v.video.id, m.date, v.minithumbnail?.data,
-                                if (v.width > 0 && v.height > 0) v.height > v.width else null,
-                                tamano = v.video.size.toLong()
-                            )
-                        )
-                    }
-                    is MessageAnimation -> {
-                        val a = cont.animation
-                        lista.add(
-                            ItemGaleria(
-                                m.id, a.fileName.ifEmpty { "animacion_${m.id}.mp4" }, true, a.thumbnail?.file?.id,
-                                a.animation.id, m.date, a.minithumbnail?.data,
-                                if (a.width > 0 && a.height > 0) a.height > a.width else null,
-                                tamano = a.animation.size.toLong()
-                            )
-                        )
-                    }
-                    else -> {}
-                }
             }
         }
         ultimo = msgs.last().id
     }
     // Videos partidos: un solo elemento por grupo, solo si están todos los trozos
-    var huboPartes = false
-    val itGrupos = grupos.values.iterator()
-    while (itGrupos.hasNext()) {
-        val ps = itGrupos.next()
+    for (ps in grupos.values) {
         val ord = ps.sortedBy { it.n }
         if (ord.map { it.n } != (1..ord[0].de).toList()) continue
-        if (cursor != null) itGrupos.remove()
-        huboPartes = true
         val p1 = ord[0]
-        if (registrarPartes) MensajesPartes.porPrimero[p1.msgId] = ord.map { it.msgId }
+        MensajesPartes.porPrimero[p1.msgId] = ord.map { it.msgId }
         lista.add(
             ItemGaleria(
                 p1.msgId, p1.nombre, true, p1.miniId, p1.fileId, p1.fecha, p1.mini, p1.vertical,
@@ -277,8 +214,7 @@ private suspend fun leerCanal(
             )
         )
     }
-    if (huboPartes) lista.sortByDescending { it.fecha }
-    cursor?.ultimo = ultimo
+    if (grupos.isNotEmpty()) lista.sortByDescending { it.fecha }
     return lista
 }
 

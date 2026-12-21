@@ -68,10 +68,8 @@ internal fun CuadriculaSeleccionable(
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
     albumActual: String? = null,
     cabecera: (@Composable () -> Unit)? = null,
-    barraSuperior: (@Composable () -> Unit)? = null,
     alSacar: ((List<ItemGaleria>) -> Unit)? = null,
     alPortada: ((ItemGaleria) -> Unit)? = null,
-    soloVer: Boolean = false,
     alTocar: (ItemGaleria) -> Unit
 ) {
     var marcados by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -88,7 +86,6 @@ internal fun CuadriculaSeleccionable(
             favoritos = favoritos,
             listaCarrusel = listaCarrusel,
             cabecera = cabecera,
-            barraSuperior = barraSuperior,
             seleccion = ids,
             alSeleccionar = { x -> marcados = if (x.id in marcados) marcados - x.id else marcados + x.id },
             alMantenerDia = { dia ->
@@ -112,7 +109,6 @@ internal fun CuadriculaSeleccionable(
                 albumActual = albumActual,
                 alSacar = alSacar,
                 alPortada = alPortada,
-                soloVer = soloVer,
                 alTodo = { marcados = lista.map { it.id }.toSet() },
                 alSalir = { marcados = emptySet() }
             )
@@ -131,7 +127,6 @@ private fun BarraSeleccion(
     albumActual: String?,
     alSacar: ((List<ItemGaleria>) -> Unit)?,
     alPortada: ((ItemGaleria) -> Unit)?,
-    soloVer: Boolean,
     alTodo: () -> Unit,
     alSalir: () -> Unit
 ) {
@@ -245,7 +240,7 @@ private fun BarraSeleccion(
                     )
                 }
             }
-            if (!soloVer) IconButton(onClick = { dialogo = 2 }, enabled = !ocupado) {
+            IconButton(onClick = { dialogo = 2 }, enabled = !ocupado) {
                 Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete))
             }
         }

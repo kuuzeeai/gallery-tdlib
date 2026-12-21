@@ -170,7 +170,7 @@ private fun CabeceraGaleria(
 }
 
 @Composable
-private fun GaleriaContenido(
+fun Galeria(
     modifier: Modifier = Modifier,
     elementos: List<ItemGaleria>?,
     alCargar: (List<ItemGaleria>) -> Unit,
@@ -182,9 +182,7 @@ private fun GaleriaContenido(
     alFavorito: (ItemGaleria) -> Unit,
     albumes: Map<String, Set<Long>>,
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
-    alPrivada: () -> Unit = {},
-    extra: ControlExtra? = null,
-    barraCanales: @Composable () -> Unit = {}
+    alPrivada: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
@@ -202,12 +200,11 @@ private fun GaleriaContenido(
 
     LaunchedEffect(elementos) {
         val cl = TelegramAuth.cliente
-        if (extra == null && cl != null && elementos != null && elementos.isNotEmpty()) Etiquetado.procesar(ctx, cl, elementos)
+        if (cl != null && elementos != null && elementos.isNotEmpty()) Etiquetado.procesar(ctx, cl, elementos)
     }
 
     LaunchedEffect(intento) {
         // Al entrar solo carga si todavía no hay lista; "Reintentar" fuerza una carga nueva
-        if (extra != null) return@LaunchedEffect
         if (intento == 0 && elementos != null) return@LaunchedEffect
         fallo = false
         val nuevos = cargarAlEntrar(ctx)
@@ -256,7 +253,6 @@ private fun GaleriaContenido(
                 alRefrescar.launch {
                     refrescando = true
                     try {
-                        if (extra != null) { extra.refrescar(); return@launch }
                         val cl = TelegramAuth.cliente
                         val canal = if (cl != null) buscarCanalExistente(ctx, cl) ?: 0L else 0L
                         if (cl != null && canal != 0L) {
@@ -292,17 +288,16 @@ private fun GaleriaContenido(
             }
             if (elementos == null) {
                 Column(Modifier.fillMaxSize()) {
-                    barraCanales()
                     cabecera()
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        if (fallo || extra?.fallo == true) {
+                        if (fallo) {
                             Column(
                                 Modifier.align(Alignment.Center),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Text(txt(R.string.s_could_not_load), style = MaterialTheme.typography.titleLargeEmphasized)
-                                FilledTonalButton(onClick = { if (extra != null) extra.reintentar() else intento++ }) { Text(txt(R.string.s_retry)) }
+                                FilledTonalButton(onClick = { intento++ }) { Text(txt(R.string.s_retry)) }
                             }
                         } else {
                             ContainedLoadingIndicator(modifier = Modifier.align(Alignment.Center))
@@ -321,7 +316,7 @@ private fun GaleriaContenido(
                     }
                     elementos.filter {
                         (filtro == 0 || (filtro == 1 && !it.esVideo) || (filtro == 2 && it.esVideo)) &&
-                            (texto.isBlank() || it.nombre.contains(texto, ignoreCase = true) || (extra == null && Etiquetado.coincide(it.id, texto))) &&
+                            (texto.isBlank() || it.nombre.contains(texto, ignoreCase = true) || Etiquetado.coincide(it.id, texto)) &&
                             when (rapido) {
                                 0, 1, 2 -> it.fecha.toLong() >= desde
                                 3 -> it.id in favoritos
@@ -333,7 +328,6 @@ private fun GaleriaContenido(
                 }
                 if (visibles.isEmpty()) {
                     Column(Modifier.fillMaxSize()) {
-                        barraCanales()
                         cabecera()
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             Column(
@@ -354,7 +348,7 @@ private fun GaleriaContenido(
                                 }
                                 Text(txt(R.string.s_nothing_here), style = MaterialTheme.typography.titleLargeEmphasized)
                                 if (elementos.isEmpty()) {
-                                    FilledTonalButton(onClick = { if (extra != null) extra.reintentar() else intento++ }) { Text(txt(R.string.s_retry)) }
+                                    FilledTonalButton(onClick = { intento++ }) { Text(txt(R.string.s_retry)) }
                                 }
                             }
                         }
@@ -371,8 +365,6 @@ private fun GaleriaContenido(
                         alCargar = alCargar,
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
-                        soloVer = extra != null,
-                        barraSuperior = barraCanales,
                         cabecera = cabecera
                     ) {
                         // Una foto del carrusel puede no estar en la lista de «Videos»
@@ -386,7 +378,6 @@ private fun GaleriaContenido(
     }
     abierto?.let { item ->
         Visor(
-            soloVer = extra != null,
             item = item,
             lista = navegables,
             alBorrado = { borrado ->
@@ -407,156 +398,5 @@ private fun GaleriaContenido(
                 guardarAlbumes(albumes + (nombre to ((albumes[nombre] ?: emptySet()) + x.id)))
             }
         ) { abierto = null }
-    }
-}
-
-/** Inicio: «Mi Galería» o un canal extra (solo ver) elegido con las burbujas de arriba. */
-@Composable
-fun Galeria(
-    modifier: Modifier = Modifier,
-    elementos: List<ItemGaleria>?,
-    alCargar: (List<ItemGaleria>) -> Unit,
-    cuadricula: LazyGridState,
-    busqueda: Boolean,
-    alCerrarBusqueda: () -> Unit,
-    alAjustes: () -> Unit,
-    favoritos: Set<Long>,
-    alFavorito: (ItemGaleria) -> Unit,
-    albumes: Map<String, Set<Long>>,
-    guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
-    alPrivada: () -> Unit = {}
-) {
-    val ctx = LocalContext.current
-    var canales by remember { mutableStateOf(CanalesExtra.leer(ctx)) }
-    var canalId by remember { mutableStateOf<Long?>(null) }
-    var agregando by remember { mutableStateOf(false) }
-    var quitando by remember { mutableStateOf<CanalExtra?>(null) }
-    val listas = remember { mutableStateMapOf<Long, List<ItemGaleria>>() }
-    var fallo by remember { mutableStateOf(false) }
-    var intento by remember { mutableIntStateOf(0) }
-    val cursores = remember { HashMap<Long, CursorCanal>() }
-    var cargandoMas by remember { mutableStateOf(false) }
-    val extra = canalId
-    var favExtra by remember(extra) { mutableStateOf(if (extra != null) CanalesExtra.favoritos(ctx, extra) else emptySet()) }
-    var carpExtra by remember(extra) { mutableStateOf(if (extra != null) CanalesExtra.carpetas(ctx, extra) else emptyMap()) }
-
-    // Canal extra: se lee de a poco; al deslizar cerca del final se pide la siguiente tanda
-    suspend fun traerPagina(canal: Long) {
-        val cur = cursores.getOrPut(canal) { CursorCanal() }
-        if (cur.termino || cargandoMas) return
-        cargandoMas = true
-        try {
-            val c = TelegramAuth.cliente ?: throw FalloCarga("sin cliente")
-            val nuevos = cargarPaginaEstricta(canal, c, cur)
-            listas[canal] = ((listas[canal] ?: emptyList()) + nuevos).distinctBy { it.id }
-        } finally {
-            cargandoMas = false
-        }
-    }
-    LaunchedEffect(extra, intento) {
-        if (extra == null || listas.containsKey(extra)) return@LaunchedEffect
-        fallo = false
-        try {
-            traerPagina(extra)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            fallo = true
-        }
-    }
-    LaunchedEffect(extra) {
-        if (extra == null) return@LaunchedEffect
-        snapshotFlow {
-            val li = cuadricula.layoutInfo
-            Triple(li.visibleItemsInfo.lastOrNull()?.index ?: 0, li.totalItemsCount, listas[extra]?.size ?: 0)
-        }.collect { (ultimo, total, _) ->
-            if (total > 0 && ultimo >= total - 12) {
-                try { traerPagina(extra) } catch (e: CancellationException) { throw e } catch (_: Exception) {}
-            }
-        }
-    }
-    LaunchedEffect(extra) { cuadricula.scrollToItem(0) }
-
-    val alCargarExtra: (List<ItemGaleria>) -> Unit = { l -> extra?.let { listas[it] = l } }
-    val alFavoritoExtra: (ItemGaleria) -> Unit = { x ->
-        favExtra = if (x.id in favExtra) favExtra - x.id else favExtra + x.id
-        extra?.let { CanalesExtra.guardarFavoritos(ctx, it, favExtra) }
-    }
-    val guardarAlbumesExtra: (Map<String, Set<Long>>) -> Unit = { n ->
-        carpExtra = n
-        extra?.let { CanalesExtra.guardarCarpetas(ctx, it, n) }
-    }
-    val control = if (extra == null) null else ControlExtra(
-        fallo = fallo,
-        reintentar = { listas.remove(extra); cursores.remove(extra); intento++ },
-        refrescar = {
-            try {
-                val c = TelegramAuth.cliente
-                if (c != null) {
-                    val cur = CursorCanal()
-                    val nuevos = cargarPaginaEstricta(extra, c, cur)
-                    if (nuevos.isNotEmpty()) { cursores[extra] = cur; listas[extra] = nuevos }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-            }
-        }
-    )
-
-    key(extra) { GaleriaContenido(
-        modifier = modifier,
-        elementos = if (extra == null) elementos else listas[extra],
-        alCargar = if (extra == null) alCargar else alCargarExtra,
-        cuadricula = cuadricula,
-        busqueda = busqueda,
-        alCerrarBusqueda = alCerrarBusqueda,
-        alAjustes = alAjustes,
-        favoritos = if (extra == null) favoritos else favExtra,
-        alFavorito = if (extra == null) alFavorito else alFavoritoExtra,
-        albumes = if (extra == null) albumes else carpExtra,
-        guardarAlbumes = if (extra == null) guardarAlbumes else guardarAlbumesExtra,
-        alPrivada = alPrivada,
-        extra = control,
-        barraCanales = {
-            BarraCanales(
-                canales = canales,
-                elegido = canalId,
-                alElegir = { canalId = it },
-                alAgregar = { agregando = true },
-                alQuitar = { quitando = it }
-            )
-        }
-    ) }
-
-    if (agregando) {
-        DialogoAgregarCanal(
-            excluir = canales.map { it.id }.toSet(),
-            alElegir = { c ->
-                val nuevos = canales + c
-                canales = nuevos
-                CanalesExtra.guardar(ctx, nuevos)
-                canalId = c.id
-                agregando = false
-            },
-            cerrar = { agregando = false }
-        )
-    }
-    quitando?.let { c ->
-        DialogoApp(
-            onDismissRequest = { quitando = null },
-            title = { Text(c.nombre) },
-            text = { Text(txt(R.string.s_remove_channel_msg)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    CanalesExtra.olvidar(ctx, c.id)
-                    canales = canales.filter { it.id != c.id }
-                    listas.remove(c.id)
-                    canalId = null
-                    quitando = null
-                }) { Text(txt(R.string.s_remove_channel)) }
-            },
-            dismissButton = { TextButton(onClick = { quitando = null }) { Text(txt(R.string.s_cancel)) } }
-        )
     }
 }

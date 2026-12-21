@@ -116,7 +116,6 @@ internal fun Cuadricula(
     listaCarrusel: List<ItemGaleria>? = null,
     insignias: Map<Long, String>? = null,
     cabecera: (@Composable () -> Unit)? = null,
-    barraSuperior: (@Composable () -> Unit)? = null,
     seleccion: Set<Long> = emptySet(),
     alSeleccionar: ((ItemGaleria) -> Unit)? = null,
     alMantenerDia: ((List<ItemGaleria>) -> Unit)? = null,
@@ -126,7 +125,7 @@ internal fun Cuadricula(
     val hoy = remember(lista) { LocalDate.now() }
     val arrastre = rememberArrastreSeleccion(lista, estado, seleccion, alSeleccionar)
     // Posición de cada encabezado de día dentro de la cuadrícula (para la barra de salto en el tiempo)
-    val previos = (if (cabecera != null) 1 else 0) + (if (conCarrusel) 1 else 0) + (if (barraSuperior != null) 1 else 0)
+    val previos = (if (cabecera != null) 1 else 0) + (if (conCarrusel) 1 else 0)
     val inicios = remember(grupos, previos) {
         val r = IntArray(grupos.size)
         var p = previos
@@ -148,11 +147,6 @@ internal fun Cuadricula(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // El carrusel va arriba del todo y, debajo, la cabecera (en la galería: Todo / Fotos / Videos)
-            if (barraSuperior != null) {
-                item(key = "barra-superior", span = { GridItemSpan(maxLineSpan) }) {
-                    Box(Modifier.padding(horizontal = 12.dp)) { barraSuperior() }
-                }
-            }
             if (conCarrusel) {
                 item(key = "carrusel", span = { GridItemSpan(maxLineSpan) }) {
                     Box(Modifier.padding(horizontal = 12.dp)) { Carrusel(listaCarrusel ?: lista, alTocar) }
@@ -253,7 +247,7 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
     LaunchedEffect(items) {
         val c = TelegramAuth.cliente ?: return@LaunchedEffect
         items.forEach { x ->
-            if (x.esVideo) { if (x.miniId != null) Miniaturas.bitmap(c, x.miniId, 1080, true) else Miniaturas.fotogramaVideo(x, 1080) }
+            if (x.esVideo) x.miniId?.let { Miniaturas.bitmap(c, it, 1080, true) }
             else Miniaturas.grande(c, x.archivoId, 1080)
         }
         // Con videos no se toca la lista de originales del día: ahí solo se guardan fotos
@@ -323,7 +317,7 @@ private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.
 @Composable
 internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier: Modifier, ajustar: Boolean = false) {
     val fid = item.miniId ?: if (!item.esVideo) item.archivoId else null
-    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.archivoId.toLong())) }
+    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.id)) }
     var img by remember(item.id) {
         mutableStateOf(
             if (guardar && fid != null) Miniaturas.cacheado(fid)?.asImageBitmap() else null
@@ -332,12 +326,11 @@ internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier:
     LaunchedEffect(item.id) {
         val datos = item.mini
         if (mini == null && datos != null) {
-            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.archivoId.toLong(), datos) }
+            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.id, datos) }
         }
         if (img == null) {
             val c = TelegramAuth.cliente
             if (c != null && fid != null) img = Miniaturas.bitmap(c, fid, lado, guardar, ajustar)?.asImageBitmap()
-            else if (c != null && item.esVideo) img = Miniaturas.fotogramaVideo(item, lado)?.asImageBitmap()
         }
     }
     val alfaEntrada by animateFloatAsState(
@@ -352,7 +345,7 @@ internal fun Miniatura(item: ItemGaleria, lado: Int, guardar: Boolean, modifier:
 /** Foto del carrusel: borrosa al instante, luego la miniatura y al final la original nítida. */
 @Composable
 private fun ImagenGrande(item: ItemGaleria, modifier: Modifier) {
-    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.archivoId.toLong())) }
+    var mini by remember(item.id) { mutableStateOf(Miniaturas.miniGuardada(item.id)) }
     var chica by remember(item.id) { mutableStateOf<ImageBitmap?>(null) }
     var grande by remember(item.id) {
         mutableStateOf(Miniaturas.grandeGuardada(item.archivoId)?.asImageBitmap())
@@ -361,7 +354,7 @@ private fun ImagenGrande(item: ItemGaleria, modifier: Modifier) {
         val c = TelegramAuth.cliente ?: return@LaunchedEffect
         val datos = item.mini
         if (mini == null && datos != null) {
-            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.archivoId.toLong(), datos) }
+            mini = withContext(Dispatchers.Default) { Miniaturas.decodificarMini(item.id, datos) }
         }
         if (grande == null) {
             item.miniId?.let { chica = Miniaturas.bitmap(c, it, if (item.esVideo) 1080 else 640, true)?.asImageBitmap() }
