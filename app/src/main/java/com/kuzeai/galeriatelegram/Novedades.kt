@@ -36,7 +36,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 
-private const val VERSION_NOVEDADES = "3.1"
+private const val VERSION_NOVEDADES = "4.1.0"
 
 private class Novedad(val icono: String, val titulo: String, val detalle: String)
 
