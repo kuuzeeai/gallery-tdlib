@@ -241,7 +241,7 @@ internal fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, erro
                 Icon(painterResource(icono), null, Modifier.size(48.dp), tint = c.onPrimaryContainer)
             }
         }
-        Surface(shape = RoundedCornerShape(32.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(32.dp), color = c.surfaceContainerHigh, modifier = Modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth()) {
             AnimatedContent(
                 targetState = paso, label = "pasoAcceso",
                 transitionSpec = {
@@ -306,7 +306,7 @@ private fun PasoTelefono(cargando: Boolean) {
     Surface(
         onClick = { verPaises = true },
         shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHighest,
-        modifier = Modifier.fillMaxWidth().aparece(4)
+        modifier = Modifier.neu(RoundedCornerShape(28.dp)).fillMaxWidth().aparece(4)
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(pais?.bandera ?: "🌍", style = MaterialTheme.typography.headlineSmall)

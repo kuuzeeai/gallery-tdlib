@@ -497,4 +497,7 @@
     <string name="s_time_left_0">"about %1$s left"</string>
     <string name="s_video_diag">"Video diagnosis"</string>
     <string name="s_copy_diag">"Copy"</string>
+    <string name="s_neumo">"Neumo"</string>
+    <string name="s_palette_white">"White"</string>
+    <string name="s_neumo_hint">"Neumo: soft relief on cards and buttons, keeping your palette."</string>
 </resources>

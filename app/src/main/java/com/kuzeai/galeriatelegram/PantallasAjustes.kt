@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.foundation.layout.width
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -130,7 +132,7 @@ internal fun SeccionAjuste(texto: String, indice: Int = 0, contenido: @Composabl
             texto, style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, top = 8.dp)
         )
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.neu(RoundedCornerShape(28.dp)).fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = contenido)
         }
     }
@@ -169,13 +171,13 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
         icono = R.drawable.ic_galeria, forma = MaterialShapes.Sunny.toShape(), alCerrar = alCerrar
     ) {
         SeccionAjuste(txt(R.string.s_theme), 0) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(txt(R.string.s_system), txt(R.string.s_light), txt(R.string.s_dark), txt(R.string.s_black)).forEachIndexed { i, nombre ->
-                    VistaTema(Modifier.weight(1f), nombre, i, modo == i, paleta) { Apariencia.fijarModo(ctx, i) }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(txt(R.string.s_system), txt(R.string.s_light), txt(R.string.s_dark), txt(R.string.s_black), txt(R.string.s_neumo)).forEachIndexed { i, nombre ->
+                    VistaTema(Modifier.width(96.dp), nombre, i, modo == i, paleta) { Apariencia.fijarModo(ctx, i) }
                 }
             }
             Text(
-                txt(R.string.s_black_turns_off_pixels_on_ol),
+                txt(R.string.s_black_turns_off_pixels_on_ol) + " " + txt(R.string.s_neumo_hint),
                 style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant
             )
         }
@@ -198,9 +200,9 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
 /** Miniatura de cómo se ve cada tema con la paleta elegida. */
 @Composable
 private fun VistaTema(modifier: Modifier, nombre: String, modo: Int, elegido: Boolean, paleta: Int, alTocar: () -> Unit) {
-    val oscuro = modo >= 2
+    val oscuro = modo == 2 || modo == 3
     val tono = PALETAS[paleta].tono.takeIf { it >= 0f } ?: 255f
-    val e = esquemaPaleta(tono, oscuro).let { if (modo == 3) it.negroPuro() else it }
+    val e = (if (PALETAS[paleta].blanca) esquemaPaleta(205f, false).blanco() else esquemaPaleta(tono, oscuro)).let { if (modo == 3) it.negroPuro() else it }
     val c = MaterialTheme.colorScheme
     Column(modifier.clickable(onClick = alTocar), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(
@@ -227,7 +229,7 @@ private fun VistaTema(modifier: Modifier, nombre: String, modo: Int, elegido: Bo
 @Composable
 private fun MuestraPaleta(p: Paleta, indice: Int, elegida: Boolean, alTocar: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val e = if (p.tono < 0f) c else esquemaPaleta(p.tono, false)
+    val e = if (p.blanca) esquemaPaleta(205f, false).blanco() else if (p.tono < 0f) c else esquemaPaleta(p.tono, false)
     Column(Modifier.clickable(onClick = alTocar).padding(2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
             val a = e.primaryContainer

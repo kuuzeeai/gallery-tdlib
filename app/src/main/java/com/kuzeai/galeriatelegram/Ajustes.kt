@@ -111,7 +111,7 @@ private fun SubSeccion(titulo: String, contenido: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.neu(RoundedCornerShape(24.dp)).fillMaxWidth()
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Row(
@@ -170,7 +170,7 @@ private fun TarjetaAjuste(
         shape = RoundedCornerShape(32.dp),
         color = if (tonoFuerte) c.primaryContainer else c.surfaceContainerHigh,
         contentColor = if (tonoFuerte) c.onPrimaryContainer else c.onSurface,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -233,7 +233,7 @@ private fun FilaAbrir(titulo: String, resumen: String, icono: Int, forma: Shape,
         onClick = alTocar,
         shape = RoundedCornerShape(32.dp),
         color = c.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().registraToque()
+        modifier = Modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth().registraToque()
     ) {
         Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).background(c.secondaryContainer, forma), contentAlignment = Alignment.Center) {

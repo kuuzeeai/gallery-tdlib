@@ -277,7 +277,7 @@ private fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable androi
     Surface(
         shape = RoundedCornerShape(32.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth()
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = contenido)
     }
@@ -285,7 +285,7 @@ private fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable androi
 
 @Composable
 private fun DatoTipo(modifier: Modifier, color: Color, icono: Int, titulo: String, cantidad: Int, peso: String?) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.neu(RoundedCornerShape(24.dp))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(36.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(painterResource(icono), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.surface)

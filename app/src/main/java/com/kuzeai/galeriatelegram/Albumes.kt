@@ -249,7 +249,7 @@ private fun BurbujaColeccion(icono: Int, texto: String, modifier: Modifier, alTo
         onClick = alTocar,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.height(52.dp)
+        modifier = modifier.neu(CircleShape).height(52.dp)
     ) {
         Box(Modifier.fillMaxSize()) {
             Icon(
