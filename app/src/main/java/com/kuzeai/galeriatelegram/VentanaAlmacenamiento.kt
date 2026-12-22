@@ -2,8 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kuzeai.galeriatelegram.NIcono as FilledTonalIconButton
-
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
@@ -28,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -278,7 +277,7 @@ private fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable androi
     Surface(
         shape = RoundedCornerShape(32.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = contenido)
     }
@@ -286,7 +285,7 @@ private fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable androi
 
 @Composable
 private fun DatoTipo(modifier: Modifier, color: Color, icono: Int, titulo: String, cantidad: Int, peso: String?) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.neu(RoundedCornerShape(24.dp))) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(36.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(painterResource(icono), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.surface)

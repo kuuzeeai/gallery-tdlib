@@ -12,10 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 /** Una paleta de colores suaves; el tono (0-360) genera todos los colores. tono < 0 = colores del sistema. */
-internal class Paleta(val nombre: String, val tono: Float) {
-    /** Paleta "Blanca": todo en blanco suave (tono -2), como Nexus. */
-    val blanca get() = tono == -2f
-}
+internal class Paleta(val nombre: String, val tono: Float)
 
 internal val PALETAS = listOf(
     Paleta(txt(R.string.s_system), -1f),
@@ -25,8 +22,7 @@ internal val PALETAS = listOf(
     Paleta(txt(R.string.s_sunset), 20f),
     Paleta(txt(R.string.s_pink), 335f),
     Paleta(txt(R.string.s_lavender), 282f),
-    Paleta(txt(R.string.s_mint), 168f),
-    Paleta(txt(R.string.s_palette_white), -2f)
+    Paleta(txt(R.string.s_mint), 168f)
 )
 
 /** Tema (0 sistema, 1 claro, 2 oscuro, 3 negro puro) y paleta elegidos, guardados en el teléfono. */
@@ -62,23 +58,6 @@ internal object Apariencia {
 
     fun negro(ctx: Context): Boolean = modo(ctx) == 3
 }
-
-internal val BLANCO = Color(0xFFEDF0F6)
-
-/** Paleta Blanca: fondo, tarjetas y burbujas del mismo blanco suave; los colores quedan solo en iconos y textos. */
-internal fun ColorScheme.blanco() = copy(
-    background = BLANCO, surface = BLANCO, surfaceBright = BLANCO, surfaceDim = BLANCO,
-    surfaceContainerLowest = BLANCO, surfaceContainerLow = BLANCO, surfaceContainer = BLANCO,
-    surfaceContainerHigh = BLANCO, surfaceContainerHighest = BLANCO,
-    primaryContainer = BLANCO, secondaryContainer = BLANCO, tertiaryContainer = BLANCO, errorContainer = BLANCO,
-    outline = Color(0xFFB4BCCD), outlineVariant = Color(0xFFD5DAE5)
-)
-
-/** Tema Neumo: todas las superficies del mismo color del fondo (con tu paleta) para que el relieve haga la forma. */
-internal fun ColorScheme.uniforme() = copy(
-    surfaceBright = surface, surfaceDim = surface, surfaceContainerLowest = surface, surfaceContainerLow = surface,
-    surfaceContainer = surface, surfaceContainerHigh = surface, surfaceContainerHighest = surface
-)
 
 internal fun ColorScheme.negroPuro() = copy(
     background = Color.Black,

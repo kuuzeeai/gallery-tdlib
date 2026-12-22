@@ -2,8 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kuzeai.galeriatelegram.NIcono as FilledTonalIconButton
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -28,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialShapes
@@ -112,7 +111,7 @@ private fun SubSeccion(titulo: String, contenido: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier.neu(RoundedCornerShape(24.dp)).fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Row(
@@ -171,7 +170,7 @@ private fun TarjetaAjuste(
         shape = RoundedCornerShape(32.dp),
         color = if (tonoFuerte) c.primaryContainer else c.surfaceContainerHigh,
         contentColor = if (tonoFuerte) c.onPrimaryContainer else c.onSurface,
-        modifier = Modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -234,7 +233,7 @@ private fun FilaAbrir(titulo: String, resumen: String, icono: Int, forma: Shape,
         onClick = alTocar,
         shape = RoundedCornerShape(32.dp),
         color = c.surfaceContainerHigh,
-        modifier = Modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth().registraToque()
+        modifier = Modifier.fillMaxWidth().registraToque()
     ) {
         Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).background(c.secondaryContainer, forma), contentAlignment = Alignment.Center) {

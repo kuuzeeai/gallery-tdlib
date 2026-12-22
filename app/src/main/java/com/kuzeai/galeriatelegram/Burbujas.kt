@@ -218,7 +218,7 @@ private fun Burbuja(datos: DatosBurbuja, activo: Boolean, ancha: Boolean, alToca
         color = if (activo) MaterialTheme.colorScheme.surfaceContainerHighest
         else MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (activo) 8.dp else 0.dp,
-        modifier = Modifier.neu(CircleShape)
+        modifier = Modifier
             .onGloballyPositioned { centro = it.boundsInWindow().center }
             .graphicsLayer { scaleX = hundida; scaleY = hundida }
             .fillMaxSize()

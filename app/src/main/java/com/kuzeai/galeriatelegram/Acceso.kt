@@ -2,8 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kuzeai.galeriatelegram.NBoton as Button
-
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.ClipboardManager
@@ -51,6 +49,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -242,7 +241,7 @@ internal fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, erro
                 Icon(painterResource(icono), null, Modifier.size(48.dp), tint = c.onPrimaryContainer)
             }
         }
-        Surface(shape = RoundedCornerShape(32.dp), color = c.surfaceContainerHigh, modifier = Modifier.neu(RoundedCornerShape(32.dp)).fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(32.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
             AnimatedContent(
                 targetState = paso, label = "pasoAcceso",
                 transitionSpec = {
@@ -307,7 +306,7 @@ private fun PasoTelefono(cargando: Boolean) {
     Surface(
         onClick = { verPaises = true },
         shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHighest,
-        modifier = Modifier.neu(RoundedCornerShape(28.dp)).fillMaxWidth().aparece(4)
+        modifier = Modifier.fillMaxWidth().aparece(4)
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(pais?.bandera ?: "🌍", style = MaterialTheme.typography.headlineSmall)

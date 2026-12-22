@@ -497,7 +497,4 @@
     <string name="s_time_left_0">"quedan aprox. %1$s"</string>
     <string name="s_video_diag">"Diagnóstico del video"</string>
     <string name="s_copy_diag">"Copiar"</string>
-    <string name="s_neumo">"Neumo"</string>
-    <string name="s_palette_white">"Blanca"</string>
-    <string name="s_neumo_hint">"Neumo: relieve suave en tarjetas y botones, con los colores de tu paleta."</string>
 </resources>

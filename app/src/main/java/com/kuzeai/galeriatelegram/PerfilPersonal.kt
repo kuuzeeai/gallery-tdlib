@@ -2,8 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kuzeai.galeriatelegram.NBoton as Button
-
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -36,6 +34,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -241,7 +240,7 @@ private fun FilaInfo(icono: Int, titulo: String, resumen: String, indice: Int) {
     val c = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHigh,
-        modifier = Modifier.neu(RoundedCornerShape(28.dp)).fillMaxWidth().aparece(indice)
+        modifier = Modifier.fillMaxWidth().aparece(indice)
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).background(c.secondaryContainer, MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
@@ -314,7 +313,7 @@ internal fun PantallaBienvenida(modo: Int, alTerminar: () -> Unit) {
                         txt(R.string.s_make_it_yours),
                         txt(R.string.s_choose_your_photo_and_name_y)
                     ) {
-                        Surface(shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHigh, modifier = Modifier.neu(RoundedCornerShape(28.dp)).fillMaxWidth().aparece(3)) {
+                        Surface(shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().aparece(3)) {
                             EditorPerfil(
                                 nombre = nombre, alNombre = { nombre = it },
                                 foto = foto ?: d?.foto,

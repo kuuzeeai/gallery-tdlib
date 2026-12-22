@@ -1,7 +1,5 @@
 package com.kuzeai.galeriatelegram
 
-import com.kuzeai.galeriatelegram.NBoton as Button
-
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -35,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -126,25 +125,19 @@ fun AppTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val modo = Apariencia.modo(context)
     val paleta = Apariencia.paleta(context)
-    val blanca = PALETAS.getOrNull(paleta)?.blanca == true
-    val oscuro = if (blanca) false else when (modo) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
-    val base = if (blanca) {
-        esquemaPaleta(205f, false).blanco()
-    } else if (paleta > 0) {
+    val oscuro = when (modo) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
+    val colores = if (paleta > 0) {
         esquemaPaleta(PALETAS[paleta].tono, oscuro)
     } else if (Build.VERSION.SDK_INT >= 31) {
         if (oscuro) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         if (oscuro) darkColorScheme() else lightColorScheme()
     }
-    val colores = if (modo == 4) base.uniforme() else base
-    androidx.compose.runtime.CompositionLocalProvider(LocalNeu provides (modo == 4)) {
-        androidx.compose.material3.MaterialExpressiveTheme(
-            colorScheme = if (oscuro && modo == 3) colores.negroPuro() else colores,
-            motionScheme = MotionScheme.expressive(),
-            content = content
-        )
-    }
+    androidx.compose.material3.MaterialExpressiveTheme(
+        colorScheme = if (oscuro && modo == 3) colores.negroPuro() else colores,
+        motionScheme = MotionScheme.expressive(),
+        content = content
+    )
 }
 
 private fun subtitulo(e: TelegramAuth.Estado): String = when (e) {

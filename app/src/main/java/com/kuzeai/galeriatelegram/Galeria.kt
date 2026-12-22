@@ -2,8 +2,6 @@
 
 package com.kuzeai.galeriatelegram
 
-import com.kuzeai.galeriatelegram.NBotonT as FilledTonalButton
-
 import android.app.Activity
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import android.content.ClipData
@@ -140,9 +138,10 @@ private fun FiltrosRapidos(seleccion: Int, alElegir: (Int) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FILTROS_RAPIDOS.forEachIndexed { i, t ->
-            NChip(
+            FilterChip(
                 selected = seleccion == i,
                 onClick = { alElegir(if (seleccion == i) -1 else i) },
+                shape = CircleShape,
                 label = { Text(t) }
             )
         }
@@ -160,9 +159,10 @@ private fun CabeceraGaleria(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         listOf(txt(R.string.s_all), txt(R.string.s_photos), txt(R.string.s_videos)).forEachIndexed { i, t ->
-            NChip(
+            FilterChip(
                 selected = filtro == i,
                 onClick = { alFiltrar(i) },
+                shape = CircleShape,
                 label = { Text(t) }
             )
         }

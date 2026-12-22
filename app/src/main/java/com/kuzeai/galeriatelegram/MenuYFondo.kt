@@ -73,7 +73,7 @@ internal fun ItemMenuExpresivo(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.neu(RoundedCornerShape(22.dp)), shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
