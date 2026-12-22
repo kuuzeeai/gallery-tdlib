@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import com.kuzeai.galeriatelegram.NIcono as FilledTonalIconButton
+
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
@@ -26,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme

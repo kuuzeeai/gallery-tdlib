@@ -288,6 +288,7 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
             val x = items[i % n]
             Box(
                 Modifier.fillMaxSize()
+                    .neu(RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { alTocar(x) }

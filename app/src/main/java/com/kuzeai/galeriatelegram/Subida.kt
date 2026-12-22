@@ -1,5 +1,7 @@
 package com.kuzeai.galeriatelegram
 
+import com.kuzeai.galeriatelegram.NBoton as Button
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*

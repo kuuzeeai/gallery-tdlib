@@ -1,5 +1,7 @@
 package com.kuzeai.galeriatelegram
 
+import com.kuzeai.galeriatelegram.NBotonT as FilledTonalButton
+
 import android.app.Activity
 import android.content.ContentUris
 import android.content.Context
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton

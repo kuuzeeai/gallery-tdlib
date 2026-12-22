@@ -57,7 +57,7 @@ fun BarraInferior(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
-            modifier = Modifier.neu(CircleShape), shape = CircleShape,
+            modifier = Modifier.neu(CircleShape, luz = false), shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = if (LocalNeu.current) 0.dp else 6.dp,
             tonalElevation = 3.dp
@@ -91,7 +91,7 @@ fun BarraInferior(
                 color = fondo,
                 contentColor = tinta,
                 shadowElevation = if (LocalNeu.current) 0.dp else 6.dp,
-                modifier = Modifier.neu(CircleShape).size(54.72.dp)
+                modifier = Modifier.neu(CircleShape, luz = false).size(54.72.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -127,7 +127,7 @@ private fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> 
         shape = CircleShape,
         color = fondo,
         contentColor = contenido,
-        modifier = Modifier.neu(CircleShape).animateContentSize(
+        modifier = Modifier.neu(CircleShape, luz = false).animateContentSize(
             spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
         )
     ) {

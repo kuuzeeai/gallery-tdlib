@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import com.kuzeai.galeriatelegram.NIcono as FilledTonalIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -204,6 +206,7 @@ private fun TarjetaAlbum(
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)
                 .registraToque()
+                .neu(RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = alTocar)

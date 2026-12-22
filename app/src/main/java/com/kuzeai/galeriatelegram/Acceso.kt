@@ -2,6 +2,8 @@
 
 package com.kuzeai.galeriatelegram
 
+import com.kuzeai.galeriatelegram.NBoton as Button
+
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.ClipboardManager
@@ -49,7 +51,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api

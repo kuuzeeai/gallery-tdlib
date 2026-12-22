@@ -1,5 +1,7 @@
 package com.kuzeai.galeriatelegram
 
+import com.kuzeai.galeriatelegram.NBotonT as FilledTonalButton
+
 import android.content.Context
 import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
