@@ -151,10 +151,10 @@ private fun subtitulo(e: TelegramAuth.Estado): String = when (e) {
 
 /** Cada pestaña queda siempre lista; al cambiar solo se desvanece la nueva por encima de la anterior. */
 @Composable
-private fun CapaPestana(activa: Boolean, atras: Float = 0f, crece: Boolean = false, contenido: @Composable () -> Unit) {
+private fun CapaPestana(activa: Boolean, atras: Float = 0f, crece: Boolean = false, lado: Int = 1, contenido: @Composable () -> Unit) {
     val t = animateFloatAsState(
         if (activa) 1f else 0f,
-        if (crece) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow) else tween(220),
+        if (crece) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow) else tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "capa"
     )
     var origen by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
@@ -164,6 +164,11 @@ private fun CapaPestana(activa: Boolean, atras: Float = 0f, crece: Boolean = fal
             .zIndex(if (activa) 1f else 0f)
             .graphicsLayer {
                 alpha = if (activa) t.value else if (t.value > 0f) 1f else 0f
+                // La pantalla nueva entra deslizándose desde su lado y subiendo un poco
+                if (!crece && activa) {
+                    translationX = (1f - t.value) * lado * size.width * 0.25f
+                    translationY = (1f - t.value) * size.height * 0.04f
+                }
                 // Gesto atrás con vista previa: la pantalla se encoge mientras arrastras
                 if (activa && atras > 0f) {
                     val e = 1f - 0.08f * atras
@@ -353,7 +358,7 @@ fun Pantalla() {
     ) { _ ->
         Box(Modifier.fillMaxSize().fondoVivo()) {
             if (estado is TelegramAuth.Estado.Listo) {
-                CapaPestana(!verAjustes && pestana == 0, progresoAtras) {
+                CapaPestana(!verAjustes && pestana == 0, progresoAtras, lado = -1) {
                     Galeria(
                         modifier = Modifier.fillMaxSize(),
                         elementos = visibles,
