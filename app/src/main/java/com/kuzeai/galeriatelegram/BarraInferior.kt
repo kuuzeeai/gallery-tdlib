@@ -4,7 +4,6 @@ package com.kuzeai.galeriatelegram
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -53,7 +52,7 @@ fun BarraInferior(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.26.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
@@ -74,8 +73,11 @@ fun BarraInferior(
         }
         AnimatedVisibility(
             visible = mostrarBusqueda,
-            enter = scaleIn(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) + fadeIn(),
-            exit = scaleOut() + fadeOut()
+            // El ancho se anima junto con el círculo para que la barra se recentre sin salto
+            enter = expandHorizontally(spring(stiffness = Spring.StiffnessMediumLow), clip = false) +
+                scaleIn(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) + fadeIn(),
+            exit = shrinkHorizontally(spring(stiffness = Spring.StiffnessMediumLow), clip = false) +
+                scaleOut() + fadeOut()
         ) {
             val fondo by animateColorAsState(
                 if (busquedaActiva) MaterialTheme.colorScheme.primary
@@ -91,7 +93,7 @@ fun BarraInferior(
                 color = fondo,
                 contentColor = tinta,
                 shadowElevation = 6.dp,
-                modifier = Modifier.size(54.72.dp)
+                modifier = Modifier.padding(start = 10.26.dp).size(54.72.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -126,10 +128,7 @@ private fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> 
         onClick = alTocar,
         shape = CircleShape,
         color = fondo,
-        contentColor = contenido,
-        modifier = Modifier.animateContentSize(
-            spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
-        )
+        contentColor = contenido
     ) {
         Row(
             modifier = Modifier.height(44.46.dp).padding(horizontal = 15.39.dp),
