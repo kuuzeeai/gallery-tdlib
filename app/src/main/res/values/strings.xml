@@ -497,5 +497,6 @@
     <string name="s_time_left_0">"about %1$s left"</string>
     <string name="s_video_diag">"Video diagnosis"</string>
     <string name="s_copy_diag">"Copy"</string>
+    <string name="s_owl">"Owl"</string>
     <string name="s_gray">"Gray"</string>
 </resources>

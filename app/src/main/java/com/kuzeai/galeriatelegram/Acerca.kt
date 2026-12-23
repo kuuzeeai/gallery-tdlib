@@ -69,7 +69,7 @@ internal fun PantallaAcerca(alCerrar: () -> Unit, cerrarSesion: suspend () -> St
         R.drawable.ic_info, MaterialShapes.Cookie9Sided.toShape(), alCerrar
     ) {
         SeccionAjuste(txt(R.string.s_app)) {
-            FilaAcerca(R.drawable.ic_info, "Gallery", txt(R.string.s_version_0, BuildConfig.VERSION_NAME))
+            FilaAcerca(R.drawable.ic_info, "ひとコマ", txt(R.string.s_version_0, BuildConfig.VERSION_NAME))
             FilaAcerca(R.drawable.ic_compartir, txt(R.string.s_code_on_github), txt(R.string.s_kuuzeeai_gallery_tdlib_give)) {
                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
             }

@@ -41,6 +41,7 @@ object IconoApp {
 
     // El primero es el predeterminado (el del manifest viene habilitado).
     val OPCIONES = listOf(
+        Opcion(txt(R.string.s_owl), "IconoBuho", R.drawable.ic_vista_buho),
         Opcion(txt(R.string.s_white), "IconoBlanco", R.drawable.ic_vista_blanco),
         Opcion(txt(R.string.s_black), "IconoNegro", R.drawable.ic_vista_negro),
         Opcion(txt(R.string.s_blue), "IconoAzul", R.drawable.ic_vista_azul),

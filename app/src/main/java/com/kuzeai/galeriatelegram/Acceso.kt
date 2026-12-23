@@ -216,7 +216,7 @@ internal fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, erro
     ) {
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-            Text("Gallery", style = MaterialTheme.typography.displaySmall, modifier = Modifier.aparece(0))
+            Text("ひとコマ", style = MaterialTheme.typography.displaySmall, modifier = Modifier.aparece(0))
             Text(subtitulo, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, modifier = Modifier.aparece(1))
         }
         AnimatedContent(

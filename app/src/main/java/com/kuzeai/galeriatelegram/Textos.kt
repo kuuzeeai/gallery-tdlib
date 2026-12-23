@@ -9,6 +9,12 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         contexto = this
+        // Una sola vez: el búho pasa a ser el icono, aunque antes se hubiera elegido otro.
+        val icono = getSharedPreferences("icono", Context.MODE_PRIVATE)
+        if (!icono.getBoolean("buho", false)) runCatching {
+            IconoApp.fijar(this, 0)
+            icono.edit().putBoolean("buho", true).apply()
+        }
         ReporteError.instalar(this)
         Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()
     }

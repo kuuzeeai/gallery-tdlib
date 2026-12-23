@@ -21,7 +21,7 @@
         android:name=".App"
         android:networkSecurityConfig="@xml/red_local"
         android:icon="@mipmap/ic_launcher"
-        android:label="Gallery"
+        android:label="ひとコマ"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Tema.Inicio">
         <activity
@@ -30,12 +30,24 @@
             android:exported="true">
         </activity>
         <activity-alias
-            android:name=".IconoBlanco"
+            android:name=".IconoBuho"
             android:targetActivity=".MainActivity"
             android:enabled="true"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher_buho"
+            android:label="ひとコマ">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconoBlanco"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
             android:icon="@mipmap/ic_launcher_blanco"
-            android:label="Gallery">
+            android:label="ひとコマ">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -47,7 +59,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_negro"
-            android:label="Gallery">
+            android:label="ひとコマ">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -59,7 +71,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_azul"
-            android:label="Gallery">
+            android:label="ひとコマ">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -71,7 +83,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_rosa"
-            android:label="Gallery">
+            android:label="ひとコマ">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -83,7 +95,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_noche"
-            android:label="Gallery">
+            android:label="ひとコマ">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -95,7 +107,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_gris"
-            android:label="Gallery">
+            android:label="ひとコマ">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
