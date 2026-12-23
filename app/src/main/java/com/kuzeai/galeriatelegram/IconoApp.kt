@@ -45,7 +45,8 @@ object IconoApp {
         Opcion(txt(R.string.s_black), "IconoNegro", R.drawable.ic_vista_negro),
         Opcion(txt(R.string.s_blue), "IconoAzul", R.drawable.ic_vista_azul),
         Opcion(txt(R.string.s_pink), "IconoRosa", R.drawable.ic_vista_rosa),
-        Opcion(txt(R.string.s_night), "IconoNoche", R.drawable.ic_vista_noche)
+        Opcion(txt(R.string.s_night), "IconoNoche", R.drawable.ic_vista_noche),
+        Opcion(txt(R.string.s_gray), "IconoGris", R.drawable.ic_vista_gris)
     )
 
     private fun componente(ctx: Context, o: Opcion) = ComponentName(ctx, "com.kuzeai.galeriatelegram.${o.alias}")
