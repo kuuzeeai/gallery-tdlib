@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         limpieza?.cancel()
+        Diagnostico.vigilar(this)
         // Copias temporales de Compartir: se borran al volver a la app (las de menos de 1 h se dejan por si aún se están enviando)
         Thread {
             try {
@@ -96,6 +97,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        Diagnostico.dejarDeVigilar()
         limpieza = MainScope().launch {
             delay(60_000)
             if (!Respaldo.activo()) Limpieza.todo()
@@ -112,6 +114,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Diagnostico.listo = false
         TelegramAuth.iniciar(applicationContext)
         setContent {
             AppTheme {
@@ -300,6 +303,13 @@ fun Pantalla() {
         AjustesApp.vigilar(ctx)
     }
     var verBienvenida by remember { mutableStateOf(false) }
+
+    val yaCargo = verIntro || when (estado) {
+        is TelegramAuth.Estado.Listo -> elementos != null
+        is TelegramAuth.Estado.Iniciando, is TelegramAuth.Estado.NoSoportado -> false
+        else -> true
+    }
+    androidx.compose.runtime.SideEffect { Diagnostico.listo = yaCargo }
 
     // Teléfono nuevo: al iniciar sesión se buscan los favoritos y álbumes guardados en tu canal.
     // Hasta que eso termine bien, no se sube ninguna copia (para no pisar la que ya existe).

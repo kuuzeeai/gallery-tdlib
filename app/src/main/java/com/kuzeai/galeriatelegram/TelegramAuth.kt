@@ -48,10 +48,14 @@ object TelegramAuth {
                 scope.launch { manejar(appContext, nuevo, update.authorizationState) }
             }
         }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            nuevo.connectionStateUpdates.collect { Diagnostico.anotar(appContext, "conexión: " + it.state.javaClass.simpleName) }
+        }
         scope.launch { nuevo.getAuthorizationState() }
     }
 
     private suspend fun manejar(ctx: Context, c: TdlClient, s: AuthorizationState) {
+        Diagnostico.anotar(ctx, "sesión: " + s.javaClass.simpleName)
         when (s) {
             is AuthorizationStateWaitTdlibParameters -> {
                 if (BuildConfig.TG_API_ID == 0 || BuildConfig.TG_API_HASH.isBlank()) {
@@ -77,6 +81,7 @@ object TelegramAuth {
                     applicationVersion = BuildConfig.VERSION_NAME,
                 )
                 if (r is TdlResult.Failure) error.value = txt(R.string.s_error_0_1, r.code, r.message)
+                Diagnostico.anotar(ctx, "parámetros: " + if (r is TdlResult.Failure) "${r.code} ${r.message}" else "ok")
             }
             is AuthorizationStateWaitPhoneNumber -> {
                 cargando.value = false
