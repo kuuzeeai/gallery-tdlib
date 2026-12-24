@@ -17,7 +17,7 @@ import java.util.Locale
 
 /** Si la app se queda cargando, deja en Descargas un archivo con lo que estaba pasando. */
 object Diagnostico {
-    private const val ESPERA = 20_000L
+    private const val ESPERA = 60_000L
     private const val MAXIMO = 60_000L
 
     /** true cuando ya se ve la galería o la pantalla de acceso. */
