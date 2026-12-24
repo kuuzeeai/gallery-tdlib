@@ -159,6 +159,7 @@ fun PantallaPapelera(
     val elegidos = remember(lista, marcados) { lista.filter { it.id in marcados }.map { it.id }.toSet() }
     var confirmar by remember { mutableStateOf<Set<Long>?>(null) }
     var trabajando by remember { mutableStateOf(false) }
+    var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
     val masProximo = remember(lista, papelera) {
         lista.minOfOrNull { Papelera.diasRestantes(papelera[it.id] ?: 0L) }
     }
@@ -220,7 +221,7 @@ fun PantallaPapelera(
                         },
                         seleccion = elegidos,
                         alSeleccionar = alternar,
-                        alTocar = alternar
+                        alTocar = { abierto = it }
                     )
                 }
                 Surface(
@@ -271,6 +272,21 @@ fun PantallaPapelera(
                 }
             }
         }
+    }
+
+    abierto?.let { item ->
+        Visor(
+            item = item,
+            lista = lista,
+            alBorrado = {},
+            favoritos = favoritos,
+            alFavorito = {},
+            carpetas = emptyMap(),
+            alAlternar = { _, _ -> },
+            alNueva = { _, _ -> },
+            cerrar = { abierto = null },
+            soloVer = true
+        )
     }
 
     confirmar?.let { ids ->

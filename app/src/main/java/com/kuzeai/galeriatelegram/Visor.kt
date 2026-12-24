@@ -434,6 +434,7 @@ internal fun Visor(
     carpetas: Map<String, Set<Long>>,
     alAlternar: (String, ItemGaleria) -> Unit,
     alNueva: (String, ItemGaleria) -> Unit,
+    soloVer: Boolean = false,
     cerrar: () -> Unit
 ) {
     val ctxVisor = LocalContext.current
@@ -447,7 +448,7 @@ internal fun Visor(
         } else lista
     }
     VisorInterno(
-        item, navegables, reels, alBorrado, favoritos, alFavorito, carpetas, alAlternar, alNueva, cerrar
+        item, navegables, reels, alBorrado, favoritos, alFavorito, carpetas, alAlternar, alNueva, cerrar, soloVer
     )
 }
 
@@ -462,7 +463,8 @@ private fun VisorInterno(
     carpetas: Map<String, Set<Long>>,
     alAlternar: (String, ItemGaleria) -> Unit,
     alNueva: (String, ItemGaleria) -> Unit,
-    cerrar: () -> Unit
+    cerrar: () -> Unit,
+    soloVer: Boolean
 ) {
     val ctx = LocalContext.current
     val horizontal = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -788,8 +790,10 @@ private fun VisorInterno(
                         bucle = reels,
                         alAcelerar = { acelerar(it) },
                         alFavoritoDoble = {
-                            if (x.id !in favoritos) alFavorito(x)
-                            corazon++
+                            if (!soloVer) {
+                                if (x.id !in favoritos) alFavorito(x)
+                                corazon++
+                            }
                         }
                     )
                 }
@@ -857,7 +861,8 @@ private fun VisorInterno(
                     FilledTonalIconButton(onClick = salir, modifier = Modifier.size(56.dp)) {
                         Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
-                    Surface(
+                    // En la papelera solo se mira: sin menú ni acciones
+                    if (!soloVer) Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
@@ -995,7 +1000,7 @@ private fun VisorInterno(
                             }
                         }
                     }
-                    if (!horizontal) {
+                    if (!horizontal && !soloVer) {
                     Surface(
                         shape = RoundedCornerShape(36.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
