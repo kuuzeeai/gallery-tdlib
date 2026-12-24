@@ -512,4 +512,6 @@
     <string name="s_dup_confirm">"%1$d copies will go to the trash and one of each is kept. You can restore them for %2$d days."</string>
     <string name="s_dup_move">"Move"</string>
     <string name="s_dup_moved">"Copies moved to trash"</string>
+    <string name="s_organize">"Organize"</string>
+    <string name="s_dup_summary">"%1$d copies, %2$s"</string>
 </resources>

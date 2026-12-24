@@ -15,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +44,6 @@ fun Albumes(
     alPrivada: () -> Unit = {},
     alPapelera: () -> Unit = {},
     alAlmacen: () -> Unit = {},
-    alDuplicados: () -> Unit = {},
     alAjustes: () -> Unit = {},
     alAgregar: (String) -> Unit = {}
 ) {
@@ -65,7 +66,6 @@ fun Albumes(
             alPrivada = alPrivada,
             alPapelera = alPapelera,
             alAlmacen = alAlmacen,
-            alDuplicados = alDuplicados,
             alAjustes = alAjustes,
             alAbrir = { albumAbierto = it },
             alCrear = { n ->
@@ -122,7 +122,6 @@ private fun ListaAlbumes(
     alPrivada: () -> Unit = {},
     alPapelera: () -> Unit = {},
     alAlmacen: () -> Unit = {},
-    alDuplicados: () -> Unit = {},
     alAjustes: () -> Unit = {}
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -164,24 +163,27 @@ private fun ListaAlbumes(
                 TarjetaCrear { nombre = ""; creando = true }
             }
             item(key = "colecciones", span = { GridItemSpan(maxLineSpan) }) {
+                Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TarjetaAcceso(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), Modifier.weight(1f), alFavoritos)
+                    TarjetaAcceso(
+                        R.drawable.ic_duplicados,
+                        txt(R.string.s_organize) + if (repetidos > 0) " ($repetidos)" else "",
+                        Modifier.weight(1f),
+                        alCapturas
+                    )
+                }
                 BurbujasColeccion(
                     orden = ordenBurbujas,
                     burbujas = mapOf(
-                        "favoritos" to DatosBurbuja(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), alFavoritos),
-                        "capturas" to DatosBurbuja(R.drawable.ic_captura, txt(R.string.s_screenshots), alCapturas),
                         "privada" to DatosBurbuja(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
                         "papelera" to DatosBurbuja(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
                         "almacen" to DatosBurbuja(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
-                        "duplicados" to DatosBurbuja(
-                            R.drawable.ic_duplicados,
-                            txt(R.string.s_duplicates) + if (repetidos > 0) " ($repetidos)" else "",
-                            alDuplicados
-                        ),
                         "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
                     ),
-                    alOrdenar = alOrdenarBurbujas,
-                    modifier = Modifier.padding(top = 4.dp)
+                    alOrdenar = alOrdenarBurbujas
                 )
+                }
             }
         }
     }
@@ -205,6 +207,32 @@ private fun ListaAlbumes(
             },
             dismissButton = { TextButton(onClick = { creando = false }) { Text(txt(R.string.s_cancel)) } }
         )
+    }
+}
+
+/** Acceso cuadrado al estilo de Google Fotos: icono en un círculo y el nombre debajo. */
+@Composable
+private fun TarjetaAcceso(icono: Int, texto: String, modifier: Modifier, alTocar: () -> Unit) {
+    var centro by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
+    Surface(
+        onClick = { OrigenToque.ultimo = centro; alTocar() },
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.onGloballyPositioned { centro = it.boundsInWindow().center }
+    ) {
+        Column(
+            Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                Modifier.size(72.dp).background(MaterialTheme.colorScheme.surface, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(pintor(icono), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(texto, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

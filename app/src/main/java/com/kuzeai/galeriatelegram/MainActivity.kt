@@ -227,7 +227,6 @@ fun Pantalla() {
     val papelera by Papelera.estado.collectAsState()
     var verPapelera by remember { mutableStateOf(false) }
     var verAlmacen by remember { mutableStateOf(false) }
-    var verDuplicados by remember { mutableStateOf(false) }
     var ajusteAbierto by rememberSaveable { mutableStateOf<String?>(null) }
     // Álbum al que se le están agregando fotos y videos con el botón + (null = cerrado)
     var agregarAAlbum by remember { mutableStateOf<String?>(null) }
@@ -401,7 +400,6 @@ fun Pantalla() {
                         alAgregar = { agregarAAlbum = it },
                         alPapelera = { verPapelera = true },
                         alAlmacen = { verAlmacen = true },
-                        alDuplicados = { verDuplicados = true },
                         alAjustes = { busqueda = false; verAjustes = true }
                     )
                 }
@@ -507,17 +505,6 @@ fun Pantalla() {
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
                         alCerrar = { verAlmacen = false }
-                    )
-                }
-                Crece(verDuplicados, Modifier.zIndex(4f)) {
-                    PantallaDuplicados(
-                        elementos = visibles,
-                        alCargar = alCargarVisibles,
-                        favoritos = favoritos,
-                        alFavorito = alFavorito,
-                        albumes = albumes,
-                        guardarAlbumes = guardarAlbumes,
-                        alCerrar = { verDuplicados = false }
                     )
                 }
                 Crece(verPapelera, Modifier.zIndex(4f)) {

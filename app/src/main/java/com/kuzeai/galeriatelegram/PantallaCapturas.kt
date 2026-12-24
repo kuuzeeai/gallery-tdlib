@@ -10,6 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.verticalScroll
+import android.widget.Toast
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -22,7 +26,7 @@ internal fun esCaptura(x: ItemGaleria): Boolean {
         "screen shot" in n || "pantallazo" in n
 }
 
-/** Pantalla completa con solo las capturas de pantalla. */
+/** Pantalla Organizar: arriba los duplicados y abajo las capturas de pantalla. */
 @Composable
 fun PantallaCapturas(
     modifier: Modifier = Modifier,
@@ -40,32 +44,78 @@ fun PantallaCapturas(
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
     val lista = remember(elementos) { elementos?.filter { esCaptura(it) } ?: emptyList() }
 
+    // El estado de Duplicados vive aquí para que no se pierda al desplazar la cabecera
+    val ctx = LocalContext.current
+    val alcance = rememberCoroutineScope()
+    var avance by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var fallos by remember { mutableStateOf(0) }
+    var desplegado by remember { mutableStateOf(false) }
+    var confirmar by remember { mutableStateOf(false) }
+    val cambios = Duplicados.cambios.intValue
+    val huellas = remember(cambios) { Duplicados.huellas(ctx) }
+    val preferidos = remember(favoritos, albumes) { favoritos + albumes.values.flatten() }
+    val pendientes = remember(elementos, huellas) {
+        Duplicados.candidatos(elementos ?: emptyList()).filter { it.id !in huellas }
+    }
+    val grupos = remember(elementos, huellas, preferidos) {
+        Duplicados.grupos(elementos ?: emptyList(), huellas, preferidos)
+    }
+    val copias = grupos.flatMap { it.drop(1) }
+
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars))
             val cabecera: @Composable () -> Unit = {
+                Column(Modifier.fillMaxWidth().padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 0.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
+                    Modifier.fillMaxWidth().padding(top = 24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
                         Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
-                    Column(Modifier.padding(start = 12.dp)) {
-                        Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.headlineLargeEmphasized)
-                        Text(
-                            textoCantidad(lista.size),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        txt(R.string.s_organize),
+                        style = MaterialTheme.typography.headlineLargeEmphasized,
+                        modifier = Modifier.padding(start = 12.dp)
+                    )
+                }
+                SeccionDuplicados(
+                    grupos = grupos,
+                    pendientes = pendientes,
+                    avance = avance,
+                    fallos = fallos,
+                    abierta = desplegado,
+                    alAlternar = { desplegado = !desplegado },
+                    alAnalizar = {
+                        val porRevisar = pendientes
+                        avance = 0 to porRevisar.size
+                        alcance.launch {
+                            try {
+                                fallos = Duplicados.analizar(ctx, porRevisar) { i, n -> avance = i to n }
+                            } finally {
+                                avance = null
+                            }
+                        }
+                    },
+                    alMover = { confirmar = true },
+                    alAbrir = { g, e -> navegables = g; abierto = e }
+                )
+                Column(Modifier.padding(start = 4.dp, bottom = 12.dp)) {
+                    Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        textoCantidad(lista.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 }
             }
             Box(Modifier.fillMaxSize()) {
                 if (lista.isEmpty()) {
-                    Column(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp)) {
                         cabecera()
-                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             Column(
                                 Modifier.padding(32.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,6 +168,21 @@ fun PantallaCapturas(
                     guardarAlbumes(albumes + (n to ((albumes[n] ?: emptySet()) + x.id)))
                 }
             ) { abierto = null }
+        }
+        if (confirmar) {
+            DialogoApp(
+                onDismissRequest = { confirmar = false },
+                title = { Text(txt(R.string.s_duplicates)) },
+                text = { Text(txt(R.string.s_dup_confirm, copias.size, Papelera.DIAS)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmar = false
+                        Papelera.enviar(ctx, copias.map { it.id })
+                        Toast.makeText(ctx, txt(R.string.s_dup_moved), Toast.LENGTH_SHORT).show()
+                    }) { Text(txt(R.string.s_dup_move)) }
+                },
+                dismissButton = { TextButton(onClick = { confirmar = false }) { Text(txt(R.string.s_cancel)) } }
+            )
         }
     }
 }

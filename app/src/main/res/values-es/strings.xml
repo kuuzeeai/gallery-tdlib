@@ -75,7 +75,7 @@
     <string name="s_create">"Crear"</string>
     <string name="s_storage">"Espacio"</string>
     <string name="s_trash">"Papelera"</string>
-    <string name="s_private">"Privada"</string>
+    <string name="s_private">"Privado"</string>
     <string name="s_screenshots">"Capturas"</string>
     <string name="s_favorites">"Favoritos"</string>
     <string name="s_0_albums">"%1$s álbumes"</string>
@@ -512,4 +512,6 @@
     <string name="s_dup_confirm">"%1$d copias irán a la papelera y queda una de cada una. Puedes restaurarlas durante %2$d días."</string>
     <string name="s_dup_move">"Mover"</string>
     <string name="s_dup_moved">"Copias enviadas a la papelera"</string>
+    <string name="s_organize">"Organizar"</string>
+    <string name="s_dup_summary">"%1$d copias, %2$s"</string>
 </resources>
