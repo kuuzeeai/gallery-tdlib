@@ -98,6 +98,7 @@ fun PanelLiberar() {
         Liberar.cambios.intValue++
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        InterruptorBorrado()
         FilledTonalButton(
             onClick = {
                 if (!Liberar.puedeBorrar()) {

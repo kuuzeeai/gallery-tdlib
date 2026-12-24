@@ -79,6 +79,7 @@ object Subidor {
         trabajo = scope.launch {
             try {
                 subirTodo(app, limite, maxBytes)
+                BorradoAuto.ejecutar(app)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -378,6 +379,7 @@ object Subidor {
     /** Un archivo bajado de Telegram al teléfono ya está en Telegram: no hay que subirlo otra vez. */
     fun registrarDescargado(ctx: Context, id: Long, ruta: String) {
         marcar(ctx, id, huella(ruta))
+        File(ctx.filesDir, "descargados.txt").appendText("$id\n")
     }
 
     /** Solo recuerda el contenido (para que una copia en otra carpeta no se suba). */

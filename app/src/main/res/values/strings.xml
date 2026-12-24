@@ -514,4 +514,8 @@
     <string name="s_dup_moved">"Copies moved to trash"</string>
     <string name="s_organize">"Organize"</string>
     <string name="s_dup_summary">"%1$d copies, %2$s"</string>
+    <string name="s_auto_delete_uploaded">Auto-delete uploaded</string>
+    <string name="s_auto_delete_note">Deletes from the phone what is already in Telegram.</string>
+    <string name="s_delete_uploaded">Delete uploaded (%1$d)</string>
+    <string name="s_confirm_delete_uploaded">%1$d uploaded files will be deleted from the phone.</string>
 </resources>

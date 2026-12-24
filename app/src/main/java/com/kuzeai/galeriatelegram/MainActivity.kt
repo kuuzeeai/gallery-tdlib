@@ -1,5 +1,7 @@
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -104,6 +106,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         reconectarTelegram()
         Automatico.asegurar(applicationContext)
+        BorradoAuto.ejecutar(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -429,6 +432,13 @@ fun Pantalla() {
                     alBuscar = { busqueda = !busqueda },
                     modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f)
                 )
+                if (!verAjustes && pestana == 0) {
+                    BurbujaBorrar(
+                        Modifier.align(Alignment.BottomCenter)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 96.dp).zIndex(2f)
+                    )
+                }
                 Crece(verPrivada, Modifier.zIndex(3f)) {
                     PantallaPrivada(
                         modifier = Modifier,
