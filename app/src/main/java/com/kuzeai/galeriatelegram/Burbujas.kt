@@ -57,7 +57,7 @@ internal class DatosBurbuja(val icono: Int, val texto: String, val alTocar: () -
 
 /** Orden de las burbujas, guardado en el teléfono. */
 object OrdenBurbujas {
-    val porDefecto = listOf("favoritos", "capturas", "privada", "papelera", "almacen", "ajustes")
+    val porDefecto = listOf("favoritos", "capturas", "privada", "papelera", "almacen", "duplicados", "ajustes")
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
 

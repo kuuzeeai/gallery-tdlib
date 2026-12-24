@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,7 @@ fun Albumes(
     alPrivada: () -> Unit = {},
     alPapelera: () -> Unit = {},
     alAlmacen: () -> Unit = {},
+    alDuplicados: () -> Unit = {},
     alAjustes: () -> Unit = {},
     alAgregar: (String) -> Unit = {}
 ) {
@@ -63,6 +65,7 @@ fun Albumes(
             alPrivada = alPrivada,
             alPapelera = alPapelera,
             alAlmacen = alAlmacen,
+            alDuplicados = alDuplicados,
             alAjustes = alAjustes,
             alAbrir = { albumAbierto = it },
             alCrear = { n ->
@@ -119,12 +122,19 @@ private fun ListaAlbumes(
     alPrivada: () -> Unit = {},
     alPapelera: () -> Unit = {},
     alAlmacen: () -> Unit = {},
+    alDuplicados: () -> Unit = {},
     alAjustes: () -> Unit = {}
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var creando by remember { mutableStateOf(false) }
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
+    val ctx = LocalContext.current
+    val huellasCambios = Duplicados.cambios.intValue
+    // Copias de más ya confirmadas
+    val repetidos = remember(elementos, huellasCambios) {
+        Duplicados.grupos(elementos ?: emptyList(), Duplicados.huellas(ctx)).sumOf { it.size - 1 }
+    }
 
     Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
@@ -162,6 +172,11 @@ private fun ListaAlbumes(
                         "privada" to DatosBurbuja(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
                         "papelera" to DatosBurbuja(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
                         "almacen" to DatosBurbuja(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
+                        "duplicados" to DatosBurbuja(
+                            R.drawable.ic_duplicados,
+                            txt(R.string.s_duplicates) + if (repetidos > 0) " ($repetidos)" else "",
+                            alDuplicados
+                        ),
                         "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
                     ),
                     alOrdenar = alOrdenarBurbujas,

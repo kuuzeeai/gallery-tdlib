@@ -507,4 +507,16 @@
     <string name="s_columns">"Columns"</string>
     <string name="s_report_error">"Report a bug"</string>
     <string name="s_report_error_sub">"Opens GitHub with the report ready to send"</string>
+    <string name="s_duplicates">"Duplicates"</string>
+    <string name="s_dup_pending">"%1$d files to check (%2$s download)"</string>
+    <string name="s_dup_analyze">"Analyze"</string>
+    <string name="s_dup_checking">"Checking %1$d of %2$d…"</string>
+    <string name="s_dup_none">"No duplicates"</string>
+    <string name="s_dup_failed">"%1$d could not be checked"</string>
+    <string name="s_dup_trash">"Move %1$d copies to trash (%2$s)"</string>
+    <string name="s_dup_keep">"Keep"</string>
+    <string name="s_dup_copy">"Copy"</string>
+    <string name="s_dup_confirm">"%1$d copies will go to the trash and one of each is kept. You can restore them for %2$d days."</string>
+    <string name="s_dup_move">"Move"</string>
+    <string name="s_dup_moved">"Copies moved to trash"</string>
 </resources>
