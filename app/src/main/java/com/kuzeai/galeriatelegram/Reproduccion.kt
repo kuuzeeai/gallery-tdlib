@@ -101,9 +101,7 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            txt(R.string.s_on_swipe_over_the_video_for) +
-                txt(R.string.s_the_sides_to_skip_10_seconds) +
-                txt(R.string.s_button_progress_bar_and_volu),
+            txt(R.string.s_on_swipe_over_the_video_for),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -121,8 +119,7 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            txt(R.string.s_on_the_video_starts_when_ope) +
-                txt(R.string.s_play_button_in_the_center_to),
+            txt(R.string.s_on_the_video_starts_when_ope),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -140,10 +137,7 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            txt(R.string.s_on_after_opening_a_video_swi) +
-                txt(R.string.s_next_or_previous_one_videos) +
-                txt(R.string.s_volume_and_brightness_stay_o) +
-                txt(R.string.s_swiping_works_on_the_whole_s),
+            txt(R.string.s_on_after_opening_a_video_swi),
             style = MaterialTheme.typography.bodySmall
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -180,8 +174,7 @@ fun PanelReproduccion() {
             )
         }
         Text(
-            txt(R.string.s_videos_longer_than_5_minutes) +
-                txt(R.string.s_seconds_and_gifs_loop),
+            txt(R.string.s_videos_longer_than_5_minutes),
             style = MaterialTheme.typography.bodySmall
         )
         Text(
