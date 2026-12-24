@@ -6,6 +6,10 @@ import android.content.Context
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -124,7 +128,19 @@ internal object Duplicados {
 
 /** Pantalla de Duplicados (se abre desde su burbuja de Álbumes). */
 @Composable
-fun PantallaDuplicados(elementos: List<ItemGaleria>?, preferidos: Set<Long>, alCerrar: () -> Unit, modifier: Modifier = Modifier) {
+fun PantallaDuplicados(
+    elementos: List<ItemGaleria>?,
+    alCargar: (List<ItemGaleria>) -> Unit,
+    favoritos: Set<Long>,
+    alFavorito: (ItemGaleria) -> Unit,
+    albumes: Map<String, Set<Long>>,
+    guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
+    alCerrar: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val preferidos = remember(favoritos, albumes) { favoritos + albumes.values.flatten() }
+    var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
+    var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     BackHandler { alCerrar() }
@@ -141,7 +157,8 @@ fun PantallaDuplicados(elementos: List<ItemGaleria>?, preferidos: Set<Long>, alC
     val copias = grupos.flatMap { it.drop(1) }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    Column(modifier.fillMaxSize().fondoVivo().nestedScroll(scroll.nestedScrollConnection)) {
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().fondoVivo().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
@@ -198,7 +215,17 @@ fun PantallaDuplicados(elementos: List<ItemGaleria>?, preferidos: Set<Long>, alC
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(g, key = { it.id }) { e ->
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Miniatura(e, 256, true, Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)))
+                                Box(Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).clickable { navegables = g; abierto = e }) {
+                                    Miniatura(e, 256, true, Modifier.fillMaxSize())
+                                    if (e.esVideo) {
+                                        Icon(
+                                            pintor(R.drawable.ic_play), null,
+                                            Modifier.align(Alignment.Center).size(32.dp)
+                                                .background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(6.dp),
+                                            tint = Color.White
+                                        )
+                                    }
+                                }
                                 Row {
                                     Text(
                                         txt(if (e.id == g.first().id) R.string.s_dup_keep else R.string.s_dup_copy),
@@ -212,6 +239,29 @@ fun PantallaDuplicados(elementos: List<ItemGaleria>?, preferidos: Set<Long>, alC
                 }
             }
         }
+    }
+    abierto?.let { item ->
+        Visor(
+            item = item,
+            lista = navegables,
+            alBorrado = { borrado ->
+                val i = navegables.indexOfFirst { it.id == borrado.id }
+                val resto = navegables.filter { it.id != borrado.id }
+                alCargar((elementos ?: emptyList()).filter { it.id != borrado.id })
+                navegables = resto
+                abierto = resto.getOrNull(minOf(i, resto.lastIndex))
+            },
+            favoritos = favoritos,
+            alFavorito = alFavorito,
+            carpetas = albumes,
+            alAlternar = { n, x ->
+                val dentro = albumes[n] ?: emptySet()
+                guardarAlbumes(albumes + (n to (if (x.id in dentro) dentro - x.id else dentro + x.id)))
+            },
+            alNueva = { n, x ->
+                guardarAlbumes(albumes + (n to ((albumes[n] ?: emptySet()) + x.id)))
+            }
+        ) { abierto = null }
     }
     if (confirmar) {
         DialogoApp(
@@ -227,5 +277,6 @@ fun PantallaDuplicados(elementos: List<ItemGaleria>?, preferidos: Set<Long>, alC
             },
             dismissButton = { TextButton(onClick = { confirmar = false }) { Text(txt(R.string.s_cancel)) } }
         )
+    }
     }
 }

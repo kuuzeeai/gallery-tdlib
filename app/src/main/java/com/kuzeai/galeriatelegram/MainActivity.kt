@@ -512,7 +512,11 @@ fun Pantalla() {
                 Crece(verDuplicados, Modifier.zIndex(4f)) {
                     PantallaDuplicados(
                         elementos = visibles,
-                        preferidos = favoritos + albumes.values.flatten(),
+                        alCargar = alCargarVisibles,
+                        favoritos = favoritos,
+                        alFavorito = alFavorito,
+                        albumes = albumes,
+                        guardarAlbumes = guardarAlbumes,
                         alCerrar = { verDuplicados = false }
                     )
                 }
