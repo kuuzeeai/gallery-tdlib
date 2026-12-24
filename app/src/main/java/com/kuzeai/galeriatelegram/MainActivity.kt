@@ -436,7 +436,7 @@ fun Pantalla() {
                     BurbujaBorrar(
                         Modifier.align(Alignment.BottomCenter)
                             .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(bottom = 96.dp).zIndex(2f)
+                            .padding(bottom = 74.dp).zIndex(2f)
                     )
                 }
                 Crece(verPrivada, Modifier.zIndex(3f)) {

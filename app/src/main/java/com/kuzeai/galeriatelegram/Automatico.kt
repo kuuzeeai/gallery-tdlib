@@ -219,5 +219,6 @@ fun PanelAutomatico() {
             txt(R.string.s_uploads_all_your_photos_and),
             style = MaterialTheme.typography.bodySmall
         )
+        InterruptorBorrado()
     }
 }

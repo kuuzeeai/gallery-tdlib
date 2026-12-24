@@ -164,10 +164,10 @@ fun BurbujaBorrar(modifier: Modifier = Modifier) {
         shadowElevation = 4.dp,
         modifier = modifier
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(pintor(R.drawable.ic_borrar), null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(txt(R.string.s_delete_uploaded, lista.size), style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(pintor(R.drawable.ic_borrar), null, Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(txt(R.string.s_delete_uploaded, lista.size), style = MaterialTheme.typography.labelMedium)
         }
     }
     if (confirmar) {
