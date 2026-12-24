@@ -56,6 +56,21 @@ object Streaming {
         }
     }
 
+    /** Adelanta el primer tramo del video vecino, con prioridad mínima para no frenar al que se está viendo. */
+    fun adelantar(item: ItemGaleria) {
+        if (!item.esVideo || !precargados.add(item.archivoId)) return
+        val c = TelegramAuth.cliente ?: run { precargados.remove(item.archivoId); return }
+        alcanceLimpieza.launch {
+            val ps = item.partes
+            if (ps != null) urlPartes(c, item.archivoId, ps) else url(c, item.archivoId)
+            val primero = ps?.firstOrNull()?.archivoId ?: item.archivoId
+            val tam = ps?.firstOrNull()?.tam ?: tamanos[item.archivoId] ?: return@launch
+            c.downloadFile(
+                fileId = primero, priority = 1, offset = 0, limit = minOf(TRAMO.toLong(), tam), synchronous = false
+            )
+        }
+    }
+
     /** Borra del disco lo que se bajó de este video (al salir de su página). */
     fun liberar(fileId: Int) {
         precargados.remove(fileId)

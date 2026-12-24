@@ -735,6 +735,15 @@ private fun VisorInterno(
                     )
                 }
             }
+            // Se adelanta el video que sigue según hacia dónde se va pasando
+            var paginaAnterior by remember { mutableIntStateOf(pager.settledPage) }
+            LaunchedEffect(pager.settledPage) {
+                val ahora = pager.settledPage
+                val paso = if (ahora < paginaAnterior) -1 else 1
+                paginaAnterior = ahora
+                kotlinx.coroutines.delay(1000)
+                lista.getOrNull(ahora + paso)?.let { Streaming.adelantar(it) }
+            }
             val pagina: @Composable (Int) -> Unit = { p ->
                 val x = lista.getOrNull(p)
                 if (x != null) {
