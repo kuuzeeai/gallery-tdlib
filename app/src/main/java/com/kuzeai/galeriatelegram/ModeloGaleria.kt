@@ -145,10 +145,14 @@ internal suspend fun cargarItems(canal: Long, c: TdlClient): List<ItemGaleria> =
     leerCanal(canal, c, estricto = false)
 
 /** Igual que cargarItems, pero si Telegram falla lanza FalloCarga en vez de devolver una lista vacía o a medias. */
-internal suspend fun cargarItemsEstricto(canal: Long, c: TdlClient): List<ItemGaleria> =
-    leerCanal(canal, c, estricto = true)
+internal suspend fun cargarItemsEstricto(
+    canal: Long, c: TdlClient, alPrimeros: ((List<ItemGaleria>) -> Unit)? = null
+): List<ItemGaleria> = leerCanal(canal, c, estricto = true, alPrimeros = alPrimeros)
 
-private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): List<ItemGaleria> {
+private suspend fun leerCanal(
+    canal: Long, c: TdlClient, estricto: Boolean, alPrimeros: ((List<ItemGaleria>) -> Unit)? = null
+): List<ItemGaleria> {
+    var avisado = false
     val abierto = c.getChat(chatId = canal)
     if (estricto && abierto !is TdlResult.Success) throw FalloCarga(txt(R.string.s_could_not_open_the_channel))
     val lista = ArrayList<ItemGaleria>()
@@ -200,6 +204,11 @@ private suspend fun leerCanal(canal: Long, c: TdlClient, estricto: Boolean): Lis
             }
         }
         ultimo = msgs.last().id
+        // Lo más reciente se muestra ya; el resto se sigue leyendo (Telegram puede dar tandas cortas)
+        if (!avisado && alPrimeros != null && lista.size >= 60) {
+            avisado = true
+            alPrimeros(lista.toList())
+        }
     }
     // Videos partidos: un solo elemento por grupo, solo si están todos los trozos
     for (ps in grupos.values) {

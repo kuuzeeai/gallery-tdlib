@@ -104,19 +104,24 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
+/** true mientras solo está la primera tanda: si se corta, al volver se termina de cargar. */
+private var cargaIncompleta = false
+
 /**
  * Carga la lista al entrar. Si Telegram todavía no responde (la red se está reiniciando, el canal
  * no se ha sincronizado) espera y vuelve a intentar. Devuelve null si no lo logra; así nunca se
  * da por buena una lista vacía que en realidad fue un error.
  */
-private suspend fun cargarAlEntrar(ctx: Context): List<ItemGaleria>? {
+private suspend fun cargarAlEntrar(
+    ctx: Context, alPrimeros: (List<ItemGaleria>) -> Unit
+): List<ItemGaleria>? {
     var vacioConfirmado = false
     for (n in 0 until 6) {
         if (n > 0) delay(1000L * n)
         val c = TelegramAuth.cliente ?: continue
         try {
             val canal = buscarCanalExistente(ctx, c) ?: continue
-            val lista = cargarItemsEstricto(canal, c)
+            val lista = cargarItemsEstricto(canal, c, alPrimeros)
             if (lista.isNotEmpty()) return lista
             vacioConfirmado = true
         } catch (e: CancellationException) {
@@ -205,10 +210,19 @@ fun Galeria(
 
     LaunchedEffect(intento) {
         // Al entrar solo carga si todavía no hay lista; "Reintentar" fuerza una carga nueva
-        if (intento == 0 && elementos != null) return@LaunchedEffect
+        if (intento == 0 && elementos != null && !cargaIncompleta) return@LaunchedEffect
         fallo = false
-        val nuevos = cargarAlEntrar(ctx)
-        if (nuevos != null) alCargar(nuevos) else fallo = true
+        val primeraVez = elementos == null
+        val nuevos = cargarAlEntrar(ctx) { primeros ->
+            if (primeraVez) {
+                cargaIncompleta = true
+                alCargar(primeros)
+            }
+        }
+        if (nuevos != null) {
+            cargaIncompleta = false
+            alCargar(nuevos)
+        } else fallo = true
     }
     LaunchedEffect(busqueda) {
         if (busqueda) { delay(150); runCatching { foco.requestFocus() } } else { texto = ""; rapido = -1 }
