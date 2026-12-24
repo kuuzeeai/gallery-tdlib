@@ -287,10 +287,10 @@ fun Galeria(
                 )
             }
             if (elementos == null) {
-                Column(Modifier.fillMaxSize()) {
-                    cabecera()
-                    Box(Modifier.weight(1f).fillMaxWidth()) {
-                        if (fallo) {
+                if (fallo) {
+                    Column(Modifier.fillMaxSize()) {
+                        cabecera()
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
                             Column(
                                 Modifier.align(Alignment.Center),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -299,10 +299,10 @@ fun Galeria(
                                 Text(txt(R.string.s_could_not_load), style = MaterialTheme.typography.titleLargeEmphasized)
                                 FilledTonalButton(onClick = { intento++ }) { Text(txt(R.string.s_retry)) }
                             }
-                        } else {
-                            ContainedLoadingIndicator(modifier = Modifier.align(Alignment.Center))
                         }
                     }
+                } else {
+                    EsqueletoGaleria(cabecera)
                 }
             } else {
                 val visibles = remember(elementos, texto, filtro, etiquetasVersion, rapido, favoritos) {
