@@ -220,7 +220,7 @@ private fun BarraSeleccion(
                 Icon(pintor(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download))
             }
             IconButton(onClick = { nueva = ""; dialogo = 1 }, enabled = !ocupado) {
-                Icon(pintor(R.drawable.ic_almacen), contentDescription = txt(R.string.s_add_to_album))
+                Icon(pintor(R.drawable.ic_album), contentDescription = txt(R.string.s_add_to_album))
             }
             if (alPortada != null && elegidos.size == 1) {
                 TextButton(
@@ -268,7 +268,7 @@ private fun BarraSeleccion(
                             Modifier.fillMaxWidth().clickable { agregar(nombre) }.padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(pintor(R.drawable.ic_almacen), contentDescription = null)
+                            Icon(pintor(R.drawable.ic_album), contentDescription = null)
                             Text(
                                 nombre,
                                 maxLines = 1,

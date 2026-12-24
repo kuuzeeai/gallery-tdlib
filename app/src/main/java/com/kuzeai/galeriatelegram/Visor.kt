@@ -863,7 +863,7 @@ private fun VisorInterno(
                                 MenuVisorExpresivo(menu, { menu = false }) {
                                     ItemMenuExpresivo(
                                         text = { Text(txt(R.string.s_add_to_album)) },
-                                        leadingIcon = { Icon(pintor(R.drawable.ic_almacen), null) },
+                                        leadingIcon = { Icon(pintor(R.drawable.ic_album), null) },
                                         onClick = { menu = false; verCarpetas = true }
                                     )
                                     if (!actual.esVideo) {
