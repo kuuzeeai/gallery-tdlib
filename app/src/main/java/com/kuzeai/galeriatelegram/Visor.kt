@@ -234,6 +234,14 @@ private fun PaginaVisor(
             val g = grande
             val r = ruta
             val gif = gifRuta
+            // La miniatura se queda encima del video hasta que dibuja su primer cuadro (si no, se ve negro)
+            var pintado by remember(item.id, r, respaldo) { mutableStateOf(false) }
+            val vistaPrevia: @Composable () -> Unit = {
+                val previa = chica ?: mini
+                if (previa != null) {
+                    Image(previa.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                }
+            }
             if (g != null) {
                 Image(g.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             } else if (gif != null && Build.VERSION.SDK_INT >= 28) {
@@ -246,7 +254,7 @@ private fun PaginaVisor(
                 }
             } else if (item.esVideo && activa && r != null && respaldo) {
                 key(item.id) {
-                    ReproductorRespaldo(item.archivoId, r, tapado, fijarVideo) { codigo ->
+                    ReproductorRespaldo(item.archivoId, r, tapado, fijarVideo, { pintado = true }) { codigo ->
                         alcance.launch { diagnostico = diagnosticarVideo(item.archivoId, item.nombre, r, codigo, 0) }
                     }
                 }
@@ -258,6 +266,10 @@ private fun PaginaVisor(
                             VideoView(x).apply {
                                 val ctl = ControlVideoNativo(this)
                                 setVideoPath(r)
+                                setOnInfoListener { _, que, _ ->
+                                    if (que == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) pintado = true
+                                    false
+                                }
                                 setOnPreparedListener { mp ->
                                     ctl.mp = mp
                                     fijarMotor(mp)
@@ -274,6 +286,8 @@ private fun PaginaVisor(
                                         ).show()
                                     } else if (!automatica) seekTo(1)
                                     if (automatica && !tapadoActual) start()
+                                    // En pausa (o si el teléfono no avisa) la miniatura no puede quedarse fija
+                                    postDelayed({ pintado = true }, if (automatica && !tapadoActual) 2000L else 400L)
                                 }
                                 setOnCompletionListener { alCompletar() }
                                 setOnErrorListener { _, _, _ ->
@@ -290,11 +304,9 @@ private fun PaginaVisor(
                     )
                 }
             } else {
-                val previa = chica ?: mini
-                if (previa != null) {
-                    Image(previa.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                }
+                vistaPrevia()
             }
+            if (item.esVideo && activa && r != null && !pintado) vistaPrevia()
         }
 
         // Capa de gestos: un toque muestra u oculta los controles, doble toque hace zoom,
