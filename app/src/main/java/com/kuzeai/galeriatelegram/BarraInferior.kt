@@ -97,7 +97,7 @@ fun BarraInferior(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        painterResource(R.drawable.ic_buscar),
+                        pintor(R.drawable.ic_buscar),
                         contentDescription = txt(R.string.s_search),
                         modifier = Modifier.size(20.52.dp)
                     )
@@ -134,7 +134,7 @@ private fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> 
             modifier = Modifier.height(44.46.dp).padding(horizontal = 15.39.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(icono), contentDescription = texto, modifier = Modifier.size(20.52.dp))
+            Icon(pintor(icono), contentDescription = texto, modifier = Modifier.size(20.52.dp))
             AnimatedVisibility(
                 visible = elegida,
                 enter = expandHorizontally() + fadeIn(),

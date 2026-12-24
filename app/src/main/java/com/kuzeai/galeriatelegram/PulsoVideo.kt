@@ -37,7 +37,7 @@ internal fun PulsoVideo(veces: Int, pausa: Boolean, modifier: Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            painterResource(if (pausa) R.drawable.ic_play else R.drawable.ic_pausa), null,
+            pintor(if (pausa) R.drawable.ic_play else R.drawable.ic_pausa), null,
             Modifier.size(41.dp), tint = Color.White.copy(alpha = 0.75f)
         )
     }

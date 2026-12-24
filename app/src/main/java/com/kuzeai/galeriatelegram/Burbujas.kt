@@ -232,7 +232,7 @@ private fun Burbuja(datos: DatosBurbuja, activo: Boolean, ancha: Boolean, alToca
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        painterResource(datos.icono), null,
+                        pintor(datos.icono), null,
                         Modifier.size(22.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -245,7 +245,7 @@ private fun Burbuja(datos: DatosBurbuja, activo: Boolean, ancha: Boolean, alToca
                 }
             } else {
                 Icon(
-                    painterResource(datos.icono), null,
+                    pintor(datos.icono), null,
                     Modifier.align(Alignment.CenterStart).padding(start = 18.dp).size(22.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )

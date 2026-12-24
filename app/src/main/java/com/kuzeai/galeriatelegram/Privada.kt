@@ -266,7 +266,7 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(painterResource(R.drawable.ic_candado), contentDescription = null, modifier = Modifier.size(48.dp))
+        Icon(pintor(R.drawable.ic_candado), contentDescription = null, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(16.dp))
         Text(
             if (nueva) txt(R.string.s_create_your_private_folder) else txt(R.string.s_private_folder),
@@ -357,7 +357,7 @@ private fun ContenidoPrivada(
                 }
                 FilledTonalIconButton(onClick = { cambiarClave = true }, modifier = Modifier.size(44.46.dp)) {
                     Icon(
-                        painterResource(R.drawable.ic_ajustes),
+                        pintor(R.drawable.ic_ajustes),
                         contentDescription = txt(R.string.s_change_password),
                         modifier = Modifier.size(20.52.dp)
                     )
@@ -365,7 +365,7 @@ private fun ContenidoPrivada(
                 Spacer(Modifier.width(8.dp))
                 FilledTonalIconButton(onClick = { agregando = true }, modifier = Modifier.size(44.46.dp)) {
                     Icon(
-                        painterResource(R.drawable.ic_agregar),
+                        pintor(R.drawable.ic_agregar),
                         contentDescription = txt(R.string.s_add_from_gallery),
                         modifier = Modifier.size(20.52.dp)
                     )
@@ -373,7 +373,7 @@ private fun ContenidoPrivada(
                 Spacer(Modifier.width(8.dp))
                 FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(44.46.dp)) {
                     Icon(
-                        painterResource(R.drawable.ic_candado),
+                        pintor(R.drawable.ic_candado),
                         contentDescription = txt(R.string.s_lock_and_exit),
                         modifier = Modifier.size(20.52.dp)
                     )
@@ -562,7 +562,7 @@ internal fun SelectorPrivada(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = alCerrar) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_cancel))
+                            Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_cancel))
                         }
                         Text(
                             "${marcados.size}",

@@ -64,7 +64,7 @@ fun Ajustes(
                     onClick = alVolver,
                     modifier = Modifier.padding(start = 8.dp).size(52.dp)
                 ) {
-                    Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+                    Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
             },
             actions = {
@@ -72,7 +72,7 @@ fun Ajustes(
                     onClick = { alAbrir("acerca") },
                     modifier = Modifier.padding(end = 8.dp).size(52.dp)
                 ) {
-                    Icon(painterResource(R.drawable.ic_info), contentDescription = txt(R.string.s_about))
+                    Icon(pintor(R.drawable.ic_info), contentDescription = txt(R.string.s_about))
                 }
             },
             scrollBehavior = scroll
@@ -96,9 +96,6 @@ fun Ajustes(
             FilaAbrir(txt(R.string.s_playback), txt(R.string.s_video_and_viewer_gestures), R.drawable.ic_play,
                 MaterialShapes.Cookie12Sided.toShape()) { alAbrir("reproduccion") }
 
-            val ctxReporte = androidx.compose.ui.platform.LocalContext.current
-            FilaAbrir("Reportar error", "Se abre GitHub con el reporte listo para enviar", R.drawable.ic_info,
-                MaterialShapes.Cookie9Sided.toShape()) { ReporteError.abrir(ctxReporte) }
         }
     }
 }
@@ -124,7 +121,7 @@ private fun SubSeccion(titulo: String, contenido: @Composable () -> Unit) {
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    painterResource(R.drawable.ic_atras), null,
+                    pintor(R.drawable.ic_atras), null,
                     Modifier.size(24.dp).graphicsLayer { rotationZ = giro }
                 )
             }
@@ -188,7 +185,7 @@ private fun TarjetaAjuste(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painterResource(icono), null,
+                            pintor(icono), null,
                             Modifier.size(26.dp),
                             tint = if (tonoFuerte) c.onPrimary else c.onSecondaryContainer
                         )
@@ -205,7 +202,7 @@ private fun TarjetaAjuste(
                     }
                     if (desplegable) {
                         Icon(
-                            painterResource(R.drawable.ic_atras), null,
+                            pintor(R.drawable.ic_atras), null,
                             Modifier.size(24.dp).graphicsLayer { rotationZ = giro }
                         )
                     }
@@ -237,7 +234,7 @@ private fun FilaAbrir(titulo: String, resumen: String, icono: Int, forma: Shape,
     ) {
         Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).background(c.secondaryContainer, forma), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icono), null, Modifier.size(26.dp), tint = c.onSecondaryContainer)
+                Icon(pintor(icono), null, Modifier.size(26.dp), tint = c.onSecondaryContainer)
             }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(titulo, style = MaterialTheme.typography.titleLargeEmphasized)

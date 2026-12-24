@@ -47,7 +47,7 @@ private fun FilaAcerca(icono: Int, titulo: String, resumen: String, peligro: Boo
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painterResource(icono), null, Modifier.size(26.dp), tint = if (peligro) c.error else c.primary)
+        Icon(pintor(icono), null, Modifier.size(26.dp), tint = if (peligro) c.error else c.primary)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(titulo, style = MaterialTheme.typography.titleMedium, color = color)
             Text(resumen, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
@@ -73,6 +73,7 @@ internal fun PantallaAcerca(alCerrar: () -> Unit, cerrarSesion: suspend () -> St
             FilaAcerca(R.drawable.ic_compartir, txt(R.string.s_code_on_github), txt(R.string.s_kuuzeeai_gallery_tdlib_give)) {
                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
             }
+            FilaAcerca(R.drawable.ic_info, txt(R.string.s_report_error), txt(R.string.s_report_error_sub)) { ReporteError.abrir(ctx) }
         }
         SeccionAjuste(txt(R.string.s_account), indice = 1) {
             FilaAcerca(R.drawable.ic_cerrar, txt(R.string.s_sign_out), txt(R.string.s_uploads_your_backup_and_leav), peligro = true) {

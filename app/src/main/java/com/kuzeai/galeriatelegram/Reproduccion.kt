@@ -96,7 +96,7 @@ fun PanelReproduccion() {
                 checked = tactiles,
                 onCheckedChange = { tactiles = it; Reproduccion.fijarTactiles(ctx, it) },
                 thumbContent = if (tactiles) {
-                    { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }
@@ -116,7 +116,7 @@ fun PanelReproduccion() {
                 checked = automatica,
                 onCheckedChange = { automatica = it; Reproduccion.fijarAutomatica(ctx, it) },
                 thumbContent = if (automatica) {
-                    { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }
@@ -135,7 +135,7 @@ fun PanelReproduccion() {
                 checked = reels,
                 onCheckedChange = { reels = it; Reproduccion.fijarReels(ctx, it) },
                 thumbContent = if (reels) {
-                    { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }
@@ -157,7 +157,7 @@ fun PanelReproduccion() {
                 enabled = reels,
                 onCheckedChange = { aleatorio = it; Reproduccion.fijarReelsAleatorio(ctx, it) },
                 thumbContent = if (aleatorio) {
-                    { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }
@@ -175,7 +175,7 @@ fun PanelReproduccion() {
                 checked = reanudar,
                 onCheckedChange = { reanudar = it; Reproduccion.fijarReanudar(ctx, it) },
                 thumbContent = if (reanudar) {
-                    { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }

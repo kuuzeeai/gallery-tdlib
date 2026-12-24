@@ -717,7 +717,7 @@ private fun VisorInterno(
                 }
                 if (trianguloListo && video != null && yaInicio && !reproduciendo && !verTv && Dlna.actual == null && Tv.sesion(ctx) == null) {
                     Icon(
-                        painterResource(R.drawable.ic_play), null,
+                        pintor(R.drawable.ic_play), null,
                         Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp).size(20.dp).zIndex(5f),
                         tint = Color.White.copy(alpha = 0.7f)
                     )
@@ -834,7 +834,7 @@ private fun VisorInterno(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilledTonalIconButton(onClick = salir, modifier = Modifier.size(56.dp)) {
-                        Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+                        Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Surface(
                         shape = CircleShape,
@@ -858,18 +858,18 @@ private fun VisorInterno(
                             }
                             Box {
                                 IconButton(onClick = { menu = true }) {
-                                    Icon(painterResource(R.drawable.ic_mas), contentDescription = txt(R.string.s_more))
+                                    Icon(pintor(R.drawable.ic_mas), contentDescription = txt(R.string.s_more))
                                 }
                                 MenuVisorExpresivo(menu, { menu = false }) {
                                     ItemMenuExpresivo(
                                         text = { Text(txt(R.string.s_add_to_album)) },
-                                        leadingIcon = { Icon(painterResource(R.drawable.ic_almacen), null) },
+                                        leadingIcon = { Icon(pintor(R.drawable.ic_almacen), null) },
                                         onClick = { menu = false; verCarpetas = true }
                                     )
                                     if (!actual.esVideo) {
                                         ItemMenuExpresivo(
                                             text = { Text(txt(R.string.s_wallpaper)) },
-                                            leadingIcon = { Icon(painterResource(R.drawable.ic_galeria), null) },
+                                            leadingIcon = { Icon(pintor(R.drawable.ic_galeria), null) },
                                             onClick = {
                                                 menu = false
                                                 val objetivo = actual
@@ -880,13 +880,13 @@ private fun VisorInterno(
                                     if (actual.esVideo) {
                                         ItemMenuExpresivo(
                                             text = { Text(txt(R.string.s_cast_to_tv)) },
-                                            leadingIcon = { Icon(painterResource(R.drawable.ic_cast), null) },
+                                            leadingIcon = { Icon(pintor(R.drawable.ic_cast), null) },
                                             onClick = { menu = false; verTv = true }
                                         )
                                     }
                                     ItemMenuExpresivo(
                                         text = { Text(txt(R.string.s_information)) },
-                                        leadingIcon = { Icon(painterResource(R.drawable.ic_info), null) },
+                                        leadingIcon = { Icon(pintor(R.drawable.ic_info), null) },
                                         onClick = { menu = false; verInfo = true }
                                     )
                                 }
@@ -945,7 +945,7 @@ private fun VisorInterno(
                                     }
                                 }, modifier = Modifier.size(40.dp)) {
                                     Icon(
-                                        painterResource(if (reproduciendo) R.drawable.ic_pausa else R.drawable.ic_play),
+                                        pintor(if (reproduciendo) R.drawable.ic_pausa else R.drawable.ic_play),
                                         contentDescription = if (reproduciendo) txt(R.string.s_pause) else txt(R.string.s_play)
                                     )
                                 }
@@ -967,7 +967,7 @@ private fun VisorInterno(
                                     video?.volumen(v)
                                 }, modifier = Modifier.size(40.dp)) {
                                     Icon(
-                                        painterResource(if (silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),
+                                        pintor(if (silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),
                                         contentDescription = txt(R.string.s_volume)
                                     )
                                 }
@@ -988,7 +988,7 @@ private fun VisorInterno(
                         ) {
                             IconButton(onClick = { alFavorito(actual) }, modifier = Modifier.size(40.dp)) {
                                 Icon(
-                                    painterResource(if (esFavorito) R.drawable.ic_corazon_lleno else R.drawable.ic_corazon),
+                                    pintor(if (esFavorito) R.drawable.ic_corazon_lleno else R.drawable.ic_corazon),
                                     contentDescription = txt(R.string.s_favorite),
                                     modifier = Modifier.size(22.dp),
                                     tint = if (esFavorito) Color(0xFFE53935)
@@ -1017,14 +1017,14 @@ private fun VisorInterno(
                                     }
                                 }
                             ) {
-                                Icon(painterResource(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download), modifier = Modifier.size(22.dp))
+                                Icon(pintor(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download), modifier = Modifier.size(22.dp))
                             }
                             IconButton(
                                 enabled = tarea == null,
                                 onClick = { if (actual.esVideo) { video?.pause(); reproduciendo = false }; editando = actual },
                                 modifier = Modifier.size(40.dp)
                             ) {
-                                Icon(painterResource(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit), modifier = Modifier.size(22.dp))
+                                Icon(pintor(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit), modifier = Modifier.size(22.dp))
                             }
                             IconButton(
                                 enabled = tarea == null,
@@ -1039,10 +1039,10 @@ private fun VisorInterno(
                                     }
                                 }
                             ) {
-                                Icon(painterResource(R.drawable.ic_compartir), contentDescription = txt(R.string.s_share), modifier = Modifier.size(22.dp))
+                                Icon(pintor(R.drawable.ic_compartir), contentDescription = txt(R.string.s_share), modifier = Modifier.size(22.dp))
                             }
                             IconButton(enabled = tarea == null, onClick = { porBorrar = actual }, modifier = Modifier.size(40.dp)) {
-                                Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete), modifier = Modifier.size(22.dp))
+                                Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete), modifier = Modifier.size(22.dp))
                             }
                         }
                     }
@@ -1063,7 +1063,7 @@ private fun VisorInterno(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painterResource(R.drawable.ic_play), contentDescription = txt(R.string.s_play),
+                        pintor(R.drawable.ic_play), contentDescription = txt(R.string.s_play),
                         modifier = Modifier.size(36.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )

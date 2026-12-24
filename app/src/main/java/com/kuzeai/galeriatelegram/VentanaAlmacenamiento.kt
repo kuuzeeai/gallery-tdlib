@@ -123,7 +123,7 @@ fun PantallaAlmacenamiento(
             title = { Text(txt(R.string.s_storage2), style = MaterialTheme.typography.headlineLargeEmphasized) },
             navigationIcon = {
                 FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.padding(start = 8.dp).size(52.dp)) {
-                    Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+                    Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
             },
             scrollBehavior = scroll
@@ -208,7 +208,7 @@ fun PantallaAlmacenamiento(
                                 Miniatura(e, 256, true, Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)))
                                 if (e.esVideo) {
                                     Icon(
-                                        painterResource(R.drawable.ic_play), null,
+                                        pintor(R.drawable.ic_play), null,
                                         Modifier.align(Alignment.BottomStart).padding(3.dp).size(18.dp)
                                             .background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(3.dp),
                                         tint = Color.White
@@ -288,7 +288,7 @@ private fun DatoTipo(modifier: Modifier, color: Color, icono: Int, titulo: Strin
     Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(36.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icono), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.surface)
+                Icon(pintor(icono), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.surface)
             }
             Text("$cantidad", style = MaterialTheme.typography.headlineMedium)
             Text(titulo, style = MaterialTheme.typography.bodyMedium)

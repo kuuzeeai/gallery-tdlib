@@ -318,7 +318,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = intentarSalir) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close))
+                            Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close))
                         }
                         Text(
                             txt(R.string.s_edit_photo),
@@ -340,7 +340,7 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                             enabled = hayCambios && !guardando && base != null,
                             shapes = ButtonDefaults.shapes()
                         ) {
-                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(pintor(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(txt(R.string.s_save))
                         }
@@ -655,20 +655,20 @@ fun EditorFoto(item: ItemGaleria, cerrar: () -> Unit) {
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Button(onClick = { dialogoTexto = -1 }, shapes = ButtonDefaults.shapes()) {
-                                                Icon(painterResource(R.drawable.ic_mas), contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Icon(pintor(R.drawable.ic_mas), contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(Modifier.width(6.dp))
                                                 Text(txt(R.string.s_add_text))
                                             }
                                             Spacer(Modifier.weight(1f))
                                             if (sel >= 0) {
                                                 FilledTonalIconButton(onClick = { dialogoTexto = sel }) {
-                                                    Icon(painterResource(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit_text))
+                                                    Icon(pintor(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit_text))
                                                 }
                                                 FilledTonalIconButton(onClick = {
                                                     confirmar(confirmado.copy(textos = confirmado.textos.filterIndexed { i, _ -> i != sel }))
                                                     seleccion = -1
                                                 }) {
-                                                    Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_text))
+                                                    Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_text))
                                                 }
                                             }
                                         }

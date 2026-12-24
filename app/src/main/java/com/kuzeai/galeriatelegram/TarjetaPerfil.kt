@@ -255,14 +255,14 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
             onClick = alCerrar,
             modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 12.dp).size(52.dp)
         ) {
-            Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+            Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
         }
         TarjetaIdentidad(d, desde, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
         FilledTonalButton(
             onClick = { editando = true },
             modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 12.dp).height(52.dp)
         ) {
-            Icon(painterResource(R.drawable.ic_editar), null, Modifier.size(20.dp))
+            Icon(pintor(R.drawable.ic_editar), null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(txt(R.string.s_edit_profile))
         }

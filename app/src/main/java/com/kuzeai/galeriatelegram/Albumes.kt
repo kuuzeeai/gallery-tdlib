@@ -253,7 +253,7 @@ private fun BurbujaColeccion(icono: Int, texto: String, modifier: Modifier, alTo
     ) {
         Box(Modifier.fillMaxSize()) {
             Icon(
-                painterResource(icono), null,
+                pintor(icono), null,
                 Modifier.align(Alignment.CenterStart).padding(start = 18.dp).size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -285,7 +285,7 @@ private fun TarjetaCrear(alTocar: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painterResource(R.drawable.ic_mas), null,
+                    pintor(R.drawable.ic_mas), null,
                     Modifier.size(28.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -346,18 +346,18 @@ private fun DetalleAlbum(
                     onClick = atras,
                     modifier = Modifier.padding(start = 8.dp).size(52.dp)
                 ) {
-                    Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+                    Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                 }
             },
             actions = {
                 IconButton(onClick = alAgregar) {
-                    Icon(painterResource(R.drawable.ic_agregar), contentDescription = txt(R.string.s_add_to_album))
+                    Icon(pintor(R.drawable.ic_agregar), contentDescription = txt(R.string.s_add_to_album))
                 }
                 IconButton(onClick = { texto = nombre; dialogo = 1 }) {
-                    Icon(painterResource(R.drawable.ic_editar), contentDescription = txt(R.string.s_rename_album))
+                    Icon(pintor(R.drawable.ic_editar), contentDescription = txt(R.string.s_rename_album))
                 }
                 IconButton(onClick = { dialogo = 2 }) {
-                    Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_album2))
+                    Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_album2))
                 }
             },
             scrollBehavior = scroll

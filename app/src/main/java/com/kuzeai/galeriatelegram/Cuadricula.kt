@@ -140,7 +140,7 @@ internal fun Cuadricula(
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = estado,
-            columns = GridCells.Fixed(4),
+            columns = GridCells.Fixed(Apariencia.columnas(LocalContext.current)),
             modifier = Modifier.fillMaxSize().then(arrastre),
             contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 4.dp, bottom = 140.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -300,7 +300,7 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
 }
 
 @Composable
-private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 32.4.dp) {
+private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 25.dp) {
     Box(
         modifier.size(lado)
             .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
@@ -411,16 +411,16 @@ private fun Celda(
                 onClick = alTocar
             )
     ) {
-        // 4 columnas: la miniatura se pide del tamaño real de la celda en esta pantalla
+        // La miniatura se pide del tamaño real de la celda en esta pantalla
         val lado = (LocalConfiguration.current.screenWidthDp *
-            LocalContext.current.resources.displayMetrics.density / 4f).roundToInt().coerceAtLeast(96)
+            LocalContext.current.resources.displayMetrics.density / Apariencia.columnas(LocalContext.current)).roundToInt().coerceAtLeast(96)
         Miniatura(item, lado, true, Modifier.fillMaxSize(), ajustar = true)
         if (item.esVideo) {
-            InsigniaVideo(Modifier.align(Alignment.BottomStart).padding(8.dp), 28.dp)
+            InsigniaVideo(Modifier.align(Alignment.BottomStart).padding(6.dp), 21.dp)
         }
         if (favorito) {
             Icon(
-                painterResource(R.drawable.ic_corazon_lleno), null,
+                pintor(R.drawable.ic_corazon_lleno), null,
                 Modifier.align(Alignment.TopEnd).padding(8.dp).size(20.dp),
                 tint = Color(0xFFE53935)
             )
@@ -452,7 +452,7 @@ private fun Celda(
             ) {
                 if (seleccionado) {
                     Icon(
-                        painterResource(R.drawable.ic_check), null,
+                        pintor(R.drawable.ic_check), null,
                         Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.onPrimary
                     )

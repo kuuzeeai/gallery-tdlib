@@ -499,4 +499,12 @@
     <string name="s_copy_diag">"Copy"</string>
     <string name="s_owl">"Owl"</string>
     <string name="s_gray">"Gray"</string>
+    <string name="s_thin">"Thin"</string>
+    <string name="s_normal">"Normal"</string>
+    <string name="s_extra_thin">"Extra thin"</string>
+    <string name="s_straight">"Straight"</string>
+    <string name="s_icons">"Icons"</string>
+    <string name="s_columns">"Columns"</string>
+    <string name="s_report_error">"Report a bug"</string>
+    <string name="s_report_error_sub">"Opens GitHub with the report ready to send"</string>
 </resources>

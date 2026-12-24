@@ -238,7 +238,7 @@ internal fun PantallaAcceso(estado: TelegramAuth.Estado, cargando: Boolean, erro
                 else -> R.drawable.ic_enviar
             }
             Box(Modifier.size(104.dp).background(c.primaryContainer, forma), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icono), null, Modifier.size(48.dp), tint = c.onPrimaryContainer)
+                Icon(pintor(icono), null, Modifier.size(48.dp), tint = c.onPrimaryContainer)
             }
         }
         Surface(shape = RoundedCornerShape(32.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
@@ -315,7 +315,7 @@ private fun PasoTelefono(cargando: Boolean) {
                 modifier = Modifier.weight(1f).padding(horizontal = 14.dp)
             )
             Icon(
-                painterResource(R.drawable.ic_atras), null,
+                pintor(R.drawable.ic_atras), null,
                 Modifier.size(22.dp).graphicsLayer { rotationZ = 270f }, tint = c.onSurfaceVariant
             )
         }

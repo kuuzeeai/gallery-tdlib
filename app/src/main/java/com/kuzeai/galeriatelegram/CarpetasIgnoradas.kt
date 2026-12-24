@@ -118,7 +118,7 @@ fun PanelCarpetas() {
                             ignoradas = CarpetasIgnoradas.leer(ctx)
                         },
                         thumbContent = if (ignorada) {
-                            { androidx.compose.material3.Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                            { androidx.compose.material3.Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                         } else null
                     )
                 }

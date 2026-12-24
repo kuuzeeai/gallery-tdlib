@@ -235,7 +235,7 @@ fun PantallaPapelera(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = alCerrar) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close_trash))
+                            Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close_trash))
                         }
                         Text(
                             if (elegidos.isEmpty()) txt(R.string.s_trash) else "${elegidos.size}",
@@ -263,7 +263,7 @@ fun PantallaPapelera(
                             onClick = { confirmar = if (elegidos.isEmpty()) lista.map { it.id }.toSet() else elegidos }
                         ) {
                             Icon(
-                                painterResource(R.drawable.ic_borrar),
+                                pintor(R.drawable.ic_borrar),
                                 contentDescription = if (elegidos.isEmpty()) txt(R.string.s_empty_trash) else txt(R.string.s_delete_permanently)
                             )
                         }

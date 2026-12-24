@@ -227,10 +227,10 @@ fun Galeria(
                 placeholder = { Text(if (analizando > 0) txt(R.string.s_search_your_gallery_analyzin, analizando) else txt(R.string.s_search_your_gallery)) },
                 singleLine = true,
                 shape = CircleShape,
-                leadingIcon = { Icon(painterResource(R.drawable.ic_buscar), contentDescription = null) },
+                leadingIcon = { Icon(pintor(R.drawable.ic_buscar), contentDescription = null) },
                 trailingIcon = {
                     IconButton(onClick = { if (texto.isNotEmpty()) texto = "" else alCerrarBusqueda() }) {
-                        Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_delete2))
+                        Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_delete2))
                     }
                 },
                 colors = TextFieldDefaults.colors(
@@ -341,7 +341,7 @@ fun Galeria(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        painterResource(R.drawable.ic_galeria), null,
+                                        pintor(R.drawable.ic_galeria), null,
                                         Modifier.size(48.dp),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                                     )

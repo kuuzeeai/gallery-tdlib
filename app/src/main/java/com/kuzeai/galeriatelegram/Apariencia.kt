@@ -57,6 +57,16 @@ internal object Apariencia {
     }
 
     fun negro(ctx: Context): Boolean = modo(ctx) == 3
+
+    private var estadoColumnas: MutableState<Int>? = null
+    private fun columnasEstado(ctx: Context): MutableState<Int> = estadoColumnas
+        ?: mutableStateOf(prefs(ctx).getInt("columnas", 4)).also { estadoColumnas = it }
+
+    fun columnas(ctx: Context): Int = columnasEstado(ctx).value
+    fun fijarColumnas(ctx: Context, valor: Int) {
+        columnasEstado(ctx).value = valor
+        prefs(ctx).edit().putInt("columnas", valor).apply()
+    }
 }
 
 internal fun ColorScheme.negroPuro() = copy(

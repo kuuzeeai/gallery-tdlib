@@ -31,7 +31,7 @@ internal fun CorazonGrande(veces: Int, modifier: Modifier) {
         alfa.animateTo(0f, tween(300))
     }
     Icon(
-        painterResource(R.drawable.ic_corazon_lleno), null,
+        pintor(R.drawable.ic_corazon_lleno), null,
         modifier.size(120.dp).graphicsLayer {
             scaleX = escala.value
             scaleY = escala.value

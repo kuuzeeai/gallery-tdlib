@@ -90,7 +90,7 @@ internal fun PantallaAjuste(
                 )
                 Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp)) {
                     FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
-                        Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+                        Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Spacer(Modifier.height(28.dp))
                     Box(
@@ -103,7 +103,7 @@ internal fun PantallaAjuste(
                             .background(c.primary, forma),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(painterResource(icono), null, Modifier.size(40.dp), tint = c.onPrimary)
+                        Icon(pintor(icono), null, Modifier.size(40.dp), tint = c.onPrimary)
                     }
                     Spacer(Modifier.height(20.dp))
                     Text(titulo, style = MaterialTheme.typography.displaySmall, modifier = Modifier.aparece(1))
@@ -192,6 +192,18 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
         }
         SeccionAjuste(txt(R.string.s_background), 2) { SelectorFondo() }
         SeccionAjuste(txt(R.string.s_app_icon), 3) { SelectorIcono() }
+        SeccionAjuste(txt(R.string.s_icons), 4) { SelectorEstiloIconos() }
+        SeccionAjuste(txt(R.string.s_columns), 5) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(4, 5).forEach { n ->
+                    androidx.compose.material3.FilterChip(
+                        selected = Apariencia.columnas(ctx) == n,
+                        onClick = { Apariencia.fijarColumnas(ctx, n) },
+                        label = { Text("$n") }
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -240,7 +252,7 @@ private fun MuestraPaleta(p: Paleta, indice: Int, elegida: Boolean, alTocar: () 
             }
             if (elegida) {
                 Box(Modifier.size(28.dp).background(Color.Black.copy(alpha = 0.75f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = Color.White)
+                    Icon(pintor(R.drawable.ic_check), null, Modifier.size(16.dp), tint = Color.White)
                 }
             }
         }

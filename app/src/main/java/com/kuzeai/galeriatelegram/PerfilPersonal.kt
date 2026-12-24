@@ -180,7 +180,7 @@ internal fun EditorPerfil(
                 Modifier.align(Alignment.BottomEnd).padding(6.dp).size(34.dp).background(c.primary, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.ic_editar), null, Modifier.size(18.dp), tint = c.onPrimary)
+                Icon(pintor(R.drawable.ic_editar), null, Modifier.size(18.dp), tint = c.onPrimary)
             }
         }
         OutlinedTextField(
@@ -211,7 +211,7 @@ private fun IconoGrande(icono: Int, forma: Shape) {
             .background(c.primary, forma),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(icono), null, Modifier.size(60.dp), tint = c.onPrimary)
+        Icon(pintor(icono), null, Modifier.size(60.dp), tint = c.onPrimary)
     }
 }
 
@@ -244,7 +244,7 @@ private fun FilaInfo(icono: Int, titulo: String, resumen: String, indice: Int) {
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).background(c.secondaryContainer, MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icono), null, Modifier.size(22.dp), tint = c.onSecondaryContainer)
+                Icon(pintor(icono), null, Modifier.size(22.dp), tint = c.onSecondaryContainer)
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(titulo, style = MaterialTheme.typography.titleMedium)

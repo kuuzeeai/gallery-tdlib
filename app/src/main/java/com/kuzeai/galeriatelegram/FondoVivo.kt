@@ -183,7 +183,7 @@ private fun VistaFondo(modifier: Modifier, nombre: String, modo: Int, elegido: B
                         .background(c.primary, androidx.compose.foundation.shape.CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp), tint = c.onPrimary)
+                    Icon(pintor(R.drawable.ic_check), null, Modifier.size(14.dp), tint = c.onPrimary)
                 }
             }
         }

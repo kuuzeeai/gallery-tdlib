@@ -197,7 +197,7 @@ fun PanelAutomatico() {
                     if (it && !Permisos.bateria(ctx)) Permisos.pedirBateria(ctx)
                 },
                 thumbContent = if (auto) {
-                    { androidx.compose.material3.Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { androidx.compose.material3.Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }
@@ -211,7 +211,7 @@ fun PanelAutomatico() {
                 checked = wifi,
                 onCheckedChange = { wifi = it; Automatico.fijarWifi(ctx, it) },
                 thumbContent = if (wifi) {
-                    { androidx.compose.material3.Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                    { androidx.compose.material3.Icon(pintor(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
                 } else null
             )
         }

@@ -149,12 +149,12 @@ private fun evIcono(nombre: String, ruta: String): ImageVector {
 }
 
 private object EvIconos {
-    val cortar = evIcono("cortar", "M9.64,7.64c0.23,-0.5 0.36,-1.05 0.36,-1.64 0,-2.21 -1.79,-4 -4,-4S2,3.79 2,6s1.79,4 4,4c0.59,0 1.14,-0.13 1.64,-0.36L10,12l-2.36,2.36C7.14,14.13 6.59,14 6,14c-2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4c0,-0.59 -0.13,-1.14 -0.36,-1.64L12,14l7,7h3v-1L9.64,7.64zM6,8c-1.1,0 -2,-0.89 -2,-2s0.9,-2 2,-2 2,0.89 2,2 -0.9,2 -2,2zM6,20c-1.1,0 -2,-0.89 -2,-2s0.9,-2 2,-2 2,0.89 2,2 -0.9,2 -2,2zM12,12.5c-0.28,0 -0.5,-0.22 -0.5,-0.5s0.22,-0.5 0.5,-0.5 0.5,0.22 0.5,0.5 -0.22,0.5 -0.5,0.5zM19,3l-6,6 2,2 7,-7L22,3z")
-    val encuadre = evIcono("encuadre", "M17,15h2V7c0,-1.1 -0.9,-2 -2,-2H9v2h8v8zM7,17V1H5v4H1v2h4v10c0,1.1 0.9,2 2,2h10v4h2v-4h4v-2H7z")
-    val ajustes = evIcono("ajustes", "M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z")
-    val filtros = evIcono("filtros", "M11.99,18.54l-7.37,-5.73L3,14.07l9,7 9,-7 -1.63,-1.27 -7.38,5.74zM12,16l7.36,-5.73L21,9l-9,-7 -9,7 1.63,1.27L12,16z")
-    val girar = evIcono("girar", "M15.55,5.55L11,1v3.07C7.06,4.56 4,7.92 4,12s3.05,7.44 7,7.93v-2.02c-2.84,-0.48 -5,-2.94 -5,-5.91s2.16,-5.43 5,-5.91V10l4.55,-4.45zM19.93,11c-0.17,-1.39 -0.72,-2.73 -1.62,-3.89l-1.42,1.42c0.54,0.75 0.88,1.6 1.02,2.47h2.02zM13,17.9v2.02c1.39,-0.17 2.74,-0.71 3.9,-1.61l-1.44,-1.44c-0.75,0.54 -1.59,0.89 -2.46,1.03zM16.89,15.48l1.42,1.41c0.9,-1.16 1.45,-2.5 1.62,-3.89h-2.02c-0.14,0.87 -0.48,1.72 -1.02,2.48z")
-    val voltear = evIcono("voltear", "M3,19h8V5L3,19zM13,5v14h8L13,5z")
+    val cortar get() = Trazos.vector("cortar") ?: evIcono("cortar", "M9.64,7.64c0.23,-0.5 0.36,-1.05 0.36,-1.64 0,-2.21 -1.79,-4 -4,-4S2,3.79 2,6s1.79,4 4,4c0.59,0 1.14,-0.13 1.64,-0.36L10,12l-2.36,2.36C7.14,14.13 6.59,14 6,14c-2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4c0,-0.59 -0.13,-1.14 -0.36,-1.64L12,14l7,7h3v-1L9.64,7.64zM6,8c-1.1,0 -2,-0.89 -2,-2s0.9,-2 2,-2 2,0.89 2,2 -0.9,2 -2,2zM6,20c-1.1,0 -2,-0.89 -2,-2s0.9,-2 2,-2 2,0.89 2,2 -0.9,2 -2,2zM12,12.5c-0.28,0 -0.5,-0.22 -0.5,-0.5s0.22,-0.5 0.5,-0.5 0.5,0.22 0.5,0.5 -0.22,0.5 -0.5,0.5zM19,3l-6,6 2,2 7,-7L22,3z")
+    val encuadre get() = Trazos.vector("encuadre") ?: evIcono("encuadre", "M17,15h2V7c0,-1.1 -0.9,-2 -2,-2H9v2h8v8zM7,17V1H5v4H1v2h4v10c0,1.1 0.9,2 2,2h10v4h2v-4h4v-2H7z")
+    val ajustes get() = Trazos.vector("controles") ?: evIcono("ajustes", "M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z")
+    val filtros get() = Trazos.vector("filtros") ?: evIcono("filtros", "M11.99,18.54l-7.37,-5.73L3,14.07l9,7 9,-7 -1.63,-1.27 -7.38,5.74zM12,16l7.36,-5.73L21,9l-9,-7 -9,7 1.63,1.27L12,16z")
+    val girar get() = Trazos.vector("girar") ?: evIcono("girar", "M15.55,5.55L11,1v3.07C7.06,4.56 4,7.92 4,12s3.05,7.44 7,7.93v-2.02c-2.84,-0.48 -5,-2.94 -5,-5.91s2.16,-5.43 5,-5.91V10l4.55,-4.45zM19.93,11c-0.17,-1.39 -0.72,-2.73 -1.62,-3.89l-1.42,1.42c0.54,0.75 0.88,1.6 1.02,2.47h2.02zM13,17.9v2.02c1.39,-0.17 2.74,-0.71 3.9,-1.61l-1.44,-1.44c-0.75,0.54 -1.59,0.89 -2.46,1.03zM16.89,15.48l1.42,1.41c0.9,-1.16 1.45,-2.5 1.62,-3.89h-2.02c-0.14,0.87 -0.48,1.72 -1.02,2.48z")
+    val voltear get() = Trazos.vector("voltear") ?: evIcono("voltear", "M3,19h8V5L3,19zM13,5v14h8L13,5z")
 }
 
 // ---------- Lectura del vídeo ----------
@@ -592,7 +592,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = intentarSalir) {
-                            Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close))
+                            Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close))
                         }
                         Text(
                             txt(R.string.s_edit_video),
@@ -605,7 +605,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                             enabled = hayCambios && !guardando && ruta != null,
                             shapes = ButtonDefaults.shapes()
                         ) {
-                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(pintor(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(txt(R.string.s_save))
                         }
@@ -675,7 +675,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                 modifier = Modifier.size(44.dp)
                             ) {
                                 Icon(
-                                    painterResource(if (reproduciendo) R.drawable.ic_pausa else R.drawable.ic_play),
+                                    pintor(if (reproduciendo) R.drawable.ic_pausa else R.drawable.ic_play),
                                     contentDescription = if (reproduciendo) txt(R.string.s_pause) else txt(R.string.s_play),
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -855,7 +855,7 @@ fun EditorVideo(item: ItemGaleria, cerrar: () -> Unit) {
                                 EvHerramienta(rememberVectorPainter(EvIconos.ajustes), txt(R.string.s_settings), modo == 2, Modifier.weight(1f)) { modo = 2 }
                                 EvHerramienta(rememberVectorPainter(EvIconos.filtros), txt(R.string.s_filters), modo == 3, Modifier.weight(1f)) { modo = 3 }
                                 EvHerramienta(
-                                    painterResource(if (estado.silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),
+                                    pintor(if (estado.silencio) R.drawable.ic_silencio else R.drawable.ic_volumen),
                                     txt(R.string.s_output), modo == 4, Modifier.weight(1f)
                                 ) { modo = 4 }
                             }

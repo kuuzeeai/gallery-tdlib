@@ -49,7 +49,7 @@ fun PantallaCapturas(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
-                        Icon(painterResource(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
+                        Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     Column(Modifier.padding(start = 12.dp)) {
                         Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.headlineLargeEmphasized)

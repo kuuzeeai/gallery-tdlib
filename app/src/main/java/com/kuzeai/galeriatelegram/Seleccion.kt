@@ -208,7 +208,7 @@ private fun BarraSeleccion(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = alSalir, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_exit_selection))
+                Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_exit_selection))
             }
             Text(
                 "${elegidos.size}",
@@ -217,10 +217,10 @@ private fun BarraSeleccion(
             )
             TextButton(onClick = alTodo, enabled = !ocupado) { Text(txt(R.string.s_all)) }
             IconButton(onClick = { descargar() }, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download))
+                Icon(pintor(R.drawable.ic_descargar), contentDescription = txt(R.string.s_download))
             }
             IconButton(onClick = { nueva = ""; dialogo = 1 }, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_almacen), contentDescription = txt(R.string.s_add_to_album))
+                Icon(pintor(R.drawable.ic_almacen), contentDescription = txt(R.string.s_add_to_album))
             }
             if (alPortada != null && elegidos.size == 1) {
                 TextButton(
@@ -235,13 +235,13 @@ private fun BarraSeleccion(
             if (alSacar != null) {
                 IconButton(onClick = { alSacar(elegidos); alSalir() }, enabled = !ocupado) {
                     Icon(
-                        painterResource(R.drawable.ic_candado_abierto),
+                        pintor(R.drawable.ic_candado_abierto),
                         contentDescription = txt(R.string.s_remove_from_private_folder)
                     )
                 }
             }
             IconButton(onClick = { dialogo = 2 }, enabled = !ocupado) {
-                Icon(painterResource(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete))
+                Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete))
             }
         }
     }
@@ -268,7 +268,7 @@ private fun BarraSeleccion(
                             Modifier.fillMaxWidth().clickable { agregar(nombre) }.padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(painterResource(R.drawable.ic_almacen), contentDescription = null)
+                            Icon(pintor(R.drawable.ic_almacen), contentDescription = null)
                             Text(
                                 nombre,
                                 maxLines = 1,

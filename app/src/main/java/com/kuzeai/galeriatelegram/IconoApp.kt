@@ -94,13 +94,13 @@ internal fun SelectorIcono() {
             ) {
                 Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
                     Image(
-                        painterResource(o.vista), o.nombre, contentScale = ContentScale.Crop,
+                        pintor(o.vista), o.nombre, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))
                             .border(if (activo) 3.dp else 1.dp, if (activo) c.primary else c.outlineVariant, RoundedCornerShape(22.dp))
                     )
                     if (activo) {
                         Box(Modifier.size(28.dp).background(Color.Black.copy(alpha = 0.75f), CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = Color.White)
+                            Icon(pintor(R.drawable.ic_check), null, Modifier.size(16.dp), tint = Color.White)
                         }
                     }
                 }
