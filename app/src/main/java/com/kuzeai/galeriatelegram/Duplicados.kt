@@ -6,10 +6,8 @@ import android.content.Context
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -217,14 +215,7 @@ fun PantallaDuplicados(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).clickable { navegables = g; abierto = e }) {
                                     Miniatura(e, 256, true, Modifier.fillMaxSize())
-                                    if (e.esVideo) {
-                                        Icon(
-                                            pintor(R.drawable.ic_play), null,
-                                            Modifier.align(Alignment.Center).size(32.dp)
-                                                .background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(6.dp),
-                                            tint = Color.White
-                                        )
-                                    }
+                                    if (e.esVideo) InsigniaVideo(Modifier.align(Alignment.BottomStart).padding(6.dp), 21.dp)
                                 }
                                 Row {
                                     Text(

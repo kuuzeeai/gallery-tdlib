@@ -300,7 +300,7 @@ private fun Carrusel(lista: List<ItemGaleria>, alTocar: (ItemGaleria) -> Unit) {
 }
 
 @Composable
-private fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 25.dp) {
+internal fun InsigniaVideo(modifier: Modifier = Modifier, lado: androidx.compose.ui.unit.Dp = 25.dp) {
     Box(
         modifier.size(lado)
             .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
