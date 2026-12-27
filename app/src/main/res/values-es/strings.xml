@@ -338,6 +338,7 @@
     <string name="s_save_and_enter">"Guardar y entrar"</string>
     <string name="s_view">"Ver"</string>
     <string name="s_type_your_password_to_enter">"Escribe tu contraseña para entrar."</string>
+    <string name="s_use_fingerprint">"Usar huella"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"Si la olvidas no se puede recuperar."</string>
     <string name="s_choose_a_password_anything_y">"Elige una contraseña. Puede ser lo que quieras, de cualquier largo. "</string>
     <string name="s_create_your_private_folder">"Crea tu carpeta privada"</string>

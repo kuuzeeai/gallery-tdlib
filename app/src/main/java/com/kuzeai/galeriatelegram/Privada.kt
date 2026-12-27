@@ -157,6 +157,26 @@ internal fun Modifier.alZoomConDosDedos(alZoom: () -> Unit): Modifier {
     }
 }
 
+/** Si el teléfono (Android 10+) tiene una huella o biometría registrada y disponible. */
+private fun hayHuella(ctx: Context): Boolean =
+    android.os.Build.VERSION.SDK_INT >= 29 &&
+        ctx.getSystemService(android.hardware.biometrics.BiometricManager::class.java)?.canAuthenticate() ==
+        android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+
+/** Muestra el aviso de huella del sistema; si se cancela, queda la contraseña. */
+@androidx.annotation.RequiresApi(29)
+private fun pedirHuella(ctx: Context, senal: android.os.CancellationSignal, alExito: () -> Unit) {
+    android.hardware.biometrics.BiometricPrompt.Builder(ctx)
+        .setTitle(txt(R.string.s_private_folder))
+        .setNegativeButton(txt(R.string.s_password), ctx.mainExecutor) { _, _ -> }
+        .build()
+        .authenticate(senal, ctx.mainExecutor, object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult) {
+                alExito()
+            }
+        })
+}
+
 /** Pantalla completa de la carpeta privada: primero pide o crea la contraseña, luego muestra el contenido. */
 @Composable
 fun PantallaPrivada(
@@ -200,6 +220,7 @@ fun PantallaPrivada(
                         txt(R.string.s_wrong_password2)
                     }
                 },
+                alDesbloquear = { desbloqueada = true },
                 alCerrar = alCerrar
             )
         } else {
@@ -245,7 +266,19 @@ private fun CampoClave(
 }
 
 @Composable
-private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?, alCerrar: () -> Unit) {
+private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?, alDesbloquear: () -> Unit, alCerrar: () -> Unit) {
+    val ctx = LocalContext.current
+    val conHuella = remember { !nueva && hayHuella(ctx) }
+    val senal = remember { arrayOfNulls<android.os.CancellationSignal>(1) }
+    val huella: () -> Unit = {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            senal[0]?.cancel()
+            val nueva29 = android.os.CancellationSignal()
+            senal[0] = nueva29
+            pedirHuella(ctx, nueva29, alDesbloquear)
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { senal[0]?.cancel() } }
     var clave by remember { mutableStateOf("") }
     var repetir by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -258,8 +291,12 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
     val teclado = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     androidx.compose.runtime.LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(150)
-        pedirFoco.requestFocus()
-        teclado?.show()
+        if (conHuella) {
+            huella()
+        } else {
+            pedirFoco.requestFocus()
+            teclado?.show()
+        }
     }
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(24.dp),
@@ -311,6 +348,7 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
         FilledTonalButton(onClick = { error = alEnviar(clave, repetir) }) {
             Text(if (nueva) txt(R.string.s_save_and_enter) else txt(R.string.s_enter))
         }
+        if (conHuella) TextButton(onClick = huella) { Text(txt(R.string.s_use_fingerprint)) }
         TextButton(onClick = alCerrar) { Text(txt(R.string.s_cancel)) }
     }
 }
