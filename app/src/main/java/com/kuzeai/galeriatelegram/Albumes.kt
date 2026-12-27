@@ -55,6 +55,7 @@ fun Albumes(
     if (actual != null) ultimo = actual
     Box(Modifier.fillMaxSize()) {
         ListaAlbumes(
+            activa = activa && actual == null,
             modifier = modifier,
             elementos = elementos,
             albumes = albumes,
@@ -109,6 +110,7 @@ fun Albumes(
 
 @Composable
 private fun ListaAlbumes(
+    activa: Boolean,
     modifier: Modifier,
     elementos: List<ItemGaleria>?,
     albumes: Map<String, Set<Long>>,
@@ -135,6 +137,25 @@ private fun ListaAlbumes(
         Duplicados.grupos(elementos ?: emptyList(), Duplicados.huellas(ctx)).sumOf { it.size - 1 }
     }
 
+    var tablero by remember { mutableStateOf(Tablero.leer(ctx, ordenBurbujas)) }
+    var editando by remember { mutableStateOf(false) }
+    BackHandler(enabled = activa && editando) { editando = false }
+    val datos = mapOf(
+        "favoritos" to DatosCajon(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), alFavoritos),
+        "organizar" to DatosCajon(
+            R.drawable.ic_duplicados,
+            txt(R.string.s_organize) + if (repetidos > 0) " ($repetidos)" else "",
+            alCapturas
+        ),
+        "privada" to DatosCajon(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
+        "papelera" to DatosCajon(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
+        "almacen" to DatosCajon(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
+        "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
+    )
+    val cajones: @Composable () -> Unit = {
+        TableroAccesos(tablero, datos, editando, { editando = it }, { tablero = it })
+    }
+
     Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
@@ -146,12 +167,13 @@ private fun ListaAlbumes(
             scrollBehavior = scroll
         )
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(150.dp),
+            columns = GridCells.Adaptive(104.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize()
         ) {
+            if (tablero.arriba) item(key = "colecciones", span = { GridItemSpan(maxLineSpan) }) { cajones() }
             items(nombres, key = { it }) { n ->
                 val fotos = remember(elementos, albumes[n]) {
                     val ids = albumes[n] ?: emptySet()
@@ -162,29 +184,7 @@ private fun ListaAlbumes(
             item(key = "crear-album") {
                 TarjetaCrear { nombre = ""; creando = true }
             }
-            item(key = "colecciones", span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TarjetaAcceso(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), Modifier.weight(1f), alFavoritos)
-                    TarjetaAcceso(
-                        R.drawable.ic_duplicados,
-                        txt(R.string.s_organize) + if (repetidos > 0) " ($repetidos)" else "",
-                        Modifier.weight(1f),
-                        alCapturas
-                    )
-                }
-                BurbujasColeccion(
-                    orden = ordenBurbujas,
-                    burbujas = mapOf(
-                        "privada" to DatosBurbuja(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
-                        "papelera" to DatosBurbuja(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
-                        "almacen" to DatosBurbuja(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
-                        "ajustes" to DatosBurbuja(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
-                    ),
-                    alOrdenar = alOrdenarBurbujas
-                )
-                }
-            }
+            if (!tablero.arriba) item(key = "colecciones", span = { GridItemSpan(maxLineSpan) }) { cajones() }
         }
     }
     if (creando) {

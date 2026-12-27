@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -298,31 +301,44 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
             teclado?.show()
         }
     }
+    // Mismo estilo que Álbumes: título grande a la izquierda y el contenido en una tarjeta redonda
     Column(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)
+            .imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
     ) {
-        Icon(pintor(R.drawable.ic_candado), contentDescription = null, modifier = Modifier.size(48.dp))
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(64.dp))
         Text(
             if (nueva) txt(R.string.s_create_your_private_folder) else txt(R.string.s_private_folder),
-            style = MaterialTheme.typography.titleLargeEmphasized
+            style = MaterialTheme.typography.headlineLargeEmphasized
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             if (nueva) txt(R.string.s_choose_a_password_anything_y) +
                 txt(R.string.s_if_you_forget_it_it_can_t_be)
             else txt(R.string.s_type_your_password_to_enter),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(Modifier.height(28.dp))
+        Column(
+            Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(28.dp))
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+        Box(
+            Modifier.size(72.dp).background(MaterialTheme.colorScheme.surface, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(pintor(R.drawable.ic_candado), contentDescription = null, modifier = Modifier.size(30.dp))
+        }
         Spacer(Modifier.height(20.dp))
         CampoClave(
             valor = clave,
             foco = pedirFoco,
             alCambiar = { clave = it; error = null },
             etiqueta = txt(R.string.s_password),
-            fondo = MaterialTheme.colorScheme.surfaceContainerHigh,
+            fondo = MaterialTheme.colorScheme.surface,
             transformacion = transformacion,
             extremo = { TextButton(onClick = { ver = !ver }) { Text(if (ver) txt(R.string.s_hide) else txt(R.string.s_view)) } },
             accion = if (nueva) ImeAction.Next else ImeAction.Done,
@@ -336,7 +352,7 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
                 accion = ImeAction.Done,
                 alAccion = enviar,
                 etiqueta = txt(R.string.s_repeat_the_password),
-                fondo = MaterialTheme.colorScheme.surfaceContainerHigh,
+                fondo = MaterialTheme.colorScheme.surface,
                 transformacion = transformacion
             )
         }
@@ -344,12 +360,20 @@ private fun PuertaPrivada(nueva: Boolean, alEnviar: (String, String) -> String?,
             Spacer(Modifier.height(8.dp))
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
-        Spacer(Modifier.height(20.dp))
-        FilledTonalButton(onClick = { error = alEnviar(clave, repetir) }) {
+        Spacer(Modifier.height(16.dp))
+        androidx.compose.material3.Button(onClick = enviar, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(if (nueva) txt(R.string.s_save_and_enter) else txt(R.string.s_enter))
         }
-        if (conHuella) TextButton(onClick = huella) { Text(txt(R.string.s_use_fingerprint)) }
-        TextButton(onClick = alCerrar) { Text(txt(R.string.s_cancel)) }
+        if (conHuella) {
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.material3.OutlinedButton(onClick = huella, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Text(txt(R.string.s_use_fingerprint))
+            }
+        }
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = alCerrar, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(txt(R.string.s_cancel)) }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
