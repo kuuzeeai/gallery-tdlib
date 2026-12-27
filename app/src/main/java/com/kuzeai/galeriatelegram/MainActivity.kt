@@ -303,6 +303,7 @@ fun Pantalla() {
         AjustesApp.vigilar(ctx)
     }
     var verBienvenida by remember { mutableStateOf(false) }
+    var verNovedades by remember { mutableStateOf(false) }
 
     val yaCargo = verIntro || when (estado) {
         is TelegramAuth.Estado.Listo -> elementos != null
@@ -345,12 +346,13 @@ fun Pantalla() {
     // La presentación sale una sola vez, cuando ya se buscó la copia del canal (si había perfil guardado, no sale)
     LaunchedEffect(datosListos) {
         if (datosListos && !PerfilLocal.bienvenidaHecha(ctx)) verBienvenida = true
+        else if (datosListos && Novedades.pendientes(ctx)) verNovedades = true
     }
 
     // Permisos: una vez, después de la presentación, si falta alguno
     var verPermisos by remember { mutableStateOf(false) }
-    LaunchedEffect(datosListos, verBienvenida) {
-        if (datosListos && !verBienvenida && PerfilLocal.bienvenidaHecha(ctx) && Permisos.porPedir(ctx)) verPermisos = true
+    LaunchedEffect(datosListos, verBienvenida, verNovedades) {
+        if (datosListos && !verBienvenida && !verNovedades && PerfilLocal.bienvenidaHecha(ctx) && Permisos.porPedir(ctx)) verPermisos = true
     }
 
     // Papelera: lo que lleva 30 días se borra solo de Telegram (se revisa al abrir la app)
@@ -508,6 +510,9 @@ fun Pantalla() {
                     }
                 }
                 Crece(verBienvenida, Modifier.zIndex(10f)) { PantallaBienvenida(1) { verBienvenida = false } }
+                Crece(verNovedades, Modifier.zIndex(10f)) {
+                    PantallaNovedades { Novedades.marcar(ctx); verNovedades = false }
+                }
                 Crece(verPermisos, Modifier.zIndex(9f)) {
                     PantallaPermisos {
                         Permisos.marcarVisto(ctx)

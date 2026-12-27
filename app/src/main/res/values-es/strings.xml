@@ -346,6 +346,16 @@
     <string name="s_filter_capsule">"Cápsula"</string>
     <string name="s_filter_text">"Texto"</string>
     <string name="s_filter_expand">"Expandible"</string>
+    <string name="s_new_finger">"Entra con tu huella"</string>
+    <string name="s_new_finger_text">"La carpeta privada se abre con tu huella. La contraseña sigue como respaldo."</string>
+    <string name="s_new_boxes">"Ordena a tu gusto"</string>
+    <string name="s_new_boxes_text">"Mantén presionado un cajón o álbum para moverlo y tira de la esquina para cambiar su tamaño."</string>
+    <string name="s_new_zoom">"Zoom en la galería"</string>
+    <string name="s_new_zoom_text">"Junta o separa dos dedos para ver de 3 a 5 columnas."</string>
+    <string name="s_new_filters">"Filtros nuevos"</string>
+    <string name="s_new_filters_text">"Elige entre cuatro estilos en Ajustes, Apariencia."</string>
+    <string name="s_new_also">"También cambió"</string>
+    <string name="s_new_also_text">"Iconos Redondeados en Ajustes, botón de volver más pequeño y Álbumes sin título."</string>
     <string name="s_tiles_top">"Poner arriba"</string>
     <string name="s_tiles_bottom">"Poner abajo"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"Si la olvidas no se puede recuperar."</string>

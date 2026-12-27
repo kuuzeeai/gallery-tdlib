@@ -346,6 +346,16 @@
     <string name="s_filter_capsule">"Capsule"</string>
     <string name="s_filter_text">"Text"</string>
     <string name="s_filter_expand">"Expanding"</string>
+    <string name="s_new_finger">"Unlock with your fingerprint"</string>
+    <string name="s_new_finger_text">"The private folder opens with your fingerprint. Your password still works."</string>
+    <string name="s_new_boxes">"Arrange it your way"</string>
+    <string name="s_new_boxes_text">"Hold a box or album to move it and drag its corner to resize it."</string>
+    <string name="s_new_zoom">"Zoom the gallery"</string>
+    <string name="s_new_zoom_text">"Pinch with two fingers to see 3 to 5 columns."</string>
+    <string name="s_new_filters">"New filters"</string>
+    <string name="s_new_filters_text">"Choose between four styles in Settings, Appearance."</string>
+    <string name="s_new_also">"Also new"</string>
+    <string name="s_new_also_text">"Rounded icons in Settings, a smaller back button and no title on Albums."</string>
     <string name="s_tiles_top">"Move above albums"</string>
     <string name="s_tiles_bottom">"Move below albums"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"If you forget it, it can’t be recovered."</string>

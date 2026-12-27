@@ -99,6 +99,7 @@ object PerfilLocal {
 
     fun marcarBienvenida(ctx: Context) {
         prefs(ctx).edit().putBoolean("bienvenida_hecha", true).apply()
+        Novedades.marcar(ctx)
     }
 
     /** Lee lo guardado y lo aplica al perfil que se ve en la app. */

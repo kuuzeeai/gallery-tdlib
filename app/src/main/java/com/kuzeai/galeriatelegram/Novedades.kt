@@ -1,156 +1,193 @@
 package com.kuzeai.galeriatelegram
 
 import android.content.Context
-import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
 
-private const val VERSION_NOVEDADES = "4.1.0"
+/** Subir este número cuando haya novedades que enseñar. */
+private const val NOVEDADES = 1
 
-private class Novedad(val icono: String, val titulo: String, val detalle: String)
+internal object Novedades {
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
+    fun pendientes(ctx: Context) = prefs(ctx).getInt("novedades_vistas", 0) < NOVEDADES
+    fun marcar(ctx: Context) = prefs(ctx).edit().putInt("novedades_vistas", NOVEDADES).apply()
+}
 
-private val NOVEDADES = listOf(
-    Novedad(
-        "⚡", "Reproducción más rápida",
-        "Los videos y las fotos abren y se reproducen con más rapidez."
-    ),
-    Novedad(
-        "ℹ️", "Más información del contenido",
-        "Ahora puedes ver el formato, el peso, la duración y las partes de cada archivo."
-    )
-)
-
-/** Se muestra una sola vez, la primera vez que se abre esta versión. */
 @Composable
-internal fun PantallaNovedades() {
-    val prefs = LocalContext.current.getSharedPreferences("novedades", Context.MODE_PRIVATE)
-    var ver by remember { mutableStateOf(prefs.getString("vista", null) != VERSION_NOVEDADES) }
-    if (!ver) return
-    val cerrar = {
-        prefs.edit().putString("vista", VERSION_NOVEDADES).apply()
-        ver = false
-    }
-    Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.92f),
-            shape = RoundedCornerShape(32.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp
-        ) {
-            Column {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surface)
-                            )
-                        )
-                        .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp)
+internal fun PantallaNovedades(alTerminar: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    val paginas = 5
+    val pager = rememberPagerState(pageCount = { paginas })
+    val ultima = pager.currentPage == paginas - 1
+    BackHandler(onBack = alTerminar)
+    Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = alTerminar) { Text(txt(R.string.s_skip)) }
+            }
+            HorizontalPager(pager, Modifier.weight(1f)) { p ->
+                Column(
+                    Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
-                            Text(
-                                "NUEVA VERSIÓN",
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
-                            )
+                    if (p < 4) {
+                        Surface(
+                            shape = MaterialTheme.shapes.extraLarge, color = c.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth().height(260.dp)
+                        ) {
+                            Box(Modifier.padding(20.dp), contentAlignment = Alignment.Center) {
+                                if (p == 3) DemoFiltros() else Demo(p)
+                            }
                         }
-                        Spacer(Modifier.height(14.dp))
-                        Text(
-                            VERSION_NOVEDADES,
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            "Esto es lo nuevo",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = TextAlign.Center
-                        )
+                        Spacer(Modifier.height(28.dp))
+                    }
+                    val titulo = listOf(R.string.s_new_finger, R.string.s_new_boxes, R.string.s_new_zoom, R.string.s_new_filters, R.string.s_new_also)[p]
+                    val texto = listOf(R.string.s_new_finger_text, R.string.s_new_boxes_text, R.string.s_new_zoom_text, R.string.s_new_filters_text, R.string.s_new_also_text)[p]
+                    Text(txt(titulo), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(8.dp))
+                    Text(txt(texto), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
+                repeat(paginas) { i ->
+                    val ancho by animateDpAsState(if (i == pager.currentPage) 28.dp else 8.dp, label = "punto")
+                    Box(
+                        Modifier.padding(horizontal = 4.dp).size(width = ancho, height = 8.dp)
+                            .background(if (i == pager.currentPage) c.primary else c.outlineVariant, CircleShape)
+                    )
+                }
+            }
+            Button(
+                onClick = { if (ultima) alTerminar() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp).height(56.dp)
+            ) {
+                Text(txt(if (ultima) R.string.s_start2 else R.string.s_next), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+/** Dibujos animados: 0 huella, 1 cajones, 2 zoom. */
+@Composable
+private fun Demo(cual: Int) {
+    val c = MaterialTheme.colorScheme
+    val t by rememberInfiniteTransition(label = "demo").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "t"
+    )
+    val colores = listOf(c.primary, c.tertiary, c.secondary, c.primaryContainer, c.tertiaryContainer)
+    Canvas(Modifier.fillMaxSize()) {
+        // Sube y baja suavemente entre 0 y 1
+        val v = ((1 - cos(t * 2 * PI)) / 2).toFloat()
+        val w = size.width
+        val h = size.height
+        val hueco = 6.dp.toPx()
+        fun caja(x: Float, y: Float, an: Float, al: Float, color: Color) =
+            drawRoundRect(color, Offset(x, y), Size(an, al), CornerRadius(14.dp.toPx()))
+        fun dedo(centro: Offset) {
+            drawCircle(c.onSurface.copy(alpha = 0.25f), 18.dp.toPx(), centro)
+            drawCircle(c.onSurface.copy(alpha = 0.5f), 9.dp.toPx(), centro)
+        }
+        when (cual) {
+            0 -> if (t < 0.55f) huella(c.primary, t / 0.55f) else {
+                val lado = (w - 2 * hueco) / 3
+                val aparecer = ((t - 0.55f) * 6).coerceAtMost(1f)
+                repeat(6) {
+                    caja((it % 3) * (lado + hueco), h / 2 - lado + (it / 3) * (lado + hueco), lado, lado, colores[it % 5].copy(alpha = aparecer))
+                }
+            }
+            1 -> {
+                val an = w * (0.38f + 0.24f * v)
+                val al = h * (0.34f + 0.14f * v)
+                caja(0f, 0f, an, al, c.primary)
+                caja(an + hueco, 0f, w - an - hueco, al, c.tertiaryContainer)
+                // Álbum con collage de 4
+                val lado = (h - al - 2 * hueco) / 2
+                repeat(4) { caja((it % 2) * (lado + hueco), al + hueco + (it / 2) * (lado + hueco), lado, lado, colores[it]) }
+                dedo(Offset(an - hueco, al - hueco))
+            }
+            else -> {
+                val cols = 3f + 2f * v
+                val lado = w / cols
+                clipRect {
+                    var i = 0
+                    while ((i / 6) * lado < h) {
+                        caja((i % 6) * lado, (i / 6) * lado, lado - hueco, lado - hueco, colores[(i % 6 + i / 6) % 5])
+                        i++
                     }
                 }
-                Column(
-                    Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    NOVEDADES.forEachIndexed { i, n -> Aparece(150 + i * 140) { FilaNovedad(n) } }
-                }
-                Button(
-                    onClick = cerrar,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
-                        .height(52.dp)
-                ) { Text("¡Vamos!", style = MaterialTheme.typography.titleMedium) }
+                val sep = w * (0.34f - 0.2f * v)
+                dedo(Offset(w / 2 - sep, h / 2 + sep / 2))
+                dedo(Offset(w / 2 + sep, h / 2 - sep / 2))
             }
         }
     }
 }
 
-@Composable
-private fun Aparece(retrasoMs: Int, contenido: @Composable () -> Unit) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(retrasoMs.toLong()); visible = true }
-    AnimatedVisibility(
-        visible,
-        enter = fadeIn(tween(380)) + slideInVertically(tween(380)) { it / 3 }
-    ) { contenido() }
+private fun DrawScope.huella(color: Color, avance: Float) {
+    val grosor = Stroke(4.dp.toPx())
+    repeat(4) {
+        val r = (16 + it * 13).dp.toPx()
+        val encendido = avance * 4 > it
+        drawArc(
+            color.copy(alpha = if (encendido) 1f else 0.25f), 140f + it * 25f, 280f, false,
+            Offset(center.x - r, center.y - r), Size(r * 2, r * 2), style = grosor
+        )
+    }
 }
 
+/** El filtro de verdad, cambiando solo. */
 @Composable
-private fun FilaNovedad(n: Novedad) {
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-    ) {
-        Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(
-                Modifier.size(46.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
-                contentAlignment = Alignment.Center
-            ) { Text(n.icono, fontSize = 22.sp) }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(n.titulo, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(n.detalle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
+private fun DemoFiltros() {
+    val t by rememberInfiniteTransition(label = "filtros").animateFloat(
+        0f, 3f, infiniteRepeatable(tween(4500, easing = LinearEasing)), label = "t"
+    )
+    val filtro = t.toInt().coerceAtMost(2)
+    FiltroTipo(3, filtro, null) {}
 }
