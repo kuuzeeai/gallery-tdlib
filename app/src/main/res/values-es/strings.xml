@@ -341,6 +341,11 @@
     <string name="s_use_fingerprint">"Usar huella"</string>
     <string name="s_tiles_done">"Listo"</string>
     <string name="s_rounded">"Redondeados"</string>
+    <string name="s_filter_style">"Estilo del filtro"</string>
+    <string name="s_filter_classic">"Clásico"</string>
+    <string name="s_filter_capsule">"Cápsula"</string>
+    <string name="s_filter_text">"Texto"</string>
+    <string name="s_filter_expand">"Expandible"</string>
     <string name="s_tiles_top">"Poner arriba"</string>
     <string name="s_tiles_bottom">"Poner abajo"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"Si la olvidas no se puede recuperar."</string>

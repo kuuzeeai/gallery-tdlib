@@ -58,6 +58,16 @@ internal object Apariencia {
 
     fun negro(ctx: Context): Boolean = modo(ctx) == 3
 
+    private var estadoFiltro: MutableState<Int>? = null
+    private fun filtroEstado(ctx: Context): MutableState<Int> = estadoFiltro
+        ?: mutableStateOf(prefs(ctx).getInt("estilo_filtro", 3)).also { estadoFiltro = it }
+
+    fun estiloFiltro(ctx: Context): Int = filtroEstado(ctx).value
+    fun fijarEstiloFiltro(ctx: Context, valor: Int) {
+        filtroEstado(ctx).value = valor
+        prefs(ctx).edit().putInt("estilo_filtro", valor).apply()
+    }
+
     private var estadoColumnas: MutableState<Int>? = null
     private fun columnasEstado(ctx: Context): MutableState<Int> = estadoColumnas
         ?: mutableStateOf(prefs(ctx).getInt("columnas", 4)).also { estadoColumnas = it }

@@ -156,22 +156,10 @@ private fun FiltrosRapidos(seleccion: Int, alElegir: (Int) -> Unit) {
 @Composable
 private fun CabeceraGaleria(
     filtro: Int,
+    cantidad: Int?,
     alFiltrar: (Int) -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-            .padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        listOf(txt(R.string.s_all), txt(R.string.s_photos), txt(R.string.s_videos)).forEachIndexed { i, t ->
-            FilterChip(
-                selected = filtro == i,
-                onClick = { alFiltrar(i) },
-                shape = CircleShape,
-                label = { Text(t) }
-            )
-        }
-    }
+    FiltroTipo(Apariencia.estiloFiltro(LocalContext.current), filtro, cantidad, alFiltrar)
 }
 
 @Composable
@@ -297,6 +285,7 @@ fun Galeria(
             val cabecera: @Composable () -> Unit = {
                 CabeceraGaleria(
                     filtro = filtro,
+                    cantidad = elementos?.count { filtro == 0 || (filtro == 1) != it.esVideo },
                     alFiltrar = { filtro = it }
                 )
             }

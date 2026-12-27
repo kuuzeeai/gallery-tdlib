@@ -193,7 +193,8 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
         SeccionAjuste(txt(R.string.s_background), 2) { SelectorFondo() }
         SeccionAjuste(txt(R.string.s_app_icon), 3) { SelectorIcono() }
         SeccionAjuste(txt(R.string.s_icons), 4) { SelectorEstiloIconos() }
-        SeccionAjuste(txt(R.string.s_columns), 5) {
+        SeccionAjuste(txt(R.string.s_filter_style), 5) { SelectorEstiloFiltro() }
+        SeccionAjuste(txt(R.string.s_columns), 6) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(3, 4, 5).forEach { n ->
                     val activo = Apariencia.columnas(ctx) == n

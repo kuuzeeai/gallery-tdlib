@@ -126,7 +126,6 @@ private fun ListaAlbumes(
     alAlmacen: () -> Unit = {},
     alAjustes: () -> Unit = {}
 ) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var creando by remember { mutableStateOf(false) }
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
@@ -164,19 +163,10 @@ private fun ListaAlbumes(
         }
     }
 
-    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
-        LargeFlexibleTopAppBar(
-            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent
-            ),
-            title = { Text(txt(R.string.s_albums), style = MaterialTheme.typography.headlineLargeEmphasized) },
-            subtitle = { Text(if (nombres.size == 1) txt(R.string.s_1_album) else txt(R.string.s_0_albums, nombres.size)) },
-            scrollBehavior = scroll
-        )
+    Column(modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars)) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(1),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 140.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             item(key = "tablero") {

@@ -341,6 +341,11 @@
     <string name="s_use_fingerprint">"Use fingerprint"</string>
     <string name="s_tiles_done">"Done"</string>
     <string name="s_rounded">"Rounded"</string>
+    <string name="s_filter_style">"Filter style"</string>
+    <string name="s_filter_classic">"Classic"</string>
+    <string name="s_filter_capsule">"Capsule"</string>
+    <string name="s_filter_text">"Text"</string>
+    <string name="s_filter_expand">"Expanding"</string>
     <string name="s_tiles_top">"Move above albums"</string>
     <string name="s_tiles_bottom">"Move below albums"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"If you forget it, it can’t be recovered."</string>
