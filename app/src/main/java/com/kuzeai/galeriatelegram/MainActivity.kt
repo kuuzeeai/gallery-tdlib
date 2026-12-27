@@ -119,7 +119,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 Pantalla()
-                PantallaNovedades()
             }
         }
     }
