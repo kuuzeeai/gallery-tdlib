@@ -116,6 +116,7 @@ internal fun Cuadricula(
     listaCarrusel: List<ItemGaleria>? = null,
     insignias: Map<Long, String>? = null,
     cabecera: (@Composable () -> Unit)? = null,
+    margenCabecera: androidx.compose.ui.unit.Dp = 12.dp,
     seleccion: Set<Long> = emptySet(),
     alSeleccionar: ((ItemGaleria) -> Unit)? = null,
     alMantenerDia: ((List<ItemGaleria>) -> Unit)? = null,
@@ -154,7 +155,7 @@ internal fun Cuadricula(
             }
             if (cabecera != null) {
                 item(key = "cabecera", span = { GridItemSpan(maxLineSpan) }) {
-                    Box(Modifier.padding(horizontal = 12.dp)) { cabecera() }
+                    Box(Modifier.padding(horizontal = margenCabecera)) { cabecera() }
                 }
             }
             grupos.forEach { g ->

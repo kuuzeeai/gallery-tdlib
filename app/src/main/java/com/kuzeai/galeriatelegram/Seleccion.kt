@@ -68,6 +68,7 @@ internal fun CuadriculaSeleccionable(
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
     albumActual: String? = null,
     cabecera: (@Composable () -> Unit)? = null,
+    margenCabecera: androidx.compose.ui.unit.Dp = 12.dp,
     alSacar: ((List<ItemGaleria>) -> Unit)? = null,
     alPortada: ((ItemGaleria) -> Unit)? = null,
     alTocar: (ItemGaleria) -> Unit
@@ -86,6 +87,7 @@ internal fun CuadriculaSeleccionable(
             favoritos = favoritos,
             listaCarrusel = listaCarrusel,
             cabecera = cabecera,
+            margenCabecera = margenCabecera,
             seleccion = ids,
             alSeleccionar = { x -> marcados = if (x.id in marcados) marcados - x.id else marcados + x.id },
             alMantenerDia = { dia ->

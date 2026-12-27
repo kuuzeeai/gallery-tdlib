@@ -368,7 +368,8 @@ fun Galeria(
                         alCargar = alCargar,
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
-                        cabecera = cabecera
+                        cabecera = cabecera,
+                        margenCabecera = 4.dp
                     ) {
                         // Una foto del carrusel puede no estar en la lista de «Videos»
                         navegables = if (it in visibles) visibles else elementos.filter { x -> !x.esVideo }

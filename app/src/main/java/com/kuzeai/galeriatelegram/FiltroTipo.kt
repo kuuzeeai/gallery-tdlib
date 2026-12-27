@@ -1,6 +1,11 @@
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -29,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,19 +93,25 @@ internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (In
         else -> Row(margen, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             nombres.forEachIndexed { i, t ->
                 val activo = filtro == i
-                val fondo by animateColorAsState(if (activo) c.primary else c.surfaceContainerHigh, label = "fondo")
-                val color = if (activo) c.onPrimary else c.onSurfaceVariant
+                val fondo by animateColorAsState(if (activo) c.primary else c.surfaceContainerHigh, spring(stiffness = 250f), label = "fondo")
+                val color by animateColorAsState(if (activo) c.onPrimary else c.onSurfaceVariant, spring(stiffness = 250f), label = "color")
+                val lado by animateDpAsState(if (activo) 24.dp else 12.dp, spring(0.7f, 250f), label = "lado")
+                // El texto que se encoge conserva su cantidad mientras se va
+                val ultimo = remember { arrayOf(t) }
+                if (activo) ultimo[0] = if (cantidad == null) t else "$t · $cantidad"
                 Row(
                     Modifier.height(44.dp).clip(CircleShape).background(fondo).clickable { alFiltrar(i) }
-                        .animateContentSize(spring(0.75f, 400f))
-                        .widthIn(min = 44.dp).padding(horizontal = if (activo) 24.dp else 12.dp),
+                        .widthIn(min = 44.dp).padding(horizontal = lado),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(pintor(ICONOS_FILTRO[i]), if (activo) null else t, Modifier.size(20.dp), tint = color)
-                    if (activo) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(if (cantidad == null) t else "$t · $cantidad", style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
+                    AnimatedVisibility(
+                        activo,
+                        enter = expandHorizontally(spring(0.7f, 250f), Alignment.Start) + fadeIn(spring(stiffness = 250f)),
+                        exit = shrinkHorizontally(spring(1f, 250f), Alignment.Start) + fadeOut(spring(stiffness = 400f))
+                    ) {
+                        Text(ultimo[0], Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
                     }
                 }
             }
