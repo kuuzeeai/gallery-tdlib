@@ -340,6 +340,7 @@
     <string name="s_type_your_password_to_enter">"Escribe tu contraseña para entrar."</string>
     <string name="s_use_fingerprint">"Usar huella"</string>
     <string name="s_tiles_done">"Listo"</string>
+    <string name="s_rounded">"Redondeados"</string>
     <string name="s_tiles_top">"Poner arriba"</string>
     <string name="s_tiles_bottom">"Poner abajo"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"Si la olvidas no se puede recuperar."</string>

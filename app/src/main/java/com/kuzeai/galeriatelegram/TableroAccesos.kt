@@ -53,14 +53,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
 
-/** Un cajón del tablero: ancho en columnas (1 a 4) y alto en filas (1 a 3). */
+/** Un cajón del tablero: ancho en columnas y alto en filas. Los álbumes pueden ser más altos. */
 internal data class Cajon(val id: String, val w: Int, val h: Int)
 
-internal data class Tablero(val cajones: List<Cajon>, val arriba: Boolean) {
+private fun esAlbum(id: String) = id == "crear" || id.startsWith("album:")
+private fun altoMinimo(id: String) = if (esAlbum(id)) 2 else 1
+private fun altoMaximo(id: String) = if (esAlbum(id)) 6 else 3
+
+internal data class Tablero(val cajones: List<Cajon>) {
     fun guardar(ctx: Context) {
+        val datos = org.json.JSONArray()
+        cajones.forEach { datos.put(org.json.JSONArray().put(it.id).put(it.w).put(it.h)) }
         ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).edit()
-            .putString("tablero", cajones.joinToString(",") { "${it.id}:${it.w}:${it.h}" })
-            .putBoolean("tablero_arriba", arriba).apply()
+            .putString("tablero2", datos.toString()).apply()
+    }
+
+    /** Quita los álbumes que ya no existen y pone los nuevos antes de "Crear álbum". */
+    fun completar(albumes: List<String>): Tablero {
+        val ids = albumes.map { "album:$it" }
+        val lista = cajones.filter { !it.id.startsWith("album:") || it.id in ids }.toMutableList()
+        val nuevos = ids.filter { id -> lista.none { it.id == id } }.map { Cajon(it, 2, 3) }
+        lista.addAll(lista.indexOfFirst { it.id == "crear" }.coerceAtLeast(0), nuevos)
+        return Tablero(lista)
     }
 
     companion object {
@@ -68,18 +82,40 @@ internal data class Tablero(val cajones: List<Cajon>, val arriba: Boolean) {
             val base = listOf(Cajon("favoritos", 2, 3), Cajon("organizar", 2, 3)) +
                 (ordenBurbujas + OrdenBurbujas.porDefecto).distinct().map { Cajon(it, 2, 1) }
             val p = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
-            val guardados = p.getString("tablero", null).orEmpty().split(",").mapNotNull { t ->
+            val nuevo = p.getString("tablero2", null)?.let { texto ->
+                runCatching {
+                    val a = org.json.JSONArray(texto)
+                    (0 until a.length()).map {
+                        val x = a.getJSONArray(it)
+                        Cajon(x.getString(0), x.getInt(1), x.getInt(2))
+                    }
+                }.getOrNull()
+            }
+            // Lo guardado por la versión anterior (solo los accesos)
+            val viejo = p.getString("tablero", null).orEmpty().split(",").mapNotNull { t ->
                 val x = t.split(":")
-                if (x.size != 3 || base.none { it.id == x[0] }) null
-                else Cajon(x[0], (x[1].toIntOrNull() ?: 2).coerceIn(1, 4), (x[2].toIntOrNull() ?: 1).coerceIn(1, 3))
-            }.distinctBy { it.id }
-            val faltan = base.filter { b -> guardados.none { it.id == b.id } }
-            return Tablero(guardados + faltan, p.getBoolean("tablero_arriba", false))
+                if (x.size != 3) null else Cajon(x[0], x[1].toIntOrNull() ?: 2, x[2].toIntOrNull() ?: 1)
+            }
+            val guardados = (nuevo ?: viejo)
+                .filter { c -> c.id.startsWith("album:") || c.id == "crear" || base.any { it.id == c.id } }
+                .map { Cajon(it.id, it.w.coerceIn(1, 4), it.h.coerceIn(altoMinimo(it.id), altoMaximo(it.id))) }
+                .distinctBy { it.id }
+            val lista = (guardados + base.filter { b -> guardados.none { it.id == b.id } }).toMutableList()
+            if (lista.none { it.id == "crear" }) {
+                val alFinal = p.getBoolean("tablero_arriba", false)
+                lista.add(if (alFinal) lista.size else 0, Cajon("crear", 2, 3))
+            }
+            return Tablero(lista)
         }
     }
 }
 
-internal data class DatosCajon(val icono: Int, val texto: String, val alTocar: () -> Unit)
+internal data class DatosCajon(
+    val icono: Int,
+    val texto: String,
+    val alTocar: () -> Unit,
+    val contenido: (@Composable () -> Unit)? = null
+)
 
 /** Coloca cada cajón en el primer hueco libre; devuelve (columna, fila) por id. */
 private fun acomodar(cajones: List<Cajon>): Map<String, Pair<Int, Int>> {
@@ -120,10 +156,7 @@ internal fun TableroAccesos(
 
     Column(Modifier.fillMaxWidth()) {
         if (editando) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { alCambiar(tablero.copy(arriba = !tablero.arriba).also { it.guardar(ctx) }) }) {
-                    Text(if (tablero.arriba) txt(R.string.s_tiles_bottom) else txt(R.string.s_tiles_top))
-                }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { alEditar(false) }) { Text(txt(R.string.s_tiles_done)) }
             }
         }
@@ -212,7 +245,8 @@ internal fun TableroAccesos(
                                     )
                                 }
                         ) {
-                            ContenidoCajon(info, aw, ah)
+                            val propio = info.contenido
+                            if (propio != null) propio() else ContenidoCajon(info, aw, ah)
                         }
                         if (editando) {
                             // Tirador de la esquina para estirar o encoger
@@ -231,10 +265,10 @@ internal fun TableroAccesos(
                                                 cambio.consume()
                                                 punto = Offset(
                                                     (punto.x + delta.x).coerceIn(px - huecoPx, px * 4 - huecoPx),
-                                                    (punto.y + delta.y).coerceIn(py - huecoPx, py * 3 - huecoPx)
+                                                    (punto.y + delta.y).coerceIn(py * altoMinimo(c.id) - huecoPx, py * altoMaximo(c.id) - huecoPx)
                                                 )
                                                 val w = ((punto.x + huecoPx) / px).roundToInt().coerceIn(1, 4)
-                                                val h = ((punto.y + huecoPx) / py).roundToInt().coerceIn(1, 3)
+                                                val h = ((punto.y + huecoPx) / py).roundToInt().coerceIn(altoMinimo(c.id), altoMaximo(c.id))
                                                 val yo = actual.cajones.first { it.id == c.id }
                                                 if (w != yo.w || h != yo.h) {
                                                     vibrar.performHapticFeedback(HapticFeedbackType.TextHandleMove)

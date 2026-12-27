@@ -858,7 +858,7 @@ private fun VisorInterno(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilledTonalIconButton(onClick = salir, modifier = Modifier.size(56.dp)) {
+                    FilledTonalIconButton(onClick = salir, modifier = Modifier.size(50.dp)) {
                         Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
                     }
                     // En la papelera solo se mira: sin menú ni acciones

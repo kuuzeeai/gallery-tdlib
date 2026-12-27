@@ -141,7 +141,7 @@ internal fun Cuadricula(
         LazyVerticalGrid(
             state = estado,
             columns = GridCells.Fixed(Apariencia.columnas(LocalContext.current)),
-            modifier = Modifier.fillMaxSize().then(arrastre),
+            modifier = Modifier.fillMaxSize().zoomColumnas().then(arrastre),
             contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 4.dp, bottom = 140.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)

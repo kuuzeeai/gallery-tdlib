@@ -137,10 +137,12 @@ private fun ListaAlbumes(
         Duplicados.grupos(elementos ?: emptyList(), Duplicados.huellas(ctx)).sumOf { it.size - 1 }
     }
 
-    var tablero by remember { mutableStateOf(Tablero.leer(ctx, ordenBurbujas)) }
+    var guardado by remember { mutableStateOf(Tablero.leer(ctx, ordenBurbujas)) }
+    val tablero = guardado.completar(nombres)
     var editando by remember { mutableStateOf(false) }
     BackHandler(enabled = activa && editando) { editando = false }
-    val datos = mapOf(
+    val datos = mutableMapOf(
+        "crear" to DatosCajon(R.drawable.ic_agregar, txt(R.string.s_create_album), { nombre = ""; creando = true }),
         "favoritos" to DatosCajon(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), alFavoritos),
         "organizar" to DatosCajon(
             R.drawable.ic_duplicados,
@@ -152,8 +154,14 @@ private fun ListaAlbumes(
         "almacen" to DatosCajon(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
         "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
     )
-    val cajones: @Composable () -> Unit = {
-        TableroAccesos(tablero, datos, editando, { editando = it }, { tablero = it })
+    for (n in nombres) {
+        datos["album:$n"] = DatosCajon(R.drawable.ic_album, n, { alAbrir(n) }) {
+            val fotos = remember(elementos, albumes[n]) {
+                val ids = albumes[n] ?: emptySet()
+                elementos?.filter { it.id in ids } ?: emptyList()
+            }
+            CollageAlbum(n, fotos, fotos.firstOrNull { it.id == portadas[n] })
+        }
     }
 
     Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
@@ -167,24 +175,13 @@ private fun ListaAlbumes(
             scrollBehavior = scroll
         )
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(150.dp),
+            columns = GridCells.Fixed(1),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            if (tablero.arriba) item(key = "colecciones", span = { GridItemSpan(maxLineSpan) }) { cajones() }
-            items(nombres, key = { it }) { n ->
-                val fotos = remember(elementos, albumes[n]) {
-                    val ids = albumes[n] ?: emptySet()
-                    elementos?.filter { it.id in ids } ?: emptyList()
-                }
-                TarjetaAlbum(n, fotos, fotos.firstOrNull { it.id == portadas[n] }) { alAbrir(n) }
+            item(key = "tablero") {
+                TableroAccesos(tablero, datos, editando, { editando = it }, { guardado = it })
             }
-            item(key = "crear-album") {
-                TarjetaCrear { nombre = ""; creando = true }
-            }
-            if (!tablero.arriba) item(key = "colecciones", span = { GridItemSpan(maxLineSpan) }) { cajones() }
         }
     }
     if (creando) {

@@ -33,7 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
-/** Estilo de los iconos (0 finos, 1 normales, 2 extrafinos, 3 rectos) y sus trazos en lienzo de 24. */
+/** Estilo de los iconos (0 finos, 1 normales, 2 extrafinos, 3 rectos, 4 redondeados) y sus trazos en lienzo de 24. */
 internal object Trazos {
     private var estado by mutableStateOf<Int?>(null)
 
@@ -96,19 +96,33 @@ internal object Trazos {
         )
     }
 
+    /** Formas más redondas, de línea suave; lo que no esté aquí usa la ruta normal. */
+    private val suaves: Map<String, String> by lazy {
+        mapOf(
+            "ajustes" to circulo(12f, 12f, 3f) + "M10,4.2Q12,3 14,4.2L17.800,6.400Q19.800,7.600 19.800,9.800V14.2Q19.800,16.400 17.800,17.600L14,19.800Q12,21 10,19.800L6.200,17.600Q4.200,16.400 4.200,14.2V9.800Q4.200,7.600 6.200,6.400Z",
+            "atras" to "M19.5,12H5M11,5.500Q9,8.500 4.500,12Q9,15.500 11,18.500",
+            "borrar" to "M4,6.500h16M9,6.500V6a3,3 0 0,1 6,0v0.500M6,6.500l0.8,11.5a3,3 0 0,0 3,2.8h4.4a3,3 0 0,0 3,-2.8L18,6.500",
+            "candado" to "M9,10h6a4,4 0 0,1 4,4v3a4,4 0 0,1 -4,4H9a4,4 0 0,1 -4,-4v-3a4,4 0 0,1 4,-4zM8,10.2V7.500a4,4 0 0,1 8,0v2.7M12,14.500v2",
+            "almacen" to "M6.500,3.500h11a3,3 0 0,1 3,3v1a3,3 0 0,1 -3,3h-11a3,3 0 0,1 -3,-3v-1a3,3 0 0,1 3,-3zM6.500,13.500h11a3,3 0 0,1 3,3v1a3,3 0 0,1 -3,3h-11a3,3 0 0,1 -3,-3v-1a3,3 0 0,1 3,-3zM7,7h0.01M7,17h0.01",
+            "duplicados" to "M12,8h5a3,3 0 0,1 3,3v7a3,3 0 0,1 -3,3h-5a3,3 0 0,1 -3,-3v-7a3,3 0 0,1 3,-3zM5,16.500Q4,16 4,14V6a3,3 0 0,1 3,-3h6q2,0 2.5,1",
+            "galeria" to "M11,3h6a4,4 0 0,1 4,4v6a4,4 0 0,1 -4,4h-6a4,4 0 0,1 -4,-4V7a4,4 0 0,1 4,-4zM3,8v8a5,5 0 0,0 5,5h8M7.500,15l3.500,-3.500q1,-1 2,0l1.500,1.500 2,-2q1,-1 2,0l2.500,2.500",
+            "cerrar" to "M6.500,6.500l11,11M17.500,6.500l-11,11"
+        )
+    }
+
     private val hechos = HashMap<String, ImageVector>()
 
     /** Vector de trazo para el estilo actual; null si toca el icono normal. */
     fun vector(nombre: String, estilo: Int = this.estilo): ImageVector? {
         if (estilo == 1) return null
-        val ruta = rutas[nombre] ?: return null
+        val ruta = (if (estilo == 4) suaves[nombre] else null) ?: rutas[nombre] ?: return null
         return hechos.getOrPut("$nombre-$estilo") {
             val recto = estilo == 3
             ImageVector.Builder(name = nombre, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
                 .addPath(
                     pathData = addPathNodes(ruta),
                     stroke = SolidColor(Color.Black),
-                    strokeLineWidth = if (estilo == 2) 1f else 1.5f,
+                    strokeLineWidth = if (estilo == 2) 1f else if (estilo == 4) 1.7f else 1.5f,
                     strokeLineCap = if (recto) StrokeCap.Square else StrokeCap.Round,
                     strokeLineJoin = if (recto) StrokeJoin.Miter else StrokeJoin.Round
                 ).build()
@@ -129,7 +143,7 @@ internal fun pintor(id: Int, estilo: Int = Trazos.estilo): Painter {
 @Composable
 internal fun SelectorEstiloIconos() {
     val c = MaterialTheme.colorScheme
-    val nombres = listOf(txt(R.string.s_thin), txt(R.string.s_normal), txt(R.string.s_extra_thin), txt(R.string.s_straight))
+    val nombres = listOf(txt(R.string.s_thin), txt(R.string.s_normal), txt(R.string.s_extra_thin), txt(R.string.s_straight), txt(R.string.s_rounded))
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         nombres.forEachIndexed { i, nombre ->
             val activo = Trazos.estilo == i
