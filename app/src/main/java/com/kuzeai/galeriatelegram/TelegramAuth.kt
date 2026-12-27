@@ -36,6 +36,8 @@ object TelegramAuth {
     private var client: TdlClient? = null
     val cliente: TdlClient? get() = client
 
+    // Sincronizado: pantalla, servicio y tareas lo llaman a la vez; dos clientes chocan en td.binlog y la app no carga
+    @Synchronized
     fun iniciar(context: Context) {
         if (client != null) return
         val appContext = context.applicationContext
