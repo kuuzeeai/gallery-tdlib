@@ -50,7 +50,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 
 /** Subir este número cuando haya novedades que enseñar. */
-private const val NOVEDADES = 1
+private const val NOVEDADES = 2
 
 internal object Novedades {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
@@ -68,7 +68,8 @@ internal fun PantallaNovedades(alTerminar: () -> Unit) {
     BackHandler(onBack = alTerminar)
     Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                Text(txt(R.string.s_new_welcome), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium, color = c.primary)
                 TextButton(onClick = alTerminar) { Text(txt(R.string.s_skip)) }
             }
             HorizontalPager(pager, Modifier.weight(1f)) { p ->

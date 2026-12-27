@@ -355,6 +355,7 @@
     <string name="s_new_filters">"New filters"</string>
     <string name="s_new_filters_text">"Choose between four styles in Settings, Appearance."</string>
     <string name="s_new_also">"Also new"</string>
+    <string name="s_new_welcome">"Welcome to 5.0.0"</string>
     <string name="s_new_also_text">"Rounded icons in Settings, a smaller back button and no title on Albums."</string>
     <string name="s_tiles_top">"Move above albums"</string>
     <string name="s_tiles_bottom">"Move below albums"</string>
