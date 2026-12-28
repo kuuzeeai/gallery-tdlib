@@ -575,4 +575,9 @@
     <string name="s_tv_see_diag">"%1$s (ver diagnóstico)"</string>
     <string name="s_tv_fail_code">"La TV no pudo reproducirlo (código %1$d)"</string>
     <string name="s_tv_fail">"La TV no pudo reproducirlo: %1$s"</string>
+    <string name="s_lens_copy">"Copiar"</string>
+    <string name="s_lens_copy_all">"Copiar todo el texto"</string>
+    <string name="s_lens_copied">"Copiado"</string>
+    <string name="s_lens_open_link">"Abrir enlace"</string>
+    <string name="s_lens_search">"Buscar con Google"</string>
 </resources>

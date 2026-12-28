@@ -167,6 +167,10 @@ private fun PaginaVisor(
     var escala by remember(item.id) { mutableFloatStateOf(1f) }
     var desp by remember(item.id) { mutableStateOf(Offset.Zero) }
     var tam by remember { mutableStateOf(IntSize.Zero) }
+    var lente by remember(item.id) { mutableStateOf<Offset?>(null) }
+    val fotoLente = grande
+    val puntoLente = lente
+    if (fotoLente != null && puntoLente != null) HojaLente(fotoLente, puntoLente) { lente = null }
     val mini = remember(item.id) {
         item.mini?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
     }
@@ -322,7 +326,19 @@ private fun PaginaVisor(
                                 aceleradoActual(false)
                             }
                         },
-                        onLongPress = { if (item.esVideo && ruta != null) aceleradoActual(true) },
+                        onLongPress = { o ->
+                            if (item.esVideo) {
+                                if (ruta != null) aceleradoActual(true)
+                            } else grande?.let { b ->
+                                // Del punto en pantalla al píxel de la foto (deshace zoom y ajuste)
+                                val centro = Offset(tam.width / 2f, tam.height / 2f)
+                                val p = (o - desp - centro) / escala + centro
+                                val s = minOf(tam.width / b.width.toFloat(), tam.height / b.height.toFloat())
+                                val x = (p.x - (tam.width - b.width * s) / 2f) / s
+                                val y = (p.y - (tam.height - b.height * s) / 2f) / s
+                                if (x >= 0f && y >= 0f && x < b.width && y < b.height) lente = Offset(x, y)
+                            }
+                        },
                         onTap = { alToque() },
                         onDoubleTap = { o ->
                             if (item.esVideo && ruta != null) {
