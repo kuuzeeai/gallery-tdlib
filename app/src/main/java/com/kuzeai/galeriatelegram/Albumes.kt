@@ -105,12 +105,13 @@ fun Albumes(
             atras = { albumAbierto = null },
             alAgregar = { alAgregar(ultimo) },
             alPortada = { id -> alPortada(ultimo, id) },
-            alRenombrar = { n ->
+            portada = portadas[ultimo],
+            alRenombrar = { n, portadaElegida ->
                 if (n.isNotBlank() && (n == ultimo || n !in albumes)) {
                     val nuevo = LinkedHashMap<String, Set<Long>>()
                     for ((k, v) in albumes) nuevo[if (k == ultimo) n else k] = v
                     guardarAlbumes(nuevo)
-                    portadas[ultimo]?.let { alPortada(n, it) }
+                    (portadaElegida ?: portadas[ultimo])?.let { alPortada(n, it) }
                     if (n != ultimo) alPortada(ultimo, -1L)
                     albumAbierto = n
                 }
@@ -146,7 +147,6 @@ private fun ListaAlbumes(
 ) {
     var creando by remember { mutableStateOf(false) }
     var portadaNueva by remember { mutableStateOf<Long?>(null) }
-    var eligiendo by remember { mutableStateOf(false) }
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
     val ctx = LocalContext.current
@@ -200,16 +200,7 @@ private fun ListaAlbumes(
             title = { Text(txt(R.string.s_create_album)) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    val foto = elementos?.firstOrNull { it.id == portadaNueva }
-                    Box(
-                        Modifier.size(140.dp).clip(RoundedCornerShape(28.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .clickable { eligiendo = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (foto != null) Miniatura(foto, 320, true, Modifier.fillMaxSize())
-                        else Icon(pintor(R.drawable.ic_foto), contentDescription = null, Modifier.size(36.dp))
-                    }
+                    CajaPortada(elementos, portadaNueva) { portadaNueva = it }
                     OutlinedTextField(
                         value = nombre,
                         onValueChange = { nombre = it },
@@ -227,7 +218,29 @@ private fun ListaAlbumes(
             dismissButton = { TextButton(onClick = { creando = false }) { Text(txt(R.string.s_cancel)) } }
         )
     }
-    if (creando && eligiendo) {
+}
+
+/** Cuadro de portada con su rótulo; al tocarlo se elige o cambia la foto. */
+@Composable
+private fun CajaPortada(elementos: List<ItemGaleria>?, id: Long?, alElegir: (Long) -> Unit) {
+    var eligiendo by remember { mutableStateOf(false) }
+    val foto = elementos?.firstOrNull { it.id == id }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier.size(140.dp).clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .clickable { eligiendo = true },
+            contentAlignment = Alignment.Center
+        ) {
+            if (foto != null) Miniatura(foto, 320, true, Modifier.fillMaxSize())
+            else Icon(pintor(R.drawable.ic_foto), contentDescription = null, Modifier.size(36.dp))
+        }
+        Text(
+            txt(if (foto == null) R.string.s_cover_add else R.string.s_cover_change),
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+    if (eligiendo) {
         androidx.compose.ui.window.Dialog(
             onDismissRequest = { eligiendo = false },
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
@@ -239,7 +252,7 @@ private fun ListaAlbumes(
                 titulo = txt(R.string.s_album_cover_pick),
                 subtitulo = txt(R.string.s_album_cover_pick_detail),
                 unico = true,
-                alAgregar = { portadaNueva = it.first(); eligiendo = false },
+                alAgregar = { alElegir(it.first()); eligiendo = false },
                 alCerrar = { eligiendo = false }
             )
         }
@@ -390,7 +403,8 @@ private fun DetalleAlbum(
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
     atras: () -> Unit,
     alAgregar: () -> Unit,
-    alRenombrar: (String) -> Unit,
+    portada: Long?,
+    alRenombrar: (String, Long?) -> Unit,
     alEliminar: () -> Unit,
     alPortada: (Long) -> Unit = {}
 ) {
@@ -400,6 +414,7 @@ private fun DetalleAlbum(
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
     var dialogo by remember { mutableIntStateOf(0) }
     var texto by remember { mutableStateOf("") }
+    var portadaEditada by remember { mutableStateOf<Long?>(null) }
     val lista = remember(elementos, albumes[nombre]) {
         val ids = albumes[nombre] ?: emptySet()
         elementos?.filter { it.id in ids } ?: emptyList()
@@ -425,8 +440,8 @@ private fun DetalleAlbum(
                 IconButton(onClick = alAgregar) {
                     Icon(pintor(R.drawable.ic_agregar), contentDescription = txt(R.string.s_add_to_album))
                 }
-                IconButton(onClick = { texto = nombre; dialogo = 1 }) {
-                    Icon(pintor(R.drawable.ic_editar), contentDescription = txt(R.string.s_rename_album))
+                IconButton(onClick = { texto = nombre; portadaEditada = null; dialogo = 1 }) {
+                    Icon(pintor(R.drawable.ic_editar), contentDescription = txt(R.string.s_edit_album))
                 }
                 IconButton(onClick = { dialogo = 2 }) {
                     Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_album2))
@@ -467,19 +482,22 @@ private fun DetalleAlbum(
     if (dialogo == 1) {
         DialogoApp(
             onDismissRequest = { dialogo = 0 },
-            title = { Text(txt(R.string.s_rename_album)) },
+            title = { Text(txt(R.string.s_edit_album)) },
             text = {
-                OutlinedTextField(
-                    value = texto,
-                    onValueChange = { texto = it },
-                    singleLine = true,
-                    label = { Text(txt(R.string.s_album_name)) }
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CajaPortada(elementos, portadaEditada ?: portada) { portadaEditada = it }
+                    OutlinedTextField(
+                        value = texto,
+                        onValueChange = { texto = it },
+                        singleLine = true,
+                        label = { Text(txt(R.string.s_album_name)) }
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
                     enabled = texto.isNotBlank(),
-                    onClick = { dialogo = 0; alRenombrar(texto.trim()) }
+                    onClick = { dialogo = 0; alRenombrar(texto.trim(), portadaEditada) }
                 ) { Text(txt(R.string.s_save)) }
             },
             dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text(txt(R.string.s_cancel)) } }

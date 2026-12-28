@@ -72,6 +72,9 @@
     <string name="s_add_to_album">"Add to album"</string>
     <string name="s_cast_to_tv">"Cast to TV"</string>
     <string name="s_create_album">"Create album"</string>
+    <string name="s_edit_album">"Edit album"</string>
+    <string name="s_cover_add">"Add album cover"</string>
+    <string name="s_cover_change">"Change album cover"</string>
     <string name="s_create">"Create"</string>
     <string name="s_storage">"Storage"</string>
     <string name="s_trash">"Trash"</string>
