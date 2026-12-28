@@ -72,6 +72,7 @@ internal fun CuadriculaSeleccionable(
     alSacar: ((List<ItemGaleria>) -> Unit)? = null,
     alPortada: ((ItemGaleria) -> Unit)? = null,
     mosaico: Boolean = false,
+    alPdf: ((List<ItemGaleria>) -> Unit)? = null,
     alTocar: (ItemGaleria) -> Unit
 ) {
     var marcados by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -113,6 +114,7 @@ internal fun CuadriculaSeleccionable(
                 albumActual = albumActual,
                 alSacar = alSacar,
                 alPortada = alPortada,
+                alPdf = alPdf,
                 alTodo = { marcados = lista.map { it.id }.toSet() },
                 alSalir = { marcados = emptySet() }
             )
@@ -131,6 +133,7 @@ private fun BarraSeleccion(
     albumActual: String?,
     alSacar: ((List<ItemGaleria>) -> Unit)?,
     alPortada: ((ItemGaleria) -> Unit)?,
+    alPdf: ((List<ItemGaleria>) -> Unit)?,
     alTodo: () -> Unit,
     alSalir: () -> Unit
 ) {
@@ -227,6 +230,9 @@ private fun BarraSeleccion(
             }
             IconButton(onClick = { nueva = ""; dialogo = 1 }, enabled = !ocupado) {
                 Icon(pintor(R.drawable.ic_album), contentDescription = txt(R.string.s_add_to_album))
+            }
+            if (alPdf != null) {
+                TextButton(onClick = { alPdf(elegidos); alSalir() }, enabled = !ocupado) { Text("PDF") }
             }
             if (alPortada != null && elegidos.size == 1) {
                 TextButton(

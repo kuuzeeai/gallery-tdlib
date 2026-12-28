@@ -205,6 +205,12 @@
     <string name="s_videos">"Videos"</string>
     <string name="s_photos">"Photos"</string>
     <string name="s_all">"All"</string>
+    <string name="s_docs_tab">"Documents"</string>
+    <string name="s_docs_empty">"No documents"</string>
+    <string name="s_docs_empty_detail">"Receipts, papers and scans found in your photos show up here."</string>
+    <string name="s_docs_pdf_working">"Creating PDF…"</string>
+    <string name="s_docs_pdf_ok">"PDF saved to Downloads/TeleGalería"</string>
+    <string name="s_docs_pdf_fail">"Could not create the PDF"</string>
     <string name="s_gifs">"GIFs"</string>
     <string name="s_large">"Large"</string>
     <string name="s_this_month">"This month"</string>

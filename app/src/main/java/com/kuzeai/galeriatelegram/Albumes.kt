@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +46,8 @@ fun Albumes(
     alPapelera: () -> Unit = {},
     alAlmacen: () -> Unit = {},
     alAjustes: () -> Unit = {},
-    alAgregar: (String) -> Unit = {}
+    alAgregar: (String) -> Unit = {},
+    alGaleria: () -> Unit = {}
 ) {
     var albumAbierto by rememberSaveable { mutableStateOf<String?>(null) }
     val actual = albumAbierto?.takeIf { it in albumes }
@@ -56,7 +58,19 @@ fun Albumes(
     Box(Modifier.fillMaxSize()) {
         ListaAlbumes(
             activa = activa && actual == null,
-            modifier = modifier,
+            // Deslizar a la derecha vuelve a la galería
+            modifier = modifier.pointerInput(Unit) {
+                var total = 0f
+                val umbral = 80.dp.toPx()
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragCancel = { total = 0f },
+                    onDragEnd = {
+                        if (total > umbral) alGaleria()
+                        total = 0f
+                    }
+                ) { _, dx -> total += dx }
+            },
             elementos = elementos,
             albumes = albumes,
             alFavoritos = alFavoritos,

@@ -399,6 +399,7 @@ fun Pantalla() {
                     Albumes(
                         modifier = Modifier.fillMaxSize(),
                         activa = !verAjustes && pestana == 1,
+                        alGaleria = { pestana = 0 },
                         elementos = visibles,
                         alCargar = alCargarVisibles,
                         favoritos = favoritos,
@@ -443,7 +444,8 @@ fun Pantalla() {
                         alAbrir = { ajusteAbierto = it }
                     )
                 }
-                BarraInferior(
+                // La burbuja se quita en Favoritos, Organizar, Papelera, Espacio y Privada
+                if (pestana != 2 && !verCapturas && !verPapelera && !verAlmacen && !verPrivada) BarraInferior(
                     seleccion = if (verAjustes) -1 else if (pestana == 2) 1 else pestana,
                     mostrarBusqueda = pestana != 2 && !verAjustes,
                     busquedaActiva = busqueda,

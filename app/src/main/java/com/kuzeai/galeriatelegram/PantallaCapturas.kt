@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.*
@@ -33,7 +34,7 @@ internal fun esCaptura(x: ItemGaleria): Boolean {
         "screen shot" in n || "pantallazo" in n
 }
 
-/** Pantalla Organizar: una pestaña para los duplicados y otra para las capturas de pantalla. */
+/** Pantalla Organizar: capturas, documentos y duplicados. */
 @Composable
 fun PantallaCapturas(
     modifier: Modifier = Modifier,
@@ -70,12 +71,15 @@ fun PantallaCapturas(
     val copias = grupos.flatMap { it.drop(1) }
 
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    val versionEtiquetas by Etiquetado.version.collectAsState()
+    val documentos = remember(elementos, versionEtiquetas) { Etiquetado.documentos(ctx, elementos ?: emptyList()) }
+    val estadoDocs = rememberLazyGridState()
 
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
             BarraPantalla(
                 titulo = txt(R.string.s_organize),
-                subtitulo = textoCantidad(if (pestana == 0) copias.size else lista.size),
+                subtitulo = textoCantidad(when (pestana) { 0 -> lista.size; 1 -> documentos.size; else -> copias.size }),
                 alVolver = alCerrar,
                 scroll = scroll
             )
@@ -85,13 +89,26 @@ fun PantallaCapturas(
                     estilo = Apariencia.estiloFiltro(ctx),
                     filtro = pestana,
                     cantidad = null,
-                    nombres = listOf(txt(R.string.s_duplicates), txt(R.string.s_screenshots)),
-                    iconos = listOf(R.drawable.ic_duplicados, R.drawable.ic_captura)
+                    nombres = listOf(txt(R.string.s_screenshots), txt(R.string.s_docs_tab), txt(R.string.s_duplicates)),
+                    iconos = listOf(R.drawable.ic_captura, R.drawable.ic_documento, R.drawable.ic_duplicados)
                 ) { pestana = it }
             }
             AnimatedContent(
                 targetState = pestana,
-                modifier = Modifier.fillMaxSize(),
+                // Deslizar a un lado u otro cambia de pestaña, como en la galería
+                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                    var total = 0f
+                    val umbral = 80.dp.toPx()
+                    detectHorizontalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragCancel = { total = 0f },
+                        onDragEnd = {
+                            if (total < -umbral) pestana = minOf(2, pestana + 1)
+                            else if (total > umbral) pestana = maxOf(0, pestana - 1)
+                            total = 0f
+                        }
+                    ) { _, dx -> total += dx }
+                },
                 transitionSpec = {
                     val lado = if (targetState > initialState) 1 else -1
                     (slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 3 * lado } + fadeIn()) togetherWith
@@ -100,7 +117,7 @@ fun PantallaCapturas(
                 label = "organizar"
             ) { pagina ->
             Box(Modifier.fillMaxSize()) {
-                if (pagina == 0) SeccionDuplicados(
+                if (pagina == 2) SeccionDuplicados(
                     grupos = grupos,
                     pendientes = pendientes,
                     avance = avance,
@@ -119,6 +136,21 @@ fun PantallaCapturas(
                     alMover = { confirmar = true },
                     alAbrir = { g, e -> navegables = g; abierto = e }
                 )
+                else if (pagina == 1) {
+                    if (documentos.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EstadoVacio(R.drawable.ic_documento, txt(R.string.s_docs_empty), txt(R.string.s_docs_empty_detail))
+                    } else CuadriculaSeleccionable(
+                        lista = documentos,
+                        estado = estadoDocs,
+                        conCarrusel = false,
+                        favoritos = favoritos,
+                        elementos = elementos,
+                        alCargar = alCargar,
+                        albumes = albumes,
+                        guardarAlbumes = guardarAlbumes,
+                        alPdf = { elegidos -> alcance.launch { crearPdf(ctx, elegidos) } }
+                    ) { navegables = documentos; abierto = it }
+                }
                 else if (lista.isEmpty()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
                         EstadoVacio(

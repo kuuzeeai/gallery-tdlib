@@ -147,6 +147,19 @@ object Etiquetado {
         }
     }
 
+    /** Fotos que parecen documentos, por su nombre o por lo que vio ML Kit. */
+    fun documentos(ctx: Context, items: List<ItemGaleria>): List<ItemGaleria> {
+        cargar(ctx)
+        val marcas = setOf("receipt", "paper", "text", "font")
+        val nombres = listOf("scan", "escane", "document", "recibo", "factura", "cedula", "cédula")
+        return items.filter { x ->
+            !x.esVideo && !esCaptura(x) && (
+                nombres.any { it in x.nombre.lowercase() } ||
+                    etiquetas[x.id]?.split(',')?.any { it in marcas } == true
+                )
+        }
+    }
+
     /** ¿Esta foto coincide con lo que se escribió en el buscador? */
     fun coincide(id: Long, consulta: String): Boolean {
         val palabras = normalizar(consulta.trim()).split(' ').filter { it.isNotEmpty() }
