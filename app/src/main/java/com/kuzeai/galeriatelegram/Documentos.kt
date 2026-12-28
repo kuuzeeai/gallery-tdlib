@@ -61,6 +61,35 @@ object Documentos {
         archivo(ctx).appendText("$clave|${if (si) 1 else 0}\n")
     }
 
+    /** Añade a la copia del canal lo ya revisado, para no repetirlo al reinstalar. */
+    fun agregarACopia(ctx: Context, json: String): String {
+        cargar(ctx)
+        if (resultados.isEmpty()) return json
+        val o = org.json.JSONObject(json)
+        for ((campo, valor) in listOf("docs_si" to true, "docs_no" to false)) {
+            val a = org.json.JSONArray()
+            resultados.filterValues { it == valor }.keys.sorted().forEach { a.put(it) }
+            o.put(campo, a)
+        }
+        return o.toString()
+    }
+
+    fun restaurarDeCopia(ctx: Context, json: String) {
+        try {
+            cargar(ctx)
+            val o = org.json.JSONObject(json)
+            for ((campo, valor) in listOf("docs_si" to true, "docs_no" to false)) {
+                val a = o.optJSONArray(campo) ?: continue
+                for (i in 0 until a.length()) {
+                    val clave = a.getString(i)
+                    if (!resultados.containsKey(clave)) anotar(ctx, clave, valor)
+                }
+            }
+            version.value++
+        } catch (e: Exception) {
+        }
+    }
+
     private fun resultado(x: ItemGaleria) = resultados[x.id.toString()] ?: resultados["${x.nombre}:${x.tamano}"]
 
     /** Se llama al subir: la foto aún está en el celular y no hay que descargar nada después. */
@@ -71,6 +100,7 @@ object Documentos {
             val b = abrir(ruta) ?: return
             val si = leer(b) ?: return
             anotar(ctx, "$nombre:${File(ruta).length()}", si)
+            version.value++
         } catch (e: Exception) {
         }
     }

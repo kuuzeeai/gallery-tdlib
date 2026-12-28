@@ -342,8 +342,10 @@ fun Pantalla() {
             is RespaldoDatos.Resultado.Fallo -> {}
         }
     }
+    val docsVersion = Documentos.version.collectAsState().value
+    val docsQuietos = Documentos.pendientes.collectAsState().value == 0
     // Cada cambio en favoritos o álbumes se guarda en tu canal a los 20 segundos
-    LaunchedEffect(favoritos, albumes, privados, Privada.version.intValue, PerfilLocal.version.intValue, papelera, AjustesApp.version.intValue, datosListos) {
+    LaunchedEffect(docsVersion, docsQuietos, favoritos, albumes, privados, Privada.version.intValue, PerfilLocal.version.intValue, papelera, AjustesApp.version.intValue, datosListos) {
         if (!datosListos) return@LaunchedEffect
         delay(20_000)
         RespaldoDatos.subir(ctx, favoritos, albumes)

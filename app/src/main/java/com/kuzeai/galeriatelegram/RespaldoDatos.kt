@@ -190,6 +190,7 @@ object RespaldoDatos {
             return Resultado.Fallo(txt(R.string.s_could_not_read_the_backup))
         }
         val datos = leer(texto) ?: return Resultado.Fallo(txt(R.string.s_the_backup_is_damaged))
+        Documentos.restaurarDeCopia(ctx, texto)
         return Resultado.Hallado(datos)
     }
 
@@ -210,7 +211,7 @@ object RespaldoDatos {
         Papelera.iniciar(ctx)
         val pap = Papelera.estado.value
         val aju = AjustesApp.leer(ctx)
-        val json = serializar(favoritos, albumes, priv, clave?.first, clave?.second, pNombre, pFoto, pap, aju)
+        val json = Documentos.agregarACopia(ctx, serializar(favoritos, albumes, priv, clave?.first, clave?.second, pNombre, pFoto, pap, aju))
         val huella = json.hashCode().toString() + ":" + json.length
         val previa = prefs(ctx).getString("datos_huella", null)
         if (!forzar) {
