@@ -121,11 +121,7 @@ fun PantallaAlmacenamiento(
                 scrolledContainerColor = Color.Transparent
             ),
             title = { Text(txt(R.string.s_storage2), style = MaterialTheme.typography.headlineLargeEmphasized) },
-            navigationIcon = {
-                FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.padding(start = 8.dp).size(52.dp)) {
-                    Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
-                }
-            },
+            navigationIcon = { BotonAtras(alCerrar, Modifier.padding(start = 8.dp)) },
             scrollBehavior = scroll
         )
         Column(

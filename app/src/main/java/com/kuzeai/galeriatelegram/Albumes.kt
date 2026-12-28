@@ -371,14 +371,7 @@ private fun DetalleAlbum(
                 )
             },
             subtitle = { Text(textoCantidad(lista.size)) },
-            navigationIcon = {
-                FilledTonalIconButton(
-                    onClick = atras,
-                    modifier = Modifier.padding(start = 8.dp).size(52.dp)
-                ) {
-                    Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
-                }
-            },
+            navigationIcon = { BotonAtras(atras, Modifier.padding(start = 8.dp)) },
             actions = {
                 IconButton(onClick = alAgregar) {
                     Icon(pintor(R.drawable.ic_agregar), contentDescription = txt(R.string.s_add_to_album))

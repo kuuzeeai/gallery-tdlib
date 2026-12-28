@@ -59,18 +59,11 @@ fun Ajustes(
                 scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
             title = { Text(txt(R.string.s_settings), style = MaterialTheme.typography.headlineLargeEmphasized) },
-            navigationIcon = {
-                FilledTonalIconButton(
-                    onClick = alVolver,
-                    modifier = Modifier.padding(start = 8.dp).size(52.dp)
-                ) {
-                    Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
-                }
-            },
+            navigationIcon = { BotonAtras(alVolver, Modifier.padding(start = 8.dp)) },
             actions = {
                 FilledTonalIconButton(
                     onClick = { alAbrir("acerca") },
-                    modifier = Modifier.padding(end = 8.dp).size(52.dp)
+                    modifier = Modifier.padding(end = 8.dp).size(44.dp)
                 ) {
                     Icon(pintor(R.drawable.ic_info), contentDescription = txt(R.string.s_about))
                 }

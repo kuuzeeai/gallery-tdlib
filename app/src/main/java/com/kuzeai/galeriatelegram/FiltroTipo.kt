@@ -96,9 +96,6 @@ internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (In
                 val fondo by animateColorAsState(if (activo) c.primary else c.surfaceContainerHigh, spring(stiffness = 250f), label = "fondo")
                 val color by animateColorAsState(if (activo) c.onPrimary else c.onSurfaceVariant, spring(stiffness = 250f), label = "color")
                 val lado by animateDpAsState(if (activo) 24.dp else 12.dp, spring(0.7f, 250f), label = "lado")
-                // El texto que se encoge conserva su cantidad mientras se va
-                val ultimo = remember { arrayOf(t) }
-                if (activo) ultimo[0] = if (cantidad == null) t else "$t · $cantidad"
                 Row(
                     Modifier.height(44.dp).clip(CircleShape).background(fondo).clickable { alFiltrar(i) }
                         .widthIn(min = 44.dp).padding(horizontal = lado),
@@ -111,7 +108,7 @@ internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (In
                         enter = expandHorizontally(spring(0.7f, 250f), Alignment.Start) + fadeIn(spring(stiffness = 250f)),
                         exit = shrinkHorizontally(spring(1f, 250f), Alignment.Start) + fadeOut(spring(stiffness = 400f))
                     ) {
-                        Text(ultimo[0], Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
+                        Text(t, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
                     }
                 }
             }

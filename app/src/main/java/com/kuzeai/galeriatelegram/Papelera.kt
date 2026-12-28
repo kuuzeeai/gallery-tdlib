@@ -4,6 +4,10 @@ package com.kuzeai.galeriatelegram
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -175,27 +179,32 @@ fun PantallaPapelera(
         marcados = if (x.id in marcados) marcados - x.id else marcados + x.id
     }
 
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
-        Column(Modifier.fillMaxSize()) {
-            Spacer(
-                Modifier.fillMaxWidth()
-                    .windowInsetsTopHeight(WindowInsets.statusBars)
-            )
+        Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+            BarraPantalla(
+                titulo = txt(R.string.s_trash),
+                subtitulo = textoCantidad(lista.size),
+                alVolver = alCerrar,
+                scroll = scroll
+            ) {
+                if (lista.isNotEmpty()) {
+                    TextButton(onClick = { marcados = lista.map { it.id }.toSet() }) { Text(txt(R.string.s_all)) }
+                    IconButton(
+                        enabled = !trabajando,
+                        onClick = { confirmar = lista.map { it.id }.toSet() }
+                    ) { Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_empty_trash)) }
+                }
+            }
             Box(Modifier.fillMaxSize()) {
                 if (lista.isEmpty()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(
-                            Modifier.padding(32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(txt(R.string.s_the_trash_is_empty), style = MaterialTheme.typography.titleLargeEmphasized)
-                            Text(
-                                txt(R.string.s_what_you_delete_from_the_gal, Papelera.DIAS),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                    }
+                    EstadoVacio(
+                        R.drawable.ic_borrar,
+                        txt(R.string.s_the_trash_is_empty),
+                        txt(R.string.s_what_you_delete_from_the_gal, Papelera.DIAS),
+                        Modifier.align(Alignment.Center)
+                    )
                 } else {
                     Cuadricula(
                         lista = lista,
@@ -204,19 +213,20 @@ fun PantallaPapelera(
                         favoritos = favoritos,
                         insignias = insignias,
                         cabecera = {
-                            Column(Modifier.fillMaxWidth().padding(start = 4.dp, top = 72.dp, bottom = 12.dp)) {
-                                Text(txt(R.string.s_trash), style = MaterialTheme.typography.headlineLargeEmphasized)
-                                Text(
-                                    textoCantidad(lista.size),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    txt(R.string.s_items_are_removed_from_teleg, Papelera.DIAS) +
-                                        (masProximo?.let { txt(R.string.s_next_one_in_0, it) + if (it == 1) txt(R.string.s_day) else txt(R.string.s_days) } ?: ""),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            Surface(
+                                shape = RoundedCornerShape(28.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+                            ) {
+                                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(pintor(R.drawable.ic_info), null, tint = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        txt(R.string.s_items_are_removed_from_teleg, Papelera.DIAS) +
+                                            (masProximo?.let { txt(R.string.s_next_one_in_0, it) + if (it == 1) txt(R.string.s_day) else txt(R.string.s_days) } ?: ""),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.padding(start = 16.dp)
+                                    )
+                                }
                             }
                         },
                         seleccion = elegidos,
@@ -224,31 +234,27 @@ fun PantallaPapelera(
                         alTocar = { abierto = it }
                     )
                 }
-                Surface(
-                    modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(36.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                // Barra flotante de abajo: solo aparece al elegir algo
+                if (elegidos.isNotEmpty()) Surface(
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shadowElevation = 6.dp
                 ) {
                     Row(
-                        Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                        Modifier.padding(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = alCerrar) {
-                            Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_close_trash))
+                        IconButton(onClick = { marcados = emptySet() }) {
+                            Icon(pintor(R.drawable.ic_cerrar), contentDescription = txt(R.string.s_cancel))
                         }
                         Text(
-                            if (elegidos.isEmpty()) txt(R.string.s_trash) else "${elegidos.size}",
+                            "${elegidos.size}",
                             style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.weight(1f).padding(start = 4.dp)
+                            modifier = Modifier.padding(start = 4.dp, end = 16.dp)
                         )
-                        TextButton(
-                            enabled = lista.isNotEmpty(),
-                            onClick = { marcados = lista.map { it.id }.toSet() }
-                        ) { Text(txt(R.string.s_all)) }
                         FilledTonalButton(
-                            enabled = elegidos.isNotEmpty(),
                             onClick = {
                                 Papelera.quitar(ctx, elegidos)
                                 Toast.makeText(
@@ -259,14 +265,8 @@ fun PantallaPapelera(
                                 marcados = emptySet()
                             }
                         ) { Text(txt(R.string.s_restore)) }
-                        IconButton(
-                            enabled = lista.isNotEmpty() && !trabajando,
-                            onClick = { confirmar = if (elegidos.isEmpty()) lista.map { it.id }.toSet() else elegidos }
-                        ) {
-                            Icon(
-                                pintor(R.drawable.ic_borrar),
-                                contentDescription = if (elegidos.isEmpty()) txt(R.string.s_empty_trash) else txt(R.string.s_delete_permanently)
-                            )
+                        IconButton(enabled = !trabajando, onClick = { confirmar = elegidos }) {
+                            Icon(pintor(R.drawable.ic_borrar), contentDescription = txt(R.string.s_delete_permanently))
                         }
                     }
                 }

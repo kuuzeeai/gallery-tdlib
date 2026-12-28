@@ -89,9 +89,7 @@ internal fun PantallaAjuste(
                         .background(c.primary.copy(alpha = 0.35f), forma)
                 )
                 Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp)) {
-                    FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
-                        Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
-                    }
+                    BotonAtras(alCerrar)
                     Spacer(Modifier.height(28.dp))
                     Box(
                         Modifier.size(84.dp)
@@ -194,41 +192,6 @@ internal fun PantallaApariencia(alCerrar: () -> Unit) {
         SeccionAjuste(txt(R.string.s_app_icon), 3) { SelectorIcono() }
         SeccionAjuste(txt(R.string.s_icons), 4) { SelectorEstiloIconos() }
         SeccionAjuste(txt(R.string.s_filter_style), 5) { SelectorEstiloFiltro() }
-        SeccionAjuste(txt(R.string.s_columns), 6) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(3, 4, 5).forEach { n ->
-                    val activo = Apariencia.columnas(ctx) == n
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = if (activo) c.primaryContainer else c.surfaceContainerHighest,
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
-                            .clickable { Apariencia.fijarColumnas(ctx, n) }
-                    ) {
-                        Column(
-                            Modifier.padding(vertical = 14.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            // Miniatura de la cuadrícula con n columnas
-                            val tinta = if (activo) c.onPrimaryContainer else c.onSurface
-                            Canvas(Modifier.size(36.dp)) {
-                                val hueco = 2.dp.toPx()
-                                val lado = (size.width - hueco * (n - 1)) / n
-                                for (x in 0 until n) for (y in 0 until n) {
-                                    drawRoundRect(
-                                        tinta.copy(alpha = 0.7f),
-                                        topLeft = Offset(x * (lado + hueco), y * (lado + hueco)),
-                                        size = Size(lado, lado),
-                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
-                                    )
-                                }
-                            }
-                            Text("$n", style = MaterialTheme.typography.labelMedium, color = tinta)
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 

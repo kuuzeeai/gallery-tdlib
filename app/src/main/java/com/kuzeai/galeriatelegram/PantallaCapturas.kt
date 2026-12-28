@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.verticalScroll
 import android.widget.Toast
@@ -62,24 +64,18 @@ fun PantallaCapturas(
     }
     val copias = grupos.flatMap { it.drop(1) }
 
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
-        Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars))
+        Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+            BarraPantalla(
+                titulo = txt(R.string.s_organize),
+                subtitulo = textoCantidad(elementos?.size ?: 0),
+                alVolver = alCerrar,
+                scroll = scroll
+            )
             val cabecera: @Composable () -> Unit = {
-                Column(Modifier.fillMaxWidth().padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FilledTonalIconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) {
-                        Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
-                    }
-                    Text(
-                        txt(R.string.s_organize),
-                        style = MaterialTheme.typography.headlineLargeEmphasized,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
-                }
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SeccionDuplicados(
                     grupos = grupos,
                     pendientes = pendientes,
@@ -101,34 +97,35 @@ fun PantallaCapturas(
                     alMover = { confirmar = true },
                     alAbrir = { g, e -> navegables = g; abierto = e }
                 )
-                Column(Modifier.padding(start = 4.dp, bottom = 12.dp)) {
-                    Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        textoCantidad(lista.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconoSeccion(R.drawable.ic_captura)
+                        Column(Modifier.padding(start = 16.dp)) {
+                            Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                textoCantidad(lista.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
                 }
             }
             Box(Modifier.fillMaxSize()) {
                 if (lista.isEmpty()) {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp)) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
                         cabecera()
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Column(
-                                Modifier.padding(32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(txt(R.string.s_no_screenshots), style = MaterialTheme.typography.titleLargeEmphasized)
-                                Text(
-                                    txt(R.string.s_images_whose_name_starts_wit),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
+                        EstadoVacio(
+                            R.drawable.ic_captura,
+                            txt(R.string.s_no_screenshots),
+                            txt(R.string.s_images_whose_name_starts_wit),
+                            Modifier.align(Alignment.CenterHorizontally)
+                        )
                     }
                 } else {
                     CuadriculaSeleccionable(

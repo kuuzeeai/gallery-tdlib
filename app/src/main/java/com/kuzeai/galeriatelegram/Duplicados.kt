@@ -132,9 +132,16 @@ internal fun SeccionDuplicados(
 
     Surface(shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column {
-            Column(Modifier.fillMaxWidth().clickable { alAlternar() }.padding(20.dp)) {
-                Text(txt(R.string.s_duplicates) + if (abierta) "  ▴" else "  ▾", style = MaterialTheme.typography.titleLarge)
-                Text(resumen, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth().clickable { alAlternar() }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconoSeccion(R.drawable.ic_duplicados)
+                Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                    Text(txt(R.string.s_duplicates), style = MaterialTheme.typography.titleLarge)
+                    Text(resumen, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+                Text(if (abierta) "▴" else "▾", style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant)
             }
             if (abierta) {
                 Column(

@@ -251,12 +251,7 @@ internal fun PantallaPerfil(alCerrar: () -> Unit) {
                 )
             }
         )
-        FilledTonalIconButton(
-            onClick = alCerrar,
-            modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 12.dp).size(52.dp)
-        ) {
-            Icon(pintor(R.drawable.ic_atras), contentDescription = txt(R.string.s_back))
-        }
+        BotonAtras(alCerrar, Modifier.statusBarsPadding().padding(start = 16.dp, top = 12.dp))
         TarjetaIdentidad(d, desde, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
         FilledTonalButton(
             onClick = { editando = true },

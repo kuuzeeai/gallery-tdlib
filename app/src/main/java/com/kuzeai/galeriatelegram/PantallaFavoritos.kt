@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 
 /** Sección Favoritos: todo lo marcado con corazón. */
@@ -19,8 +20,10 @@ fun PantallaFavoritos(
     favoritos: Set<Long>,
     alFavorito: (ItemGaleria) -> Unit,
     albumes: Map<String, Set<Long>>,
-    guardarAlbumes: (Map<String, Set<Long>>) -> Unit
+    guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
+    alVolver: () -> Unit
 ) {
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val estado = rememberLazyGridState()
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
@@ -28,39 +31,21 @@ fun PantallaFavoritos(
         elementos?.filter { it.id in favoritos } ?: emptyList()
     }
 
-    Column(modifier.fillMaxSize()) {
-        Spacer(
-            Modifier.fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
+    Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
+        BarraPantalla(
+            titulo = txt(R.string.s_favorites),
+            subtitulo = textoCantidad(lista.size),
+            alVolver = alVolver,
+            scroll = scroll
         )
-        val cabecera: @Composable () -> Unit = {
-            Column(Modifier.fillMaxWidth().padding(start = 4.dp, top = 40.dp, bottom = 12.dp)) {
-                Text(txt(R.string.s_favorites), style = MaterialTheme.typography.headlineLargeEmphasized)
-                Text(
-                    textoCantidad(lista.size),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
         Box(Modifier.fillMaxSize()) {
             if (lista.isEmpty()) {
-                Column(Modifier.fillMaxSize()) {
-                    cabecera()
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Column(
-                            Modifier.padding(32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(txt(R.string.s_no_favorites_yet), style = MaterialTheme.typography.titleLargeEmphasized)
-                            Text(
-                                txt(R.string.s_open_a_photo_or_video_and_ta),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                    }
-                }
+                EstadoVacio(
+                    R.drawable.ic_corazon,
+                    txt(R.string.s_no_favorites_yet),
+                    txt(R.string.s_open_a_photo_or_video_and_ta),
+                    Modifier.align(Alignment.Center)
+                )
             } else {
                 CuadriculaSeleccionable(
                     lista = lista,
@@ -70,8 +55,7 @@ fun PantallaFavoritos(
                     elementos = elementos,
                     alCargar = alCargar,
                     albumes = albumes,
-                    guardarAlbumes = guardarAlbumes,
-                    cabecera = cabecera
+                    guardarAlbumes = guardarAlbumes
                 ) { navegables = lista; abierto = it }
             }
         }

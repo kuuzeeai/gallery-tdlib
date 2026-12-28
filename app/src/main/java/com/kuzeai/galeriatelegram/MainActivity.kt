@@ -425,7 +425,8 @@ fun Pantalla() {
                         favoritos = favoritos,
                         alFavorito = alFavorito,
                         albumes = albumes,
-                        guardarAlbumes = guardarAlbumes
+                        guardarAlbumes = guardarAlbumes,
+                        alVolver = { pestana = 1 }
                     )
                 }
                 CapaPestana(verAjustes, progresoAtras, crece = true) {
@@ -437,10 +438,11 @@ fun Pantalla() {
                 }
                 BarraInferior(
                     seleccion = if (verAjustes) -1 else if (pestana == 2) 1 else pestana,
-                    mostrarBusqueda = pestana == 0 && !verAjustes,
+                    mostrarBusqueda = pestana != 2 && !verAjustes,
                     busquedaActiva = busqueda,
                     alElegir = { busqueda = false; verAjustes = false; pestana = it },
-                    alBuscar = { busqueda = !busqueda },
+                    // Desde Álbumes lleva a la galería con el buscador abierto
+                    alBuscar = { if (pestana == 0) busqueda = !busqueda else { pestana = 0; busqueda = true } },
                     modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f)
                 )
                 if (!verAjustes && pestana == 0) {
