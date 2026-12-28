@@ -9,6 +9,12 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.speech.tts.TextToSpeech
+import android.view.ViewGroup
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
@@ -119,7 +125,8 @@ private fun cercana(palabras: List<Palabra>, p: Offset): Pair<Int, Float> {
     var menor = Float.MAX_VALUE
     palabras.forEachIndexed { i, w ->
         val dx = maxOf(w.caja.left - p.x, 0f, p.x - w.caja.right)
-        val dy = maxOf(w.caja.top - p.y, 0f, p.y - w.caja.bottom)
+        // El renglón pesa más: arrastrando de lado no salta a otro
+        val dy = maxOf(w.caja.top - p.y, 0f, p.y - w.caja.bottom) * 4f
         val d = dx * dx + dy * dy
         if (d < menor) { menor = d; mejor = i }
     }
@@ -137,7 +144,8 @@ private fun unir(palabras: List<Palabra>): String = buildString {
 @Composable
 private fun SeleccionTexto(
     foto: Bitmap, lectura: Lectura, punto: Offset,
-    escala: Float, desp: Offset, tam: IntSize, modo: (Boolean) -> Unit, cerrar: () -> Unit
+    escala: Float, desp: Offset, tam: IntSize, mover: (Float, Offset) -> Unit,
+    modo: (Boolean) -> Unit, cerrar: () -> Unit
 ) {
     val ctx = LocalContext.current
     val densidad = LocalDensity.current
@@ -156,39 +164,74 @@ private fun SeleccionTexto(
     val margen = Offset((tam.width - foto.width * s) / 2f, (tam.height - foto.height * s) / 2f)
     val centro = Offset(tam.width / 2f, tam.height / 2f)
     fun aPantalla(x: Float, y: Float) = (Offset(x, y) * s + margen - centro) * escala + centro + desp
-    fun aFoto(o: Offset) = ((o - desp - centro) / escala + centro - margen) / s
+    val escalaYa by rememberUpdatedState(escala)
+    val despYa by rememberUpdatedState(desp)
+    var arrastrando by remember { mutableStateOf(false) }
+    // Al abrir, acerca la foto para que la letra tocada se pueda marcar con el dedo
+    LaunchedEffect(lectura) {
+        val caja = palabras[lectura.tocada].caja
+        val z = (with(densidad) { 22.dp.toPx() } / (caja.height() * s).coerceAtLeast(1f)).coerceIn(1f, 4f)
+        val q = Offset(caja.exactCenterX(), caja.exactCenterY()) * s + margen - centro
+        val libre = ((foto.width * s * z - tam.width) / 2f).coerceAtLeast(0f)
+        mover(z, Offset((-q.x * z).coerceIn(-libre, libre), tam.height * 0.30f - centro.y - q.y * z))
+    }
 
     BackHandler(onBack = cerrar)
     Box(Modifier.fillMaxSize()) {
         Canvas(
-            Modifier.fillMaxSize().pointerInput(lectura, escala, desp, tam) {
+            Modifier.fillMaxSize().pointerInput(lectura, tam) {
                 awaitEachGesture {
                     val abajo = awaitFirstDown()
                     abajo.consume()
                     val a = palabras[minOf(ini, fin)].caja
                     val b = palabras[maxOf(ini, fin)].caja
-                    val radio = 28.dp.toPx()
-                    val enInicio = (abajo.position - aPantalla(a.left.toFloat(), a.bottom.toFloat())).getDistance() <= radio
-                    val enFinal = (abajo.position - aPantalla(b.right.toFloat(), b.bottom.toFloat())).getDistance() <= radio
+                    val radio = 32.dp.toPx()
+                    val e0 = escalaYa
+                    val d0 = despYa
+                    fun enPantalla(x: Int, y: Int) = (Offset(x.toFloat(), y.toFloat()) * s + margen - centro) * e0 + centro + d0
+                    fun enFoto(o: Offset) = ((o - d0 - centro) / e0 + centro - margen) / s
+                    val bajo = Offset(0f, 10.dp.toPx())
+                    val lejosInicio = (abajo.position - enPantalla(a.left, a.bottom) - bajo).getDistance()
+                    val lejosFinal = (abajo.position - enPantalla(b.right, b.bottom) - bajo).getDistance()
+                    val enInicio = lejosInicio <= radio && lejosInicio < lejosFinal
+                    val enFinal = lejosFinal <= radio && !enInicio
                     // Con un marcador el dedo va debajo del texto: se apunta un poco más arriba
-                    val subir = if (enInicio || enFinal) Offset(0f, 20.dp.toPx()) else Offset.Zero
-                    val (primera, lejos) = cercana(palabras, aFoto(abajo.position))
-                    val dentro = enInicio || enFinal || lejos * s * escala <= 24.dp.toPx()
+                    val subir = if (enInicio || enFinal) Offset(0f, 28.dp.toPx()) else Offset.Zero
+                    val (primera, lejos) = cercana(palabras, enFoto(abajo.position))
+                    val dentro = enInicio || enFinal || lejos * s * e0 <= 24.dp.toPx()
                     if (enFinal) {
                         val x = minOf(ini, fin); val y = maxOf(ini, fin); ini = x; fin = y
                     } else if (enInicio) {
                         val x = minOf(ini, fin); val y = maxOf(ini, fin); ini = y; fin = x
-                    } else if (dentro) { ini = primera; fin = primera }
+                    }
                     var movido = false
+                    var dosDedos = false
                     do {
                         val ev = awaitPointerEvent()
+                        if (ev.changes.count { it.pressed } > 1) dosDedos = true
                         ev.changes.forEach { c ->
                             if ((c.position - abajo.position).getDistance() > viewConfiguration.touchSlop) movido = true
-                            if (dentro && movido && c.id == abajo.id) fin = cercana(palabras, aFoto(c.position - subir)).first
-                            c.consume()
                         }
+                        if (dosDedos || (!dentro && movido)) {
+                            // Dos dedos acercan; un dedo fuera del texto mueve la foto
+                            mover((escalaYa * ev.calculateZoom()).coerceIn(0.5f, 6f), despYa + ev.calculatePan())
+                        } else if (dentro && movido) {
+                            ev.changes.firstOrNull { it.id == abajo.id }?.let { c ->
+                                if (!arrastrando && !enInicio && !enFinal) ini = primera
+                                arrastrando = true
+                                fin = cercana(palabras, enFoto(c.position - subir)).first
+                            }
+                        }
+                        ev.changes.forEach { it.consume() }
                     } while (ev.changes.any { it.pressed })
-                    if (!dentro && !movido) cerrar() else if (dentro) url = urlGoogle(elegido())
+                    arrastrando = false
+                    if (!dosDedos) {
+                        if (!dentro && !movido) cerrar()
+                        else if (dentro) {
+                            if (!movido && !enInicio && !enFinal) { ini = primera; fin = primera }
+                            url = urlGoogle(elegido())
+                        }
+                    }
                 }
             }
         ) {
@@ -215,7 +258,7 @@ private fun SeleccionTexto(
         val y = with(densidad) {
             if (arriba - 60.dp.toPx() > 70.dp.toPx()) arriba - 60.dp.toPx() else abajo + 28.dp.toPx()
         }
-        Surface(
+        if (!arrastrando) Surface(
             Modifier.align(Alignment.TopCenter).offset { IntOffset(0, y.toInt()) }.padding(horizontal = 8.dp),
             shape = MaterialTheme.shapes.extraLarge, shadowElevation = 6.dp
         ) {
@@ -253,7 +296,11 @@ private fun SeleccionTexto(
         ) {
             Column(Modifier.navigationBarsPadding()) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { grandePanel = !grandePanel }.padding(horizontal = 16.dp),
+                    Modifier.fillMaxWidth()
+                        .pointerInput(Unit) {
+                            detectVerticalDragGestures { c, dy -> c.consume(); if (dy < -4f) grandePanel = true else if (dy > 4f) grandePanel = false }
+                        }
+                        .clickable { grandePanel = !grandePanel }.padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -264,6 +311,9 @@ private fun SeleccionTexto(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     factory = { x ->
                         WebView(x).apply {
+                            layoutParams = ViewGroup.LayoutParams(-1, -1)
+                            // El deslizamiento es de la página: que la app no se lo quite
+                            setOnTouchListener { v, _ -> v.parent?.requestDisallowInterceptTouchEvent(true); false }
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             webViewClient = WebViewClient()
@@ -313,7 +363,7 @@ private fun buscarConGoogle(ctx: Context, foto: Bitmap, punto: Offset) {
 @Composable
 internal fun Lente(
     foto: Bitmap, punto: Offset, escala: Float, desp: Offset, tam: IntSize,
-    modo: (Boolean) -> Unit, cerrar: () -> Unit
+    mover: (Float, Offset) -> Unit, modo: (Boolean) -> Unit, cerrar: () -> Unit
 ) {
     val ctx = LocalContext.current
     val lectura by produceState<Lectura?>(null, foto, punto) {
@@ -327,7 +377,7 @@ internal fun Lente(
         return
     }
     if (leido.qr == null && leido.tocada >= 0) {
-        SeleccionTexto(foto, leido, punto, escala, desp, tam, modo, cerrar)
+        SeleccionTexto(foto, leido, punto, escala, desp, tam, mover, modo, cerrar)
         return
     }
     ModalBottomSheet(onDismissRequest = cerrar) {

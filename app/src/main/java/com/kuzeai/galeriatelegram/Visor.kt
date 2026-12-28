@@ -392,15 +392,8 @@ private fun PaginaVisor(
         val fotoLente = grande
         val puntoLente = lente
         if (activa && fotoLente != null && puntoLente != null) {
-            Lente(fotoLente, puntoLente, escala, desp, tam, { abierta ->
-                // La foto sube y se encoge para dejar sitio al panel de Google
-                if (abierta) {
-                    val alto = fotoLente.height * minOf(
-                        tam.width / fotoLente.width.toFloat(), tam.height / fotoLente.height.toFloat()
-                    )
-                    escala = minOf(1f, tam.height * 0.46f / alto)
-                    desp = Offset(0f, -tam.height * 0.17f)
-                } else {
+            Lente(fotoLente, puntoLente, escala, desp, tam, { e, d -> escala = e; desp = d }, { abierta ->
+                if (!abierta) {
                     escala = 1f
                     desp = Offset.Zero
                 }
