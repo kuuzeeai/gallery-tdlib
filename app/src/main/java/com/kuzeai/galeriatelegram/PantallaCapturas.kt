@@ -71,15 +71,21 @@ fun PantallaCapturas(
     val copias = grupos.flatMap { it.drop(1) }
 
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
-    val versionEtiquetas by Etiquetado.version.collectAsState()
-    val documentos = remember(elementos, versionEtiquetas) { Etiquetado.documentos(ctx, elementos ?: emptyList()) }
+    val versionDocs by Documentos.version.collectAsState()
+    val porLeer by Documentos.pendientes.collectAsState()
+    val documentos = remember(elementos, versionDocs) { Documentos.lista(ctx, elementos ?: emptyList()) }
+    // Solo se leen las fotos cuando se abre la pestaña
+    LaunchedEffect(pestana == 1, elementos) {
+        if (pestana == 1) Documentos.procesar(ctx, elementos ?: emptyList())
+    }
     val estadoDocs = rememberLazyGridState()
 
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
             BarraPantalla(
                 titulo = txt(R.string.s_organize),
-                subtitulo = textoCantidad(when (pestana) { 0 -> lista.size; 1 -> documentos.size; else -> copias.size }),
+                subtitulo = if (pestana == 1 && porLeer > 0) txt(R.string.s_docs_reading, porLeer)
+                    else textoCantidad(when (pestana) { 0 -> lista.size; 1 -> documentos.size; else -> copias.size }),
                 alVolver = alCerrar,
                 scroll = scroll
             )

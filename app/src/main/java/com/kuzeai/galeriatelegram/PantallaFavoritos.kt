@@ -3,6 +3,8 @@
 package com.kuzeai.galeriatelegram
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.*
@@ -52,7 +54,20 @@ fun PantallaFavoritos(
                 abierto = fotos.first()
             }) { Icon(pintor(R.drawable.ic_play), contentDescription = null) }
         }
-        Box(Modifier.fillMaxSize()) {
+        // Deslizar a un lado u otro cambia entre Todo, Fotos y Videos
+        Box(Modifier.fillMaxSize().pointerInput(Unit) {
+            var total = 0f
+            val umbral = 80.dp.toPx()
+            detectHorizontalDragGestures(
+                onDragStart = { total = 0f },
+                onDragCancel = { total = 0f },
+                onDragEnd = {
+                    if (total < -umbral) filtro = minOf(2, filtro + 1)
+                    else if (total > umbral) filtro = maxOf(0, filtro - 1)
+                    total = 0f
+                }
+            ) { _, dx -> total += dx }
+        }) {
             if (lista.isEmpty()) {
                 EstadoVacio(
                     R.drawable.ic_corazon,

@@ -206,6 +206,7 @@
     <string name="s_photos">"Photos"</string>
     <string name="s_all">"All"</string>
     <string name="s_docs_tab">"Documents"</string>
+    <string name="s_docs_reading">"Checking… %1$d left"</string>
     <string name="s_docs_empty">"No documents"</string>
     <string name="s_docs_empty_detail">"Receipts, papers and scans found in your photos show up here."</string>
     <string name="s_docs_pdf_working">"Creating PDF…"</string>

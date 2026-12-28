@@ -2,6 +2,20 @@ package com.kuzeai.galeriatelegram
 
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import java.io.File
+import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.graphics.Rect
@@ -13,6 +27,82 @@ import android.provider.MediaStore
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/** Decide qué fotos son documentos leyendo su texto (ML Kit, en el celular). Cada foto se lee una vez. */
+object Documentos {
+    val version = MutableStateFlow(0)
+
+    /** Fotos que faltan por leer. */
+    val pendientes = MutableStateFlow(0)
+
+    private val resultados = ConcurrentHashMap<Long, Boolean>()
+    private val candado = Mutex()
+    private val lector by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    private val claves = listOf(
+        "documento nacional", "identidad", "identity", "cedula", "pasaporte", "passport",
+        "licencia de conduc", "driver license", "driving licence", "factura", "recibo",
+        "certificado", "certifica que", "registraduria", "fecha de nacimiento", "date of birth", "<<<"
+    )
+
+    private fun archivo(ctx: Context) = File(ctx.filesDir, "documentos1.txt")
+
+    private fun cargar(ctx: Context) {
+        val f = archivo(ctx)
+        if (resultados.isNotEmpty() || !f.exists()) return
+        f.forEachLine { l ->
+            val id = l.substringBefore('|').toLongOrNull()
+            if (id != null) resultados[id] = l.endsWith("|1")
+        }
+    }
+
+    private fun sirve(x: ItemGaleria) = !x.esVideo && x.partes == null && !esCaptura(x)
+
+    fun lista(ctx: Context, items: List<ItemGaleria>): List<ItemGaleria> {
+        cargar(ctx)
+        return items.filter { sirve(it) && resultados[it.id] == true }
+    }
+
+    /** Un nombre de documento con algo de texto, o una página llena de texto. */
+    private fun esDocumento(texto: String, lineas: Int): Boolean {
+        val t = Normalizer.normalize(texto.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+        return (lineas >= 4 && claves.any { it in t }) || (lineas >= 15 && t.length >= 300)
+    }
+
+    private suspend fun leer(b: Bitmap): Boolean? = suspendCancellableCoroutine { cont ->
+        lector.process(InputImage.fromBitmap(b, 0))
+            .addOnSuccessListener { r -> cont.resume(esDocumento(r.text, r.textBlocks.sumOf { it.lines.size })) }
+            .addOnFailureListener { cont.resume(null) }
+    }
+
+    suspend fun procesar(ctx: Context, items: List<ItemGaleria>) {
+        val c = TelegramAuth.cliente ?: return
+        candado.withLock {
+            withContext(Dispatchers.Default) {
+                cargar(ctx)
+                val faltan = items.filter { sirve(it) && !resultados.containsKey(it.id) }
+                pendientes.value = faltan.size
+                try {
+                    for (x in faltan) {
+                        currentCoroutineContext().ensureActive()
+                        // Se usa la original: en la miniatura las letras no se leen
+                        val b = Miniaturas.bitmap(c, x.archivoId, 1600, false, true)
+                        val si = if (b != null) leer(b) else null
+                        Limpieza.borrar(x.archivoId)
+                        if (si != null) {
+                            resultados[x.id] = si
+                            archivo(ctx).appendText("${x.id}|${if (si) 1 else 0}\n")
+                            if (si) version.value++
+                        }
+                        pendientes.value--
+                    }
+                } finally {
+                    pendientes.value = 0
+                    version.value++
+                }
+            }
+        }
+    }
+}
 
 /** Junta las fotos elegidas en un PDF (una por página) dentro de Descargas. */
 internal suspend fun crearPdf(ctx: Context, items: List<ItemGaleria>) {
