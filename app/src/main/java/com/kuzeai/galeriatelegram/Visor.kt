@@ -168,9 +168,6 @@ private fun PaginaVisor(
     var desp by remember(item.id) { mutableStateOf(Offset.Zero) }
     var tam by remember { mutableStateOf(IntSize.Zero) }
     var lente by remember(item.id) { mutableStateOf<Offset?>(null) }
-    val fotoLente = grande
-    val puntoLente = lente
-    if (fotoLente != null && puntoLente != null) HojaLente(fotoLente, puntoLente) { lente = null }
     val mini = remember(item.id) {
         item.mini?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
     }
@@ -390,6 +387,12 @@ private fun PaginaVisor(
                     }
                 }
         )
+
+        val fotoLente = grande
+        val puntoLente = lente
+        if (activa && fotoLente != null && puntoLente != null) {
+            Lente(fotoLente, puntoLente, escala, desp, tam) { lente = null }
+        }
 
         if (fallo) {
             Text(txt(R.string.s_could_not_open), color = Color.White, modifier = Modifier.align(Alignment.Center))
