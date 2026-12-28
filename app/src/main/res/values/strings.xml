@@ -557,4 +557,22 @@
     <string name="s_restorable_for">"Restore it from Trash for %1$d days."</string>
     <string name="s_delete_1_item">"Delete 1 item?"</string>
     <string name="s_delete_0_items">"Delete %1$d items?"</string>
+    <string name="s_tv_title">"Cast to TV"</string>
+    <string name="s_tv_play">"Pause / Play"</string>
+    <string name="s_tv_unavailable">"Casting isn't available on this phone"</string>
+    <string name="s_tv_searching">"Looking for TVs on your Wi-Fi…"</string>
+    <string name="s_tv_copied">"Diagnostics copied"</string>
+    <string name="s_tv_copy">"Copy diagnostics"</string>
+    <string name="s_tv_report">"Report"</string>
+    <string name="s_tv_close">"Close"</string>
+    <string name="s_tv_disconnect">"Disconnect TV"</string>
+    <string name="s_tv_stop">"Stop"</string>
+    <string name="s_tv_on">"On %1$s"</string>
+    <string name="s_tv_sending">"Sending to TV…"</string>
+    <string name="s_tv_no_connect">"Couldn't connect to the TV (code %1$d)"</string>
+    <string name="s_tv_no_prepare">"Couldn't prepare the video (Wi-Fi?)"</string>
+    <string name="s_tv_no_link">"No connection to the TV"</string>
+    <string name="s_tv_see_diag">"%1$s (see diagnostics)"</string>
+    <string name="s_tv_fail_code">"The TV couldn't play it (code %1$d)"</string>
+    <string name="s_tv_fail">"The TV couldn't play it: %1$s"</string>
 </resources>

@@ -557,4 +557,22 @@
     <string name="s_restorable_for">"Puedes recuperarlo en Papelera durante %1$d días."</string>
     <string name="s_delete_1_item">"¿Borrar 1 elemento?"</string>
     <string name="s_delete_0_items">"¿Borrar %1$d elementos?"</string>
+    <string name="s_tv_title">"Transmitir a TV"</string>
+    <string name="s_tv_play">"Pausa / Play"</string>
+    <string name="s_tv_unavailable">"Transmitir no está disponible en este teléfono"</string>
+    <string name="s_tv_searching">"Buscando TVs en tu Wi-Fi…"</string>
+    <string name="s_tv_copied">"Diagnóstico copiado"</string>
+    <string name="s_tv_copy">"Copiar diagnóstico"</string>
+    <string name="s_tv_report">"Reportar"</string>
+    <string name="s_tv_close">"Cerrar"</string>
+    <string name="s_tv_disconnect">"Desconectar TV"</string>
+    <string name="s_tv_stop">"Detener"</string>
+    <string name="s_tv_on">"En %1$s"</string>
+    <string name="s_tv_sending">"Enviando a la TV…"</string>
+    <string name="s_tv_no_connect">"No se pudo conectar a la TV (código %1$d)"</string>
+    <string name="s_tv_no_prepare">"No se pudo preparar el video (¿Wi-Fi?)"</string>
+    <string name="s_tv_no_link">"Sin conexión con la TV"</string>
+    <string name="s_tv_see_diag">"%1$s (ver diagnóstico)"</string>
+    <string name="s_tv_fail_code">"La TV no pudo reproducirlo (código %1$d)"</string>
+    <string name="s_tv_fail">"La TV no pudo reproducirlo: %1$s"</string>
 </resources>

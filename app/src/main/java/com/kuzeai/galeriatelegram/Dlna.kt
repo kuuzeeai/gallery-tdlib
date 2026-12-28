@@ -116,12 +116,12 @@ internal object Dlna {
         if (Tv.sesion(app) != null) Tv.dejar(app)
         actual = tv
         Tv.mantener(app)
-        Toast.makeText(app, "Enviando a la TV…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(app, txt(R.string.s_tv_sending), Toast.LENGTH_SHORT).show()
         alcance.launch {
             try {
                 Tv.log("dlna enviar a '${tv.nombre}' ${tv.control}")
                 val c = TelegramAuth.cliente ?: error("sin Telegram")
-                val url = Streaming.urlTv(c, item) ?: error("no se pudo preparar el video (¿Wi-Fi?)")
+                val url = Streaming.urlTv(c, item) ?: error(txt(R.string.s_tv_no_prepare))
                 Tv.log("dlna url=$url")
                 try { accion(tv, "Stop", "") } catch (_: Exception) { }
                 val didl = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\"><dc:title>${esc(item.nombre)}</dc:title><upnp:class>object.item.videoItem</upnp:class><res protocolInfo=\"http-get:*:video/mp4:DLNA.ORG_OP=01\">${esc(url)}</res></item></DIDL-Lite>"
@@ -141,7 +141,7 @@ internal object Dlna {
                 withContext(Dispatchers.Main) {
                     actual = null
                     Tv.soltar()
-                    Toast.makeText(app, "La TV no pudo reproducirlo: ${e.message} (ver diagnóstico)", Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, txt(R.string.s_tv_see_diag, txt(R.string.s_tv_fail, e.message)), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -172,13 +172,13 @@ internal fun SeccionDlna(item: ItemGaleria, video: ControlVideo?, alCerrar: () -
     var tvs by remember { mutableStateOf<List<TvDlna>?>(null) }
     LaunchedEffect(Unit) { tvs = Dlna.buscar(ctx) }
     if (Dlna.actual != null) {
-        Text("En ${Dlna.actual?.nombre}")
+        Text(txt(R.string.s_tv_on, Dlna.actual?.nombre))
         Row {
             TextButton(onClick = { Dlna.mando("atras") }) { Text("−15 s") }
-            TextButton(onClick = { Dlna.mando("pausa") }) { Text("Pausa / Play") }
+            TextButton(onClick = { Dlna.mando("pausa") }) { Text(txt(R.string.s_tv_play)) }
             TextButton(onClick = { Dlna.mando("adelante") }) { Text("+15 s") }
         }
-        TextButton(onClick = { Dlna.mando("detener") }) { Text("Detener") }
+        TextButton(onClick = { Dlna.mando("detener") }) { Text(txt(R.string.s_tv_stop)) }
     }
     val l = tvs
     when {

@@ -127,7 +127,7 @@ internal object Tv {
                 override fun onSessionStarting(s: CastSession) { log("sesion iniciando") }
                 override fun onSessionStartFailed(s: CastSession, e: Int) {
                     log("sesion fallo al iniciar, codigo $e")
-                    Toast.makeText(app, "No se pudo conectar a la TV (código $e)", Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, txt(R.string.s_tv_no_connect, e), Toast.LENGTH_LONG).show()
                 }
                 override fun onSessionEnding(s: CastSession) { log("sesion terminando") }
                 override fun onSessionEnded(s: CastSession, e: Int) { log("sesion terminada, codigo $e"); if (Dlna.actual == null) soltar() }
@@ -160,9 +160,9 @@ internal object Tv {
             }
             withContext(Dispatchers.Main) {
                 if (remoto == null || url == null) {
-                    val msg = if (url == null) "No se pudo preparar el video (¿Wi-Fi?)" else "Sin conexión con la TV"
+                    val msg = txt(if (url == null) R.string.s_tv_no_prepare else R.string.s_tv_no_link)
                     log("ABORTADO: $msg")
-                    Toast.makeText(app, "$msg (ver diagnóstico)", Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, txt(R.string.s_tv_see_diag, msg), Toast.LENGTH_LONG).show()
                     return@withContext
                 }
                 val meta = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply { putString(MediaMetadata.KEY_TITLE, item.nombre) }
@@ -171,12 +171,12 @@ internal object Tv {
                     .setContentType("video/mp4")
                     .setMetadata(meta)
                     .build()
-                Toast.makeText(app, "Enviando a la TV…", Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, txt(R.string.s_tv_sending), Toast.LENGTH_SHORT).show()
                 mantener(app)
                 remoto.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(posMs).build())
                     .setResultCallback { r ->
                         log("load resultado: codigo=${r.status.statusCode} ok=${r.status.isSuccess} msg=${r.status.statusMessage}")
-                        if (!r.status.isSuccess) Toast.makeText(app, "La TV no pudo reproducirlo (código ${r.status.statusCode})", Toast.LENGTH_LONG).show()
+                        if (!r.status.isSuccess) Toast.makeText(app, txt(R.string.s_tv_fail_code, r.status.statusCode), Toast.LENGTH_LONG).show()
                     }
             }
         }
@@ -225,19 +225,19 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
     }
     AlertDialog(
         onDismissRequest = alCerrar,
-        title = { Text("Transmitir a TV") },
+        title = { Text(txt(R.string.s_tv_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 val rc = conectada?.remoteMediaClient
                 if (rc != null && conectada.isConnected) {
                     Row {
                         TextButton(onClick = { rc.seek(com.google.android.gms.cast.MediaSeekOptions.Builder().setPosition((rc.approximateStreamPosition - 15_000L).coerceAtLeast(0L)).build()) }) { Text("−15 s") }
-                        TextButton(onClick = { rc.togglePlayback() }) { Text("Pausa / Play") }
+                        TextButton(onClick = { rc.togglePlayback() }) { Text(txt(R.string.s_tv_play)) }
                         TextButton(onClick = { rc.seek(com.google.android.gms.cast.MediaSeekOptions.Builder().setPosition(rc.approximateStreamPosition + 15_000L).build()) }) { Text("+15 s") }
                     }
                 }
-                if (cast == null) Text("Transmitir no está disponible en este teléfono")
-                else if (rutas.isEmpty()) Text("Buscando TVs en tu Wi-Fi…")
+                if (cast == null) Text(txt(R.string.s_tv_unavailable))
+                else if (rutas.isEmpty()) Text(txt(R.string.s_tv_searching))
                 else rutas.forEach { r ->
                     TextButton(onClick = {
                         if (Dlna.actual != null) Dlna.mando("detener")
@@ -263,14 +263,14 @@ internal fun DialogoTransmitir(item: ItemGaleria, video: ControlVideo?, alCerrar
                 if (Tv.fallo) TextButton(onClick = {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     cm.setPrimaryClip(android.content.ClipData.newPlainText("diagnostico", Tv.diagnostico()))
-                    android.widget.Toast.makeText(ctx, "Diagnóstico copiado", android.widget.Toast.LENGTH_SHORT).show()
-                }) { Text("Copiar diagnóstico") }
-                if (Tv.fallo) TextButton(onClick = { ReporteError.abrir(ctx) }) { Text("Reportar") }
-                TextButton(onClick = alCerrar) { Text("Cerrar") }
+                    android.widget.Toast.makeText(ctx, txt(R.string.s_tv_copied), android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text(txt(R.string.s_tv_copy)) }
+                if (Tv.fallo) TextButton(onClick = { ReporteError.abrir(ctx) }) { Text(txt(R.string.s_tv_report)) }
+                TextButton(onClick = alCerrar) { Text(txt(R.string.s_tv_close)) }
             }
         },
         dismissButton = if (conectada != null) {
-            { TextButton(onClick = { Tv.dejar(ctx); alCerrar() }) { Text("Desconectar TV") } }
+            { TextButton(onClick = { Tv.dejar(ctx); alCerrar() }) { Text(txt(R.string.s_tv_disconnect)) } }
         } else null
     )
 }
