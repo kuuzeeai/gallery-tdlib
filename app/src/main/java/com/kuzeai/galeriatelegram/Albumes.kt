@@ -85,8 +85,8 @@ fun Albumes(
             alAbrir = { albumAbierto = it },
             alCrear = { n, portada ->
                 if (n.isNotBlank() && n !in albumes) {
-                    // La portada elegida entra al álbum como su primera foto
-                    guardarAlbumes(albumes + (n to setOfNotNull(portada)))
+                    // La portada es solo portada: el álbum nace vacío
+                    guardarAlbumes(albumes + (n to emptySet<Long>()))
                     if (portada != null) alPortada(n, portada)
                 }
             }
@@ -179,7 +179,7 @@ private fun ListaAlbumes(
                 val ids = albumes[n] ?: emptySet()
                 elementos?.filter { it.id in ids } ?: emptyList()
             }
-            CollageAlbum(n, fotos, fotos.firstOrNull { it.id == portadas[n] })
+            CollageAlbum(n, fotos, elementos?.firstOrNull { it.id == portadas[n] })
         }
     }
 
@@ -202,11 +202,12 @@ private fun ListaAlbumes(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     val foto = elementos?.firstOrNull { it.id == portadaNueva }
                     Box(
-                        Modifier.size(112.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                        Modifier.size(140.dp).clip(RoundedCornerShape(28.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
                             .clickable { eligiendo = true },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (foto != null) Miniatura(foto, 320, true, Modifier.fillMaxSize().clip(CircleShape))
+                        if (foto != null) Miniatura(foto, 320, true, Modifier.fillMaxSize())
                         else Icon(pintor(R.drawable.ic_foto), contentDescription = null, Modifier.size(36.dp))
                     }
                     OutlinedTextField(
