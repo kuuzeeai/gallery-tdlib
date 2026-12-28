@@ -3,6 +3,11 @@
 package com.kuzeai.galeriatelegram
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -26,6 +31,45 @@ internal fun esCaptura(x: ItemGaleria): Boolean {
     val n = x.nombre.lowercase()
     return "screenshot" in n || "captura de pantalla" in n || "screen_shot" in n ||
         "screen shot" in n || "pantallazo" in n
+}
+
+/** Selector con la misma forma que la barra de abajo; el fondo se desliza a la pestaña elegida. */
+@Composable
+private fun PestanasOrganizar(elegida: Int, alElegir: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val posicion by animateFloatAsState(
+        if (elegida == 0) -1f else 1f,
+        spring(0.7f, Spring.StiffnessMediumLow),
+        label = "posicion"
+    )
+    Surface(
+        shape = CircleShape,
+        color = c.surfaceContainerHigh,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp)
+    ) {
+        Box(Modifier.padding(6.dp).height(44.dp)) {
+            Box(
+                Modifier.align(BiasAlignment(posicion, 0f)).fillMaxWidth(0.5f).fillMaxHeight()
+                    .background(c.primary, CircleShape)
+            )
+            Row(Modifier.fillMaxSize()) {
+                listOf(R.string.s_duplicates, R.string.s_screenshots).forEachIndexed { i, nombre ->
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight()
+                            .clickable(interactionSource = null, indication = null) { alElegir(i) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            txt(nombre),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (elegida == i) c.onPrimary else c.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Pantalla Organizar: una pestaña para los duplicados y otra para las capturas de pantalla. */
@@ -74,17 +118,19 @@ fun PantallaCapturas(
                 alVolver = alCerrar,
                 scroll = scroll
             )
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                listOf(R.string.s_duplicates, R.string.s_screenshots).forEachIndexed { i, nombre ->
-                    SegmentedButton(
-                        selected = pestana == i,
-                        onClick = { pestana = i },
-                        shape = SegmentedButtonDefaults.itemShape(i, 2)
-                    ) { Text(txt(nombre)) }
-                }
-            }
+            PestanasOrganizar(pestana) { pestana = it }
+            AnimatedContent(
+                targetState = pestana,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    val lado = if (targetState > initialState) 1 else -1
+                    (slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { it / 3 * lado } + fadeIn()) togetherWith
+                        (slideOutHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -it / 3 * lado } + fadeOut())
+                },
+                label = "organizar"
+            ) { pagina ->
             Box(Modifier.fillMaxSize()) {
-                if (pestana == 0) SeccionDuplicados(
+                if (pagina == 0) SeccionDuplicados(
                     grupos = grupos,
                     pendientes = pendientes,
                     avance = avance,
@@ -124,6 +170,7 @@ fun PantallaCapturas(
                         guardarAlbumes = guardarAlbumes
                     ) { navegables = lista; abierto = it }
                 }
+            }
             }
         }
 
