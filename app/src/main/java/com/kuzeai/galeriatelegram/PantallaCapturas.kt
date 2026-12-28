@@ -33,41 +33,24 @@ internal fun esCaptura(x: ItemGaleria): Boolean {
         "screen shot" in n || "pantallazo" in n
 }
 
-/** Selector con la misma forma que la barra de abajo; el fondo se desliza a la pestaña elegida. */
+/** La misma burbuja flotante de la galería, con las dos pestañas de Organizar. */
 @Composable
-private fun PestanasOrganizar(elegida: Int, alElegir: (Int) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val posicion by animateFloatAsState(
-        if (elegida == 0) -1f else 1f,
-        spring(0.7f, Spring.StiffnessMediumLow),
-        label = "posicion"
-    )
+private fun PestanasOrganizar(elegida: Int, alElegir: (Int) -> Unit, modifier: Modifier = Modifier) {
+    if (Apariencia.seleccionando > 0) return
     Surface(
         shape = CircleShape,
-        color = c.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 6.dp,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp)
+        tonalElevation = 3.dp,
+        modifier = modifier.navigationBarsPadding().padding(vertical = 12.dp)
     ) {
-        Box(Modifier.padding(6.dp).height(44.dp)) {
-            Box(
-                Modifier.align(BiasAlignment(posicion, 0f)).fillMaxWidth(0.5f).fillMaxHeight()
-                    .background(c.primary, CircleShape)
-            )
-            Row(Modifier.fillMaxSize()) {
-                listOf(R.string.s_duplicates, R.string.s_screenshots).forEachIndexed { i, nombre ->
-                    Box(
-                        Modifier.weight(1f).fillMaxHeight()
-                            .clickable(interactionSource = null, indication = null) { alElegir(i) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            txt(nombre),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (elegida == i) c.onPrimary else c.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+        Row(
+            modifier = Modifier.padding(6.84.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.42.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Pestana(R.drawable.ic_duplicados, txt(R.string.s_duplicates), elegida == 0) { alElegir(0) }
+            Pestana(R.drawable.ic_captura, txt(R.string.s_screenshots), elegida == 1) { alElegir(1) }
         }
     }
 }
@@ -108,7 +91,7 @@ fun PantallaCapturas(
     }
     val copias = grupos.flatMap { it.drop(1) }
 
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
@@ -118,7 +101,6 @@ fun PantallaCapturas(
                 alVolver = alCerrar,
                 scroll = scroll
             )
-            PestanasOrganizar(pestana) { pestana = it }
             AnimatedContent(
                 targetState = pestana,
                 modifier = Modifier.fillMaxSize(),
@@ -173,6 +155,8 @@ fun PantallaCapturas(
             }
             }
         }
+
+        PestanasOrganizar(pestana, { pestana = it }, Modifier.align(Alignment.BottomCenter))
 
         abierto?.let { item ->
             Visor(

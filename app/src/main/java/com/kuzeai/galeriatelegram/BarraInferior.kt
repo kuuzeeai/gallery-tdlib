@@ -108,7 +108,7 @@ fun BarraInferior(
 }
 
 @Composable
-private fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> Unit) {
+internal fun Pestana(icono: Int, texto: String, elegida: Boolean, alTocar: () -> Unit) {
     val animacion = spring<Color>(
         dampingRatio = Spring.DampingRatioMediumBouncy,
         stiffness = Spring.StiffnessMediumLow

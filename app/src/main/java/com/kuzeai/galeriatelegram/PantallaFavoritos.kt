@@ -23,7 +23,7 @@ fun PantallaFavoritos(
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
     alVolver: () -> Unit
 ) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val estado = rememberLazyGridState()
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }

@@ -199,7 +199,7 @@ fun PantallaPapelera(
         marcados = if (x.id in marcados) marcados - x.id else marcados + x.id
     }
 
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
     Box(modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {

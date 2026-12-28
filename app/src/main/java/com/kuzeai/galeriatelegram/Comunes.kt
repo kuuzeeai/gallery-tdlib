@@ -22,24 +22,26 @@ internal fun BotonAtras(alVolver: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Cabecera grande de sección, la misma que la de un álbum. */
+/** Cabecera de sección: el título va al lado del botón de volver. */
 @Composable
 internal fun BarraPantalla(
     titulo: String,
-    subtitulo: String,
+    subtitulo: String = "",
     alVolver: () -> Unit,
     scroll: TopAppBarScrollBehavior,
     acciones: @Composable RowScope.() -> Unit = {}
 ) {
-    LargeFlexibleTopAppBar(
+    TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent
         ),
         title = {
-            Text(titulo, style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.padding(start = 8.dp)) {
+                Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitulo.isNotEmpty()) Text(subtitulo, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            }
         },
-        subtitle = { Text(subtitulo) },
         navigationIcon = { BotonAtras(alVolver, Modifier.padding(start = 8.dp)) },
         actions = acciones,
         scrollBehavior = scroll

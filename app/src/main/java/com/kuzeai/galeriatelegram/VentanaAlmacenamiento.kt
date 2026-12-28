@@ -111,19 +111,11 @@ fun PantallaAlmacenamiento(
     val colorLiberable = c.tertiary
     val colorLibre = c.secondaryContainer
     val porcentaje = (usado * 100L / total).toInt()
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
     Box(modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().fondoVivo().nestedScroll(scroll.nestedScrollConnection)) {
-        LargeFlexibleTopAppBar(
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            ),
-            title = { Text(txt(R.string.s_storage2), style = MaterialTheme.typography.headlineLargeEmphasized) },
-            navigationIcon = { BotonAtras(alCerrar, Modifier.padding(start = 8.dp)) },
-            scrollBehavior = scroll
-        )
+        BarraPantalla(titulo = txt(R.string.s_storage2), alVolver = alCerrar, scroll = scroll)
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 48.dp),
