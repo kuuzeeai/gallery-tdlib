@@ -543,7 +543,6 @@
     <string name="s_diag_failed">Se quedó cargando: no se pudo guardar el diagnóstico</string>
     <string name="s_cannot_be_undone">"No se puede deshacer."</string>
     <string name="s_restorable_for">"Puedes recuperarlo en Papelera durante %1$d días."</string>
-    <string name="s_deleting">"Eliminando…"</string>
     <string name="s_delete_1_item">"¿Borrar 1 elemento?"</string>
     <string name="s_delete_0_items">"¿Borrar %1$d elementos?"</string>
 </resources>

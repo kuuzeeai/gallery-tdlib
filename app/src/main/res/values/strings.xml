@@ -543,7 +543,6 @@
     <string name="s_diag_failed">Loading problem: could not save the report</string>
     <string name="s_cannot_be_undone">"This cannot be undone."</string>
     <string name="s_restorable_for">"Restore it from Trash for %1$d days."</string>
-    <string name="s_deleting">"Deleting…"</string>
     <string name="s_delete_1_item">"Delete 1 item?"</string>
     <string name="s_delete_0_items">"Delete %1$d items?"</string>
 </resources>
