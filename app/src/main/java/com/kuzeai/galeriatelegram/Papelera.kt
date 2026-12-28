@@ -104,6 +104,26 @@ object Papelera {
         guardar(ctx, _estado.value - ids.toSet())
     }
 
+    private val _borrados = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** Borrados definitivamente desde la galería: hay que sacarlos de la lista. */
+    val borrados: StateFlow<Set<Long>> = _borrados
+    private val fondo = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main
+    )
+
+    /** Borra sin esperar los 30 días. Si falla, el elemento se queda en la papelera. */
+    fun eliminarYa(ctx: Context, ids: Collection<Long>) {
+        enviar(ctx, ids)
+        val app = ctx.applicationContext
+        fondo.launch {
+            try {
+                _borrados.value = _borrados.value + borrarDeTelegram(app, ids)
+            } catch (e: Exception) {
+            }
+        }
+    }
+
     /** Los que ya cumplieron los 30 días. */
     fun vencidos(): Set<Long> {
         val limite = System.currentTimeMillis() - VIDA_MS

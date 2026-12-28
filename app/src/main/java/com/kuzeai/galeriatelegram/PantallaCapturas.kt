@@ -28,7 +28,7 @@ internal fun esCaptura(x: ItemGaleria): Boolean {
         "screen shot" in n || "pantallazo" in n
 }
 
-/** Pantalla Organizar: arriba los duplicados y abajo las capturas de pantalla. */
+/** Pantalla Organizar: una pestaña para los duplicados y otra para las capturas de pantalla. */
 @Composable
 fun PantallaCapturas(
     modifier: Modifier = Modifier,
@@ -51,7 +51,7 @@ fun PantallaCapturas(
     val alcance = rememberCoroutineScope()
     var avance by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var fallos by remember { mutableStateOf(0) }
-    var desplegado by remember { mutableStateOf(false) }
+    var pestana by remember { mutableStateOf(0) }
     var confirmar by remember { mutableStateOf(false) }
     val cambios = Duplicados.cambios.intValue
     val huellas = remember(cambios) { Duplicados.huellas(ctx) }
@@ -70,19 +70,25 @@ fun PantallaCapturas(
         Column(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
             BarraPantalla(
                 titulo = txt(R.string.s_organize),
-                subtitulo = textoCantidad(elementos?.size ?: 0),
+                subtitulo = textoCantidad(if (pestana == 0) copias.size else lista.size),
                 alVolver = alCerrar,
                 scroll = scroll
             )
-            val cabecera: @Composable () -> Unit = {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                SeccionDuplicados(
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                listOf(R.string.s_duplicates, R.string.s_screenshots).forEachIndexed { i, nombre ->
+                    SegmentedButton(
+                        selected = pestana == i,
+                        onClick = { pestana = i },
+                        shape = SegmentedButtonDefaults.itemShape(i, 2)
+                    ) { Text(txt(nombre)) }
+                }
+            }
+            Box(Modifier.fillMaxSize()) {
+                if (pestana == 0) SeccionDuplicados(
                     grupos = grupos,
                     pendientes = pendientes,
                     avance = avance,
                     fallos = fallos,
-                    abierta = desplegado,
-                    alAlternar = { desplegado = !desplegado },
                     alAnalizar = {
                         val porRevisar = pendientes
                         avance = 0 to porRevisar.size
@@ -97,29 +103,8 @@ fun PantallaCapturas(
                     alMover = { confirmar = true },
                     alAbrir = { g, e -> navegables = g; abierto = e }
                 )
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconoSeccion(R.drawable.ic_captura)
-                        Column(Modifier.padding(start = 16.dp)) {
-                            Text(txt(R.string.s_screenshots), style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                textoCantidad(lista.size),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-                }
-            }
-            Box(Modifier.fillMaxSize()) {
-                if (lista.isEmpty()) {
+                else if (lista.isEmpty()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
-                        cabecera()
                         EstadoVacio(
                             R.drawable.ic_captura,
                             txt(R.string.s_no_screenshots),
@@ -136,8 +121,7 @@ fun PantallaCapturas(
                         elementos = elementos,
                         alCargar = alCargar,
                         albumes = albumes,
-                        guardarAlbumes = guardarAlbumes,
-                        cabecera = cabecera
+                        guardarAlbumes = guardarAlbumes
                     ) { navegables = lista; abierto = it }
                 }
             }

@@ -230,6 +230,13 @@ fun Pantalla() {
     // Papelera: lo que está dentro se esconde de todas las pantallas hasta restaurarlo o hasta los 30 días
     remember(ctx) { Papelera.iniciar(ctx) }
     val papelera by Papelera.estado.collectAsState()
+    val eliminados by Papelera.borrados.collectAsState()
+    LaunchedEffect(eliminados) {
+        if (eliminados.isNotEmpty()) {
+            elementos = elementos?.filter { it.id !in eliminados }
+            Papelera.quitar(ctx, eliminados)
+        }
+    }
     var verPapelera by remember { mutableStateOf(false) }
     var verAlmacen by remember { mutableStateOf(false) }
     var ajusteAbierto by rememberSaveable { mutableStateOf<String?>(null) }

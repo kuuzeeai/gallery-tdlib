@@ -107,15 +107,13 @@ internal object Duplicados {
     }
 }
 
-/** Apartado de Duplicados dentro de Organizar: un resumen que se despliega al tocarlo. */
+/** Pestaña de Duplicados dentro de Organizar. */
 @Composable
 internal fun SeccionDuplicados(
     grupos: List<List<ItemGaleria>>,
     pendientes: List<ItemGaleria>,
     avance: Pair<Int, Int>?,
     fallos: Int,
-    abierta: Boolean,
-    alAlternar: () -> Unit,
     alAnalizar: () -> Unit,
     alMover: () -> Unit,
     alAbrir: (List<ItemGaleria>, ItemGaleria) -> Unit
@@ -131,24 +129,17 @@ internal fun SeccionDuplicados(
         else -> txt(R.string.s_dup_none)
     }
 
-    Surface(shape = RoundedCornerShape(28.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(
-                Modifier.fillMaxWidth().clickable { alAlternar() }.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconoSeccion(R.drawable.ic_duplicados)
-                Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                    Text(txt(R.string.s_duplicates), style = MaterialTheme.typography.titleLarge)
-                    Text(resumen, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                }
-                Text(if (abierta) "▴" else "▾", style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant)
-            }
-            if (abierta) {
-                Column(
-                    Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+    if (avance == null && copias.isEmpty() && pendientes.isEmpty() && fallos == 0) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EstadoVacio(R.drawable.ic_duplicados, resumen, "")
+        }
+        return
+    }
+    Column(
+                    Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    Text(resumen, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
                     if (avance != null) {
                         LinearProgressIndicator(progress = { avance.first.toFloat() / avance.second }, modifier = Modifier.fillMaxWidth())
                     } else {
@@ -162,7 +153,7 @@ internal fun SeccionDuplicados(
                     }
                     if (fallos > 0) Text(txt(R.string.s_dup_failed, fallos), color = c.error)
                     if (grupos.isNotEmpty()) {
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(grupos, key = { it.first().id }) { g ->
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("${g.size} × ${Formatter.formatShortFileSize(ctx, g.first().tamano)}", style = MaterialTheme.typography.titleSmall)
@@ -185,8 +176,5 @@ internal fun SeccionDuplicados(
                             }
                         }
                     }
-                }
-            }
-        }
     }
 }

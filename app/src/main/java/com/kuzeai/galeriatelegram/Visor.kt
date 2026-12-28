@@ -1120,24 +1120,20 @@ private fun VisorInterno(
     }
 
     porBorrar?.let { objetivo ->
-        DialogoApp(
-            onDismissRequest = { porBorrar = null },
-            title = { Text(txt(R.string.s_move_to_trash)) },
-            text = {
-                Text(
-                    txt(R.string.s_it_will_no_longer_show_in_th) +
-                        txt(R.string.s_after_30_days_it_is_removed)
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    porBorrar = null
-                    Papelera.enviar(ctx, listOf(objetivo.id))
-                    alBorrado(objetivo)
-                    Toast.makeText(ctx, txt(R.string.s_moved_to_trash), Toast.LENGTH_SHORT).show()
-                }) { Text(txt(R.string.s_move)) }
-            },
-            dismissButton = { TextButton(onClick = { porBorrar = null }) { Text(txt(R.string.s_cancel)) } }
+        DialogoBorrar(
+            titulo = txt(R.string.s_delete_1_item),
+            alCancelar = { porBorrar = null },
+            alConfirmar = { definitivo ->
+                porBorrar = null
+                if (definitivo) Papelera.eliminarYa(ctx, listOf(objetivo.id))
+                else Papelera.enviar(ctx, listOf(objetivo.id))
+                alBorrado(objetivo)
+                Toast.makeText(
+                    ctx,
+                    txt(if (definitivo) R.string.s_deleting else R.string.s_moved_to_trash),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         )
     }
 

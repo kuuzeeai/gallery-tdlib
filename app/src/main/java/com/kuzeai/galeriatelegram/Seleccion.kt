@@ -168,12 +168,14 @@ private fun BarraSeleccion(
         }
     }
 
-    fun eliminar() {
+    fun eliminar(definitivo: Boolean) {
         val ids = elegidos.map { it.id }
-        Papelera.enviar(ctx, ids)
+        if (definitivo) Papelera.eliminarYa(ctx, ids) else Papelera.enviar(ctx, ids)
+        dialogo = 0
         Toast.makeText(
             ctx,
-            if (ids.size == 1) txt(R.string.s_moved_to_trash) else txt(R.string.s_0_moved_to_trash, ids.size),
+            if (definitivo) txt(R.string.s_deleting)
+            else if (ids.size == 1) txt(R.string.s_moved_to_trash) else txt(R.string.s_0_moved_to_trash, ids.size),
             Toast.LENGTH_SHORT
         ).show()
         alSalir()
@@ -299,24 +301,11 @@ private fun BarraSeleccion(
     }
 
     if (dialogo == 2) {
-        DialogoApp(
-            onDismissRequest = { dialogo = 0 },
-            title = {
-                Text(
-                    if (elegidos.size == 1) txt(R.string.s_move_1_item_to_trash)
-                    else txt(R.string.s_move_0_items_to_trash, elegidos.size)
-                )
-            },
-            text = {
-                Text(
-                    txt(R.string.s_they_will_no_longer_show_in) +
-                        txt(R.string.s_after_30_days_they_are_remov)
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { dialogo = 0; eliminar() }) { Text(txt(R.string.s_move)) }
-            },
-            dismissButton = { TextButton(onClick = { dialogo = 0 }) { Text(txt(R.string.s_cancel)) } }
+        DialogoBorrar(
+            titulo = if (elegidos.size == 1) txt(R.string.s_delete_1_item)
+            else txt(R.string.s_delete_0_items, elegidos.size),
+            alCancelar = { dialogo = 0 },
+            alConfirmar = { eliminar(it) }
         )
     }
 
