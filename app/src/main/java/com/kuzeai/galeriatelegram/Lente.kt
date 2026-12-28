@@ -8,12 +8,16 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
+import android.widget.Magnifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalView
 import android.speech.tts.TextToSpeech
 import android.view.ViewGroup
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -167,17 +171,25 @@ private fun SeleccionTexto(
     val escalaYa by rememberUpdatedState(escala)
     val despYa by rememberUpdatedState(desp)
     var arrastrando by remember { mutableStateOf(false) }
-    // Al abrir, acerca la foto para que la letra tocada se pueda marcar con el dedo
-    LaunchedEffect(lectura) {
-        val caja = palabras[lectura.tocada].caja
-        val z = (with(densidad) { 22.dp.toPx() } / (caja.height() * s).coerceAtLeast(1f)).coerceIn(1f, 4f)
-        val q = Offset(caja.exactCenterX(), caja.exactCenterY()) * s + margen - centro
-        val libre = ((foto.width * s * z - tam.width) / 2f).coerceAtLeast(0f)
-        mover(z, Offset((-q.x * z).coerceIn(-libre, libre), tam.height * 0.30f - centro.y - q.y * z))
+    // Como Google Fotos: la foto se queda quieta y Google solo sale al pedirlo
+    var panel by remember(lectura) { mutableStateOf(false) }
+    var antes by remember(lectura) { mutableStateOf(Offset.Zero) }
+    fun abrirPanel() {
+        if (panel) return
+        antes = desp
+        val y = aPantalla(0f, palabras[maxOf(ini, fin)].caja.bottom.toFloat()).y
+        if (y > tam.height * 0.45f) mover(escala, desp + Offset(0f, tam.height * 0.40f - y))
+        panel = true
     }
+    fun cerrarPanel() { panel = false; mover(escalaYa, antes) }
+    // Lupa del sistema para ver la letra que tapa el dedo
+    val vista = LocalView.current
+    val lupa = remember { if (Build.VERSION.SDK_INT >= 28) Magnifier(vista) else null }
+    var origen by remember { mutableStateOf(Offset.Zero) }
+    DisposableEffect(Unit) { onDispose { if (Build.VERSION.SDK_INT >= 28) lupa?.dismiss() } }
 
-    BackHandler(onBack = cerrar)
-    Box(Modifier.fillMaxSize()) {
+    BackHandler { if (panel) cerrarPanel() else cerrar() }
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origen = it.positionInRoot() }) {
         Canvas(
             Modifier.fillMaxSize().pointerInput(lectura, tam) {
                 awaitEachGesture {
@@ -220,11 +232,14 @@ private fun SeleccionTexto(
                                 if (!arrastrando && !enInicio && !enFinal) ini = primera
                                 arrastrando = true
                                 fin = cercana(palabras, enFoto(c.position - subir)).first
+                                val ver = c.position - subir + origen
+                                if (Build.VERSION.SDK_INT >= 28) lupa?.show(ver.x, ver.y)
                             }
                         }
                         ev.changes.forEach { it.consume() }
                     } while (ev.changes.any { it.pressed })
                     arrastrando = false
+                    if (Build.VERSION.SDK_INT >= 28) lupa?.dismiss()
                     if (!dosDedos) {
                         if (!dentro && !movido) cerrar()
                         else if (dentro) {
@@ -279,18 +294,19 @@ private fun SeleccionTexto(
                 TextButton(onClick = {
                     url = "https://translate.google.com/?sl=auto&tl=" + Locale.getDefault().language +
                         "&op=translate&text=" + Uri.encode(elegido())
-                    grandePanel = true
+                    abrirPanel()
                 }) { Text(txt(R.string.s_lens_translate)) }
-                TextButton(onClick = { url = urlGoogle(elegido()); grandePanel = true }) { Text(txt(R.string.s_lens_find)) }
+                TextButton(onClick = { url = urlGoogle(elegido()); abrirPanel() }) { Text(txt(R.string.s_lens_find)) }
                 TextButton(onClick = { ini = 0; fin = palabras.lastIndex; url = urlGoogle(elegido()) }) {
                     Text(txt(R.string.s_lens_all))
                 }
+                TextButton(onClick = { buscarConGoogle(ctx, foto, punto) }) { Text(txt(R.string.s_lens_image)) }
             }
         }
 
         // Panel de abajo con Google
         val alto = with(densidad) { (tam.height * if (grandePanel) 0.82f else 0.42f).toDp() }
-        Surface(
+        if (panel) Surface(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(alto),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         ) {
@@ -305,7 +321,7 @@ private fun SeleccionTexto(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(if (grandePanel) "▼" else "▲")
-                    TextButton(onClick = { buscarConGoogle(ctx, foto, punto) }) { Text(txt(R.string.s_lens_image)) }
+                    TextButton(onClick = { cerrarPanel() }) { Text("✕") }
                 }
                 AndroidView(
                     modifier = Modifier.fillMaxWidth().weight(1f),
