@@ -153,7 +153,7 @@ internal fun SeccionDuplicados(
                     }
                     if (fallos > 0) Text(txt(R.string.s_dup_failed, fallos), color = c.error)
                     if (grupos.isNotEmpty()) {
-                        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(grupos, key = { it.first().id }) { g ->
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("${g.size} × ${Formatter.formatShortFileSize(ctx, g.first().tamano)}", style = MaterialTheme.typography.titleSmall)

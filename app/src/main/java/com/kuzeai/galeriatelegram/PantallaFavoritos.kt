@@ -31,13 +31,27 @@ fun PantallaFavoritos(
         elementos?.filter { it.id in favoritos } ?: emptyList()
     }
 
+    var filtro by remember { mutableStateOf(0) }
+    var presentacion by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val visibles = remember(lista, filtro) {
+        lista.filter { filtro == 0 || (filtro == 2) == it.esVideo }
+    }
+    val fotos = visibles.filter { !it.esVideo }
+
     Column(modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)) {
         BarraPantalla(
             titulo = txt(R.string.s_favorites),
             subtitulo = textoCantidad(lista.size),
             alVolver = alVolver,
             scroll = scroll
-        )
+        ) {
+            if (fotos.size > 1) IconButton(onClick = {
+                navegables = fotos
+                presentacion = true
+                abierto = fotos.first()
+            }) { Icon(pintor(R.drawable.ic_play), contentDescription = null) }
+        }
         Box(Modifier.fillMaxSize()) {
             if (lista.isEmpty()) {
                 EstadoVacio(
@@ -48,21 +62,27 @@ fun PantallaFavoritos(
                 )
             } else {
                 CuadriculaSeleccionable(
-                    lista = lista,
+                    lista = visibles,
                     estado = estado,
-                    conCarrusel = false,
+                    conCarrusel = lista.size >= 3,
+                    listaCarrusel = lista,
+                    cabecera = {
+                        FiltroTipo(Apariencia.estiloFiltro(ctx), filtro, null) { filtro = it }
+                    },
+                    mosaico = true,
                     favoritos = favoritos,
                     elementos = elementos,
                     alCargar = alCargar,
                     albumes = albumes,
                     guardarAlbumes = guardarAlbumes
-                ) { navegables = lista; abierto = it }
+                ) { navegables = if (it in visibles) visibles else lista; abierto = it }
             }
         }
     }
 
     abierto?.let { item ->
         Visor(
+            presentacion = presentacion,
             item = item,
             lista = navegables,
             alBorrado = { borrado ->
@@ -82,6 +102,6 @@ fun PantallaFavoritos(
             alNueva = { n, x ->
                 guardarAlbumes(albumes + (n to ((albumes[n] ?: emptySet()) + x.id)))
             }
-        ) { abierto = null }
+        ) { abierto = null; presentacion = false }
     }
 }

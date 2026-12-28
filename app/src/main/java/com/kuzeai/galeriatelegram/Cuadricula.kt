@@ -120,6 +120,7 @@ internal fun Cuadricula(
     seleccion: Set<Long> = emptySet(),
     alSeleccionar: ((ItemGaleria) -> Unit)? = null,
     alMantenerDia: ((List<ItemGaleria>) -> Unit)? = null,
+    mosaico: Boolean = false, // sin fechas y con una columna menos
     alTocar: (ItemGaleria) -> Unit
 ) {
     val grupos = remember(lista) { agruparPorDia(lista) }
@@ -141,7 +142,9 @@ internal fun Cuadricula(
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = estado,
-            columns = GridCells.Fixed(Apariencia.columnas(LocalContext.current)),
+            columns = GridCells.Fixed(
+                Apariencia.columnas(LocalContext.current).let { if (mosaico) maxOf(2, it - 1) else it }
+            ),
             modifier = Modifier.fillMaxSize().zoomColumnas().then(arrastre),
             contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 4.dp, bottom = 140.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -159,7 +162,7 @@ internal fun Cuadricula(
                 }
             }
             grupos.forEach { g ->
-                stickyHeader(key = "dia-${g.dia.toEpochDay()}") {
+                if (!mosaico) stickyHeader(key = "dia-${g.dia.toEpochDay()}") {
                     Row(
                         Modifier.fillMaxWidth()
                             .padding(start = 10.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
@@ -204,7 +207,7 @@ internal fun Cuadricula(
                 }
             }
         }
-        BarraTiempo(estado = estado, inicios = inicios, etiquetas = etiquetas)
+        if (!mosaico) BarraTiempo(estado = estado, inicios = inicios, etiquetas = etiquetas)
     }
 }
 

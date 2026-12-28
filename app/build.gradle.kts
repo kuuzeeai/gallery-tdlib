@@ -12,8 +12,8 @@ android {
         applicationId = "com.kuzeai.galeriatelegram"
         minSdk = 26
         targetSdk = 36
-        versionCode = 45
-        versionName = "5.0.4"
+        versionCode = 46
+        versionName = "5.0.5"
 
         val apiId = System.getenv("TG_API_ID")?.trim()?.toIntOrNull() ?: 0
         val apiHash = System.getenv("TG_API_HASH")?.trim() ?: ""

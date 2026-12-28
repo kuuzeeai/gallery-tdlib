@@ -33,28 +33,6 @@ internal fun esCaptura(x: ItemGaleria): Boolean {
         "screen shot" in n || "pantallazo" in n
 }
 
-/** La misma burbuja flotante de la galería, con las dos pestañas de Organizar. */
-@Composable
-private fun PestanasOrganizar(elegida: Int, alElegir: (Int) -> Unit, modifier: Modifier = Modifier) {
-    if (Apariencia.seleccionando > 0) return
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        modifier = modifier.navigationBarsPadding().padding(vertical = 12.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(6.84.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.42.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Pestana(R.drawable.ic_duplicados, txt(R.string.s_duplicates), elegida == 0) { alElegir(0) }
-            Pestana(R.drawable.ic_captura, txt(R.string.s_screenshots), elegida == 1) { alElegir(1) }
-        }
-    }
-}
-
 /** Pantalla Organizar: una pestaña para los duplicados y otra para las capturas de pantalla. */
 @Composable
 fun PantallaCapturas(
@@ -101,6 +79,16 @@ fun PantallaCapturas(
                 alVolver = alCerrar,
                 scroll = scroll
             )
+            // Mismo filtro (y estilo elegido en Ajustes) que la galería
+            Box(Modifier.padding(horizontal = 12.dp)) {
+                FiltroTipo(
+                    estilo = Apariencia.estiloFiltro(ctx),
+                    filtro = pestana,
+                    cantidad = null,
+                    nombres = listOf(txt(R.string.s_duplicates), txt(R.string.s_screenshots)),
+                    iconos = listOf(R.drawable.ic_duplicados, R.drawable.ic_captura)
+                ) { pestana = it }
+            }
             AnimatedContent(
                 targetState = pestana,
                 modifier = Modifier.fillMaxSize(),
@@ -155,8 +143,6 @@ fun PantallaCapturas(
             }
             }
         }
-
-        PestanasOrganizar(pestana, { pestana = it }, Modifier.align(Alignment.BottomCenter))
 
         abierto?.let { item ->
             Visor(

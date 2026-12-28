@@ -31,13 +31,13 @@ internal fun BarraPantalla(
     scroll: TopAppBarScrollBehavior,
     acciones: @Composable RowScope.() -> Unit = {}
 ) {
-    TopAppBar(
+    CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent
         ),
         title = {
-            Column(Modifier.padding(start = 8.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitulo.isNotEmpty()) Text(subtitulo, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             }

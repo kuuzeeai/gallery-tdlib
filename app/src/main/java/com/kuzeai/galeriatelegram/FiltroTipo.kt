@@ -47,9 +47,15 @@ private fun nombresFiltro() = listOf(txt(R.string.s_all), txt(R.string.s_photos)
 
 /** Filtro Todo / Fotos / Videos. Estilos: 0 actual, 1 cápsula, 2 texto, 3 expandible. */
 @Composable
-internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (Int) -> Unit) {
+internal fun FiltroTipo(
+    estilo: Int,
+    filtro: Int,
+    cantidad: Int?,
+    nombres: List<String> = nombresFiltro(),
+    iconos: List<Int> = ICONOS_FILTRO,
+    alFiltrar: (Int) -> Unit
+) {
     val c = MaterialTheme.colorScheme
-    val nombres = nombresFiltro()
     val margen = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 8.dp)
     when (estilo) {
         0 -> Row(margen.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -58,7 +64,7 @@ internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (In
             }
         }
         1 -> BoxWithConstraints(margen.clip(CircleShape).background(c.surfaceContainerHigh).padding(5.dp).height(44.dp)) {
-            val ancho = maxWidth / 3
+            val ancho = maxWidth / nombres.size
             val x by animateDpAsState(ancho * filtro, spring(0.75f, 400f), label = "pastilla")
             Box(Modifier.offset(x = x).width(ancho).fillMaxHeight().background(c.primary, CircleShape))
             Row {
@@ -69,7 +75,7 @@ internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (In
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(pintor(ICONOS_FILTRO[i]), null, Modifier.size(18.dp), tint = color)
+                        Icon(pintor(iconos[i]), null, Modifier.size(18.dp), tint = color)
                         Spacer(Modifier.width(6.dp))
                         Text(t, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
                     }
@@ -102,7 +108,7 @@ internal fun FiltroTipo(estilo: Int, filtro: Int, cantidad: Int?, alFiltrar: (In
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(pintor(ICONOS_FILTRO[i]), if (activo) null else t, Modifier.size(20.dp), tint = color)
+                    Icon(pintor(iconos[i]), if (activo) null else t, Modifier.size(20.dp), tint = color)
                     AnimatedVisibility(
                         activo,
                         enter = expandHorizontally(spring(0.7f, 250f), Alignment.Start) + fadeIn(spring(stiffness = 250f)),

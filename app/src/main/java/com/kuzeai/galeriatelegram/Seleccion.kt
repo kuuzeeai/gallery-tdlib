@@ -71,6 +71,7 @@ internal fun CuadriculaSeleccionable(
     margenCabecera: androidx.compose.ui.unit.Dp = 12.dp,
     alSacar: ((List<ItemGaleria>) -> Unit)? = null,
     alPortada: ((ItemGaleria) -> Unit)? = null,
+    mosaico: Boolean = false,
     alTocar: (ItemGaleria) -> Unit
 ) {
     var marcados by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -94,6 +95,7 @@ internal fun CuadriculaSeleccionable(
                 val delDia = dia.map { it.id }.toSet()
                 marcados = if (marcados.containsAll(delDia)) marcados - delDia else marcados + delDia
             },
+            mosaico = mosaico,
             alTocar = alTocar
         )
         if (ids.isNotEmpty()) {

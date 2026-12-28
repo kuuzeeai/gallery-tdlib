@@ -159,7 +159,7 @@ private fun CabeceraGaleria(
     cantidad: Int?,
     alFiltrar: (Int) -> Unit
 ) {
-    FiltroTipo(Apariencia.estiloFiltro(LocalContext.current), filtro, cantidad, alFiltrar)
+    FiltroTipo(Apariencia.estiloFiltro(LocalContext.current), filtro, cantidad, alFiltrar = alFiltrar)
 }
 
 @Composable

@@ -435,6 +435,7 @@ internal fun Visor(
     alAlternar: (String, ItemGaleria) -> Unit,
     alNueva: (String, ItemGaleria) -> Unit,
     soloVer: Boolean = false,
+    presentacion: Boolean = false,
     cerrar: () -> Unit
 ) {
     val ctxVisor = LocalContext.current
@@ -448,7 +449,7 @@ internal fun Visor(
         } else lista
     }
     VisorInterno(
-        item, navegables, reels, alBorrado, favoritos, alFavorito, carpetas, alAlternar, alNueva, cerrar, soloVer
+        item, navegables, reels, alBorrado, favoritos, alFavorito, carpetas, alAlternar, alNueva, cerrar, soloVer, presentacion
     )
 }
 
@@ -464,7 +465,8 @@ private fun VisorInterno(
     alAlternar: (String, ItemGaleria) -> Unit,
     alNueva: (String, ItemGaleria) -> Unit,
     cerrar: () -> Unit,
-    soloVer: Boolean
+    soloVer: Boolean,
+    presentacion: Boolean
 ) {
     val ctx = LocalContext.current
     val horizontal = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -473,6 +475,13 @@ private fun VisorInterno(
     val inicial = remember { lista.indexOfFirst { it.id == item.id }.coerceAtLeast(0) }
     val pager = rememberPagerState(initialPage = inicial) { lista.size }
     val actual = lista.getOrNull(pager.settledPage) ?: item
+    // Presentación: pasa sola a la siguiente cada pocos segundos
+    if (presentacion) LaunchedEffect(lista.size) {
+        while (lista.size > 1) {
+            kotlinx.coroutines.delay(3500)
+            if (!pager.isScrollInProgress) pager.animateScrollToPage((pager.currentPage + 1) % lista.size)
+        }
+    }
     var zoomActivo by remember { mutableStateOf(false) }
     var controles by remember { mutableStateOf(true) }
     var verInfo by remember { mutableStateOf(false) }
