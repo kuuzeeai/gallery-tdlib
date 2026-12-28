@@ -581,4 +581,8 @@
     <string name="s_lens_copied">"Copiado"</string>
     <string name="s_lens_open_link">"Abrir enlace"</string>
     <string name="s_lens_search">"Buscar con Google"</string>
+    <string name="s_lens_listen">"Escuchar"</string>
+    <string name="s_lens_translate">"Traducir"</string>
+    <string name="s_lens_find">"Buscar"</string>
+    <string name="s_lens_image">"Buscar imagen"</string>
 </resources>

@@ -143,7 +143,8 @@ private fun PaginaVisor(
     gestos: GestosVideo,
     bucle: Boolean,
     alAcelerar: (Boolean) -> Unit,
-    alFavoritoDoble: () -> Unit
+    alFavoritoDoble: () -> Unit,
+    alLente: (Boolean) -> Unit
 ) {
     val favoritoActual by rememberUpdatedState(alFavoritoDoble)
     val tapadoActual by rememberUpdatedState(tapado)
@@ -391,7 +392,20 @@ private fun PaginaVisor(
         val fotoLente = grande
         val puntoLente = lente
         if (activa && fotoLente != null && puntoLente != null) {
-            Lente(fotoLente, puntoLente, escala, desp, tam) { lente = null }
+            Lente(fotoLente, puntoLente, escala, desp, tam, { abierta ->
+                // La foto sube y se encoge para dejar sitio al panel de Google
+                if (abierta) {
+                    val alto = fotoLente.height * minOf(
+                        tam.width / fotoLente.width.toFloat(), tam.height / fotoLente.height.toFloat()
+                    )
+                    escala = minOf(1f, tam.height * 0.46f / alto)
+                    desp = Offset(0f, -tam.height * 0.17f)
+                } else {
+                    escala = 1f
+                    desp = Offset.Zero
+                }
+                alLente(abierta)
+            }) { lente = null }
         }
 
         if (fallo) {
@@ -503,6 +517,7 @@ private fun VisorInterno(
     }
     var zoomActivo by remember { mutableStateOf(false) }
     var controles by remember { mutableStateOf(true) }
+    var lenteAbierta by remember { mutableStateOf(false) }
     var verInfo by remember { mutableStateOf(false) }
     var verTv by remember { mutableStateOf(false) }
     var editando by remember { mutableStateOf<ItemGaleria?>(null) }
@@ -782,6 +797,7 @@ private fun VisorInterno(
                         activa = p == pager.settledPage,
                         tapado = editando != null,
                         alToque = { controles = !controles },
+                        alLente = { lenteAbierta = it },
                         alZoom = { zoomActivo = it },
                         fijarVideo = { video = it },
                         fijarMotor = { motor = it },
@@ -832,7 +848,7 @@ private fun VisorInterno(
                     state = pager,
                     modifier = Modifier.fillMaxSize(),
                     beyondViewportPageCount = 1,
-                    userScrollEnabled = !zoomActivo,
+                    userScrollEnabled = !zoomActivo && !lenteAbierta,
                     key = { lista.getOrNull(it)?.id ?: it }
                 ) { p -> pagina(p) }
             } else {
@@ -840,7 +856,7 @@ private fun VisorInterno(
                     state = pager,
                     modifier = Modifier.fillMaxSize(),
                     beyondViewportPageCount = 1,
-                    userScrollEnabled = !zoomActivo,
+                    userScrollEnabled = !zoomActivo && !lenteAbierta,
                     key = { lista.getOrNull(it)?.id ?: it }
                 ) { p -> pagina(p) }
             }
@@ -876,7 +892,7 @@ private fun VisorInterno(
 
             // Arriba: atrás a la izquierda, rotación y menú a la derecha
             AnimatedVisibility(
-                visible = controles && !horizontal,
+                visible = controles && !horizontal && !lenteAbierta,
                 modifier = Modifier.align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { -it },
                 exit = fadeOut() + slideOutVertically { -it }
@@ -952,7 +968,7 @@ private fun VisorInterno(
 
             // Abajo: reproductor (solo video) y barra de acciones
             AnimatedVisibility(
-                visible = controles,
+                visible = controles && !lenteAbierta,
                 modifier = Modifier.align(Alignment.BottomCenter),
                 enter = fadeIn() + slideInVertically { it },
                 exit = fadeOut() + slideOutVertically { it }

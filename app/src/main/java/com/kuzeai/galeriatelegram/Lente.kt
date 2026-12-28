@@ -8,6 +8,22 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.speech.tts.TextToSpeech
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.viewinterop.AndroidView
+import java.util.Locale
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -117,16 +133,25 @@ private fun unir(palabras: List<Palabra>): String = buildString {
     }
 }
 
-/** Palabras marcadas sobre la foto: se arrastra para elegir más; tocar fuera cierra. */
+/** Como Google Lens: palabras sobre la foto con marcadores, menú flotante y Google abajo. */
 @Composable
 private fun SeleccionTexto(
     foto: Bitmap, lectura: Lectura, punto: Offset,
-    escala: Float, desp: Offset, tam: IntSize, cerrar: () -> Unit
+    escala: Float, desp: Offset, tam: IntSize, modo: (Boolean) -> Unit, cerrar: () -> Unit
 ) {
     val ctx = LocalContext.current
+    val densidad = LocalDensity.current
     val palabras = lectura.palabras
     var ini by remember(lectura) { mutableIntStateOf(lectura.tocada) }
     var fin by remember(lectura) { mutableIntStateOf(lectura.tocada) }
+    fun elegido() = unir(palabras.subList(minOf(ini, fin), maxOf(ini, fin) + 1))
+    var url by remember(lectura) { mutableStateOf(urlGoogle(elegido())) }
+    var grandePanel by remember(lectura) { mutableStateOf(false) }
+    var voz by remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(Unit) {
+        modo(true)
+        onDispose { voz?.shutdown(); modo(false) }
+    }
     val s = minOf(tam.width / foto.width.toFloat(), tam.height / foto.height.toFloat())
     val margen = Offset((tam.width - foto.width * s) / 2f, (tam.height - foto.height * s) / 2f)
     val centro = Offset(tam.width / 2f, tam.height / 2f)
@@ -140,19 +165,30 @@ private fun SeleccionTexto(
                 awaitEachGesture {
                     val abajo = awaitFirstDown()
                     abajo.consume()
+                    val a = palabras[minOf(ini, fin)].caja
+                    val b = palabras[maxOf(ini, fin)].caja
+                    val radio = 28.dp.toPx()
+                    val enInicio = (abajo.position - aPantalla(a.left.toFloat(), a.bottom.toFloat())).getDistance() <= radio
+                    val enFinal = (abajo.position - aPantalla(b.right.toFloat(), b.bottom.toFloat())).getDistance() <= radio
+                    // Con un marcador el dedo va debajo del texto: se apunta un poco más arriba
+                    val subir = if (enInicio || enFinal) Offset(0f, 20.dp.toPx()) else Offset.Zero
                     val (primera, lejos) = cercana(palabras, aFoto(abajo.position))
-                    val dentro = lejos * s * escala <= 24.dp.toPx()
-                    if (dentro) { ini = primera; fin = primera }
+                    val dentro = enInicio || enFinal || lejos * s * escala <= 24.dp.toPx()
+                    if (enFinal) {
+                        val x = minOf(ini, fin); val y = maxOf(ini, fin); ini = x; fin = y
+                    } else if (enInicio) {
+                        val x = minOf(ini, fin); val y = maxOf(ini, fin); ini = y; fin = x
+                    } else if (dentro) { ini = primera; fin = primera }
                     var movido = false
                     do {
                         val ev = awaitPointerEvent()
                         ev.changes.forEach { c ->
                             if ((c.position - abajo.position).getDistance() > viewConfiguration.touchSlop) movido = true
-                            if (dentro && movido && c.id == abajo.id) fin = cercana(palabras, aFoto(c.position)).first
+                            if (dentro && movido && c.id == abajo.id) fin = cercana(palabras, aFoto(c.position - subir)).first
                             c.consume()
                         }
                     } while (ev.changes.any { it.pressed })
-                    if (!dentro && !movido) cerrar()
+                    if (!dentro && !movido) cerrar() else if (dentro) url = urlGoogle(elegido())
                 }
             }
         ) {
@@ -165,23 +201,83 @@ private fun SeleccionTexto(
                     a, Size(b.x - a.x, b.y - a.y)
                 )
             }
+            val pa = palabras[minOf(ini, fin)].caja
+            val pb = palabras[maxOf(ini, fin)].caja
+            val r = 10.dp.toPx()
+            drawCircle(Color(0xFF4C8DF6), r, aPantalla(pa.left.toFloat(), pa.bottom.toFloat()) + Offset(-r / 2, r))
+            drawCircle(Color(0xFF4C8DF6), r, aPantalla(pb.right.toFloat(), pb.bottom.toFloat()) + Offset(r / 2, r))
+        }
+        TextButton(onClick = cerrar, modifier = Modifier.statusBarsPadding()) { Text("✕", color = Color.White) }
+
+        // Menú flotante: encima de lo elegido, o debajo si no cabe
+        val arriba = aPantalla(0f, palabras[minOf(ini, fin)].caja.top.toFloat()).y
+        val abajo = aPantalla(0f, palabras[maxOf(ini, fin)].caja.bottom.toFloat()).y
+        val y = with(densidad) {
+            if (arriba - 60.dp.toPx() > 70.dp.toPx()) arriba - 60.dp.toPx() else abajo + 28.dp.toPx()
         }
         Surface(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 140.dp),
-            shape = MaterialTheme.shapes.extraLarge
+            Modifier.align(Alignment.TopCenter).offset { IntOffset(0, y.toInt()) }.padding(horizontal = 8.dp),
+            shape = MaterialTheme.shapes.extraLarge, shadowElevation = 6.dp
         ) {
-            Row(Modifier.padding(horizontal = 8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
+                TextButton(onClick = { copiar(ctx, elegido()) }) { Text(txt(R.string.s_lens_copy)) }
                 TextButton(onClick = {
-                    copiar(ctx, unir(palabras.subList(minOf(ini, fin), maxOf(ini, fin) + 1)))
-                    cerrar()
-                }) { Text(txt(R.string.s_lens_copy)) }
-                TextButton(onClick = { ini = 0; fin = palabras.lastIndex }) { Text(txt(R.string.s_lens_all)) }
-                TextButton(onClick = { buscarConGoogle(ctx, foto, punto) }) { Text(txt(R.string.s_lens_search_short)) }
-                TextButton(onClick = cerrar) { Text("✕") }
+                    val decir = elegido()
+                    val lista = voz
+                    if (lista != null) lista.speak(decir, TextToSpeech.QUEUE_FLUSH, null, "lente")
+                    else {
+                        var nueva: TextToSpeech? = null
+                        nueva = TextToSpeech(ctx.applicationContext) { estado ->
+                            if (estado == TextToSpeech.SUCCESS) nueva?.speak(decir, TextToSpeech.QUEUE_FLUSH, null, "lente")
+                        }
+                        voz = nueva
+                    }
+                }) { Text(txt(R.string.s_lens_listen)) }
+                TextButton(onClick = {
+                    url = "https://translate.google.com/?sl=auto&tl=" + Locale.getDefault().language +
+                        "&op=translate&text=" + Uri.encode(elegido())
+                    grandePanel = true
+                }) { Text(txt(R.string.s_lens_translate)) }
+                TextButton(onClick = { url = urlGoogle(elegido()); grandePanel = true }) { Text(txt(R.string.s_lens_find)) }
+                TextButton(onClick = { ini = 0; fin = palabras.lastIndex; url = urlGoogle(elegido()) }) {
+                    Text(txt(R.string.s_lens_all))
+                }
+            }
+        }
+
+        // Panel de abajo con Google
+        val alto = with(densidad) { (tam.height * if (grandePanel) 0.82f else 0.42f).toDp() }
+        Surface(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(alto),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        ) {
+            Column(Modifier.navigationBarsPadding()) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { grandePanel = !grandePanel }.padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(if (grandePanel) "▼" else "▲")
+                    TextButton(onClick = { buscarConGoogle(ctx, foto, punto) }) { Text(txt(R.string.s_lens_image)) }
+                }
+                AndroidView(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    factory = { x ->
+                        WebView(x).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            webViewClient = WebViewClient()
+                        }
+                    },
+                    update = { if (it.tag != url) { it.tag = url; it.loadUrl(url) } },
+                    onRelease = { it.destroy() }
+                )
             }
         }
     }
 }
+
+private fun urlGoogle(texto: String) = "https://www.google.com/search?q=" + Uri.encode(texto.take(400))
 
 private fun copiar(ctx: Context, texto: String) {
     ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", texto))
@@ -215,7 +311,10 @@ private fun buscarConGoogle(ctx: Context, foto: Bitmap, punto: Offset) {
 }
 
 @Composable
-internal fun Lente(foto: Bitmap, punto: Offset, escala: Float, desp: Offset, tam: IntSize, cerrar: () -> Unit) {
+internal fun Lente(
+    foto: Bitmap, punto: Offset, escala: Float, desp: Offset, tam: IntSize,
+    modo: (Boolean) -> Unit, cerrar: () -> Unit
+) {
     val ctx = LocalContext.current
     val lectura by produceState<Lectura?>(null, foto, punto) {
         value = try { leer(foto, punto) } catch (e: Exception) { Lectura(null, emptyList(), -1) }
@@ -228,7 +327,7 @@ internal fun Lente(foto: Bitmap, punto: Offset, escala: Float, desp: Offset, tam
         return
     }
     if (leido.qr == null && leido.tocada >= 0) {
-        SeleccionTexto(foto, leido, punto, escala, desp, tam, cerrar)
+        SeleccionTexto(foto, leido, punto, escala, desp, tam, modo, cerrar)
         return
     }
     ModalBottomSheet(onDismissRequest = cerrar) {
