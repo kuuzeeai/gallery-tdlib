@@ -573,6 +573,7 @@ internal fun SelectorPrivada(
     titulo: String = txt(R.string.s_move_to_private),
     subtitulo: String = txt(R.string.s_tap_the_photos_and_videos_yo2),
     boton: String = txt(R.string.s_move),
+    unico: Boolean = false, // al tocar una foto se elige y se cierra
     alAgregar: (Set<Long>) -> Unit,
     alCerrar: () -> Unit
 ) {
@@ -583,7 +584,8 @@ internal fun SelectorPrivada(
     var marcados by remember { mutableStateOf<Set<Long>>(emptySet()) }
     BackHandler { alCerrar() }
     val alternar = { x: ItemGaleria ->
-        marcados = if (x.id in marcados) marcados - x.id else marcados + x.id
+        if (unico) alAgregar(setOf(x.id))
+        else marcados = if (x.id in marcados) marcados - x.id else marcados + x.id
     }
 
     Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {

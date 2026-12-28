@@ -124,6 +124,7 @@ object Subidor {
                         if (fallo == null) {
                             ok++
                             registrarHuella(app, copia.path)
+                            Documentos.alSubir(app, copia.path, copia.name)
                         } else {
                             errores++
                             ultimoError = fallo
@@ -216,6 +217,7 @@ object Subidor {
                 seguidos = 0
                 marcar(ctx, a.id, h)
                 if (h != null) huellas.add(h)
+                Documentos.alSubir(ctx, a.ruta, a.nombre)
             } else {
                 errores++
                 seguidos++

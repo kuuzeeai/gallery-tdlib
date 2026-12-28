@@ -83,8 +83,12 @@ fun Albumes(
             alAlmacen = alAlmacen,
             alAjustes = alAjustes,
             alAbrir = { albumAbierto = it },
-            alCrear = { n ->
-                if (n.isNotBlank() && n !in albumes) guardarAlbumes(albumes + (n to emptySet<Long>()))
+            alCrear = { n, portada ->
+                if (n.isNotBlank() && n !in albumes) {
+                    // La portada elegida entra al álbum como su primera foto
+                    guardarAlbumes(albumes + (n to setOfNotNull(portada)))
+                    if (portada != null) alPortada(n, portada)
+                }
             }
         )
         Crece(actual != null) {
@@ -129,7 +133,7 @@ private fun ListaAlbumes(
     elementos: List<ItemGaleria>?,
     albumes: Map<String, Set<Long>>,
     alAbrir: (String) -> Unit,
-    alCrear: (String) -> Unit,
+    alCrear: (String, Long?) -> Unit,
     portadas: Map<String, Long> = emptyMap(),
     ordenBurbujas: List<String> = OrdenBurbujas.porDefecto,
     alOrdenarBurbujas: (List<String>) -> Unit = {},
@@ -141,6 +145,8 @@ private fun ListaAlbumes(
     alAjustes: () -> Unit = {}
 ) {
     var creando by remember { mutableStateOf(false) }
+    var portadaNueva by remember { mutableStateOf<Long?>(null) }
+    var eligiendo by remember { mutableStateOf(false) }
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
     val ctx = LocalContext.current
@@ -155,7 +161,7 @@ private fun ListaAlbumes(
     var editando by remember { mutableStateOf(false) }
     BackHandler(enabled = activa && editando) { editando = false }
     val datos = mutableMapOf(
-        "crear" to DatosCajon(R.drawable.ic_agregar, txt(R.string.s_create_album), { nombre = ""; creando = true }),
+        "crear" to DatosCajon(R.drawable.ic_agregar, txt(R.string.s_create_album), { nombre = ""; portadaNueva = null; creando = true }),
         "favoritos" to DatosCajon(R.drawable.ic_corazon_lleno, txt(R.string.s_favorites), alFavoritos),
         "organizar" to DatosCajon(
             R.drawable.ic_duplicados,
@@ -193,21 +199,49 @@ private fun ListaAlbumes(
             onDismissRequest = { creando = false },
             title = { Text(txt(R.string.s_create_album)) },
             text = {
-                OutlinedTextField(
-                    value = nombre,
-                    onValueChange = { nombre = it },
-                    singleLine = true,
-                    label = { Text(txt(R.string.s_album_name)) }
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    val foto = elementos?.firstOrNull { it.id == portadaNueva }
+                    Box(
+                        Modifier.size(112.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                            .clickable { eligiendo = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (foto != null) Miniatura(foto, 320, true, Modifier.fillMaxSize().clip(CircleShape))
+                        else Icon(pintor(R.drawable.ic_foto), contentDescription = null, Modifier.size(36.dp))
+                    }
+                    OutlinedTextField(
+                        value = nombre,
+                        onValueChange = { nombre = it },
+                        singleLine = true,
+                        label = { Text(txt(R.string.s_album_name)) }
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
                     enabled = nombre.isNotBlank(),
-                    onClick = { alCrear(nombre.trim()); creando = false }
+                    onClick = { alCrear(nombre.trim(), portadaNueva); creando = false }
                 ) { Text(txt(R.string.s_create)) }
             },
             dismissButton = { TextButton(onClick = { creando = false }) { Text(txt(R.string.s_cancel)) } }
         )
+    }
+    if (creando && eligiendo) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { eligiendo = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            SelectorPrivada(
+                elementos = elementos?.filter { !it.esVideo },
+                privados = emptySet(),
+                favoritos = emptySet(),
+                titulo = txt(R.string.s_album_cover_pick),
+                subtitulo = txt(R.string.s_album_cover_pick_detail),
+                unico = true,
+                alAgregar = { portadaNueva = it.first(); eligiendo = false },
+                alCerrar = { eligiendo = false }
+            )
+        }
     }
 }
 

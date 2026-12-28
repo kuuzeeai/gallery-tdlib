@@ -208,7 +208,9 @@
     <string name="s_docs_tab">"Documentos"</string>
     <string name="s_docs_reading">"Revisando… faltan %1$d"</string>
     <string name="s_docs_empty">"No hay documentos"</string>
-    <string name="s_docs_empty_detail">"Aquí salen recibos, papeles y escaneos que se reconozcan en tus fotos."</string>
+    <string name="s_docs_empty_detail">"Aquí salen recibos, papeles y escaneos que se reconozcan en tus fotos. Las antiguas terminan de revisarse con WiFi."</string>
+    <string name="s_album_cover_pick">"Portada"</string>
+    <string name="s_album_cover_pick_detail">"Toca una foto"</string>
     <string name="s_docs_pdf_working">"Creando PDF…"</string>
     <string name="s_docs_pdf_ok">"PDF guardado en Descargas/TeleGalería"</string>
     <string name="s_docs_pdf_fail">"No se pudo crear el PDF"</string>
