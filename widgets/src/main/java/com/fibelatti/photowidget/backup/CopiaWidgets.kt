@@ -31,6 +31,10 @@ object CopiaWidgets {
 
     suspend fun hayWidgets(ctx: Context): Boolean = piezas(ctx).almacen().getKnownWidgetIds().first().isNotEmpty()
 
+    /** Cuenta también los borradores de «Mis widgets», como los recién restaurados. */
+    suspend fun quedaAlguno(ctx: Context): Boolean =
+        hayWidgets(ctx) || piezas(ctx).almacen().getDraftWidgetIds().first().isNotEmpty()
+
     /** El zip con los widgets, o null si no hay ninguno que copiar. */
     suspend fun crear(ctx: Context): File? = piezas(ctx).crear().invoke()
 

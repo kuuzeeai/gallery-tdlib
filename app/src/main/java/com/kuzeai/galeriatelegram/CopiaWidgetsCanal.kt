@@ -91,6 +91,12 @@ object CopiaWidgetsCanal {
             prefs.edit().putBoolean("widgets_restaurados", true).apply()
         }
 
+        // Se borraron todos los widgets que ya tenían copia: se quita también del canal
+        if (prefs.getString("widgets_huella", null) != null && !CopiaWidgets.quedaAlguno(ctx)) {
+            if (borrarTodas(c, canal)) prefs.edit().remove("widgets_huella").apply()
+            return
+        }
+
         val zip = CopiaWidgets.crear(ctx) ?: return
         val carpeta = File(ctx.cacheDir, "datos").also { it.mkdirs() }
         val archivo = File(carpeta, NOMBRE)
@@ -124,6 +130,17 @@ object CopiaWidgetsCanal {
             archivo.delete()
             zip.delete()
         }
+    }
+
+    /** Quita del canal todas las copias de widgets; false si algo falló, para reintentar. */
+    private suspend fun borrarTodas(c: TdlClient, canal: Long): Boolean {
+        repeat(20) {
+            val ids = (copias(c, canal) ?: return false).map { it.first }
+            if (ids.isEmpty()) return true
+            val r = c.deleteMessages(chatId = canal, messageIds = ids.toLongArray(), revoke = true)
+            if (r !is TdlResult.Success) return false
+        }
+        return false
     }
 
     /** Deja solo la copia más reciente. */
