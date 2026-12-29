@@ -261,6 +261,13 @@ class PhotoWidgetConfigureActivity : AppCompatActivity() {
         finish()
     }
 
+    // La ventana muestra el fondo de pantalla: la animación del sistema la dejaba encima de Widgets
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+    }
+
     private fun requestPin(transparent: Boolean) {
         if (lifecycle.currentState != Lifecycle.State.RESUMED) {
             return

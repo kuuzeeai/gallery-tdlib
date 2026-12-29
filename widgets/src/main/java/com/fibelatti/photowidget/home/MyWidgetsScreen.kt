@@ -406,6 +406,14 @@ private fun EmptyGridPlaceholder(
     onCreateWidgetClick: (PhotoWidgetSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Los widgets tardan un instante en cargar: el aviso de "no hay" no debe asomarse antes
+    var listo by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(900)
+        listo = true
+    }
+    if (!listo) return
+
     Column(
         modifier = modifier
             .fillMaxSize()

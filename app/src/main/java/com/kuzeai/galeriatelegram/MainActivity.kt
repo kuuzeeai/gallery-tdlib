@@ -201,6 +201,13 @@ fun Pantalla() {
         }
     }
     var busqueda by rememberSaveable { mutableStateOf(false) }
+    // Pestaña desde la que se abrió el buscador, para volver a ella con "atrás"
+    var origenBusqueda by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler(enabled = busqueda && pestana == 0) {
+        busqueda = false
+        pestana = origenBusqueda
+        origenBusqueda = 0
+    }
     var elementos by remember { mutableStateOf<List<ItemGaleria>?>(null) }
     val cuadricula = rememberLazyGridState()
     var favoritos by remember { mutableStateOf(Favoritos.leer(ctx)) }
@@ -446,9 +453,9 @@ fun Pantalla() {
                     seleccion = pestana,
                     mostrarBusqueda = true,
                     busquedaActiva = busqueda,
-                    alElegir = { busqueda = false; pestana = it },
+                    alElegir = { busqueda = false; origenBusqueda = 0; pestana = it },
                     // Desde Álbumes lleva a la galería con el buscador abierto
-                    alBuscar = { if (pestana == 0) busqueda = !busqueda else { pestana = 0; busqueda = true } },
+                    alBuscar = { if (pestana == 0) { busqueda = !busqueda; origenBusqueda = 0 } else { origenBusqueda = pestana; pestana = 0; busqueda = true } },
                     modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f)
                 )
                 if (!verAjustes && pestana == 0) {
