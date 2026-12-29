@@ -2,7 +2,7 @@
 
 package com.kuzeai.galeriatelegram
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -10,10 +10,10 @@ import androidx.compose.ui.platform.LocalContext
 /** Cabecera de widgets: igual que Favoritos y Organizar. */
 @Composable
 internal fun CabeceraWidgets() {
-    val actividad = LocalContext.current as? Activity
+    val actividad = LocalContext.current as? ComponentActivity
     BarraPantalla(
         titulo = txt(R.string.s_widgets),
-        alVolver = { actividad?.finish() },
+        alVolver = { actividad?.onBackPressedDispatcher?.onBackPressed() },
         scroll = TopAppBarDefaults.pinnedScrollBehavior(),
     )
 }

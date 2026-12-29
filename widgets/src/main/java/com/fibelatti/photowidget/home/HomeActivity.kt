@@ -1,5 +1,10 @@
 package com.fibelatti.photowidget.home
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -49,7 +54,20 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            AppTheme {
+            var visible by remember { mutableStateOf(false) }
+            var cerrando by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(cerrando) {
+                visible = !cerrando
+                if (cerrando) {
+                    delay(250)
+                    finish()
+                }
+            }
+            // Antes del contenido: lo de dentro (hojas, etc.) atiende "atrás" primero
+            BackHandler(enabled = !cerrando) { cerrando = true }
+
+            val marco = EstiloAnfitrion.marco ?: { _, contenido -> contenido() }
+            marco(visible) { AppTheme {
                 HomeScreen(
                     homeViewModel = homeViewModel,
                     preparedIntent = preparedIntent,
@@ -57,7 +75,7 @@ class HomeActivity : AppCompatActivity() {
                     onCreateNewWidgetClick = ::createNewWidget,
                     onCreateTransparentWidgetClick = ::createTransparentWidget,
                 )
-            }
+            } }
         }
 
         checkIntent()
@@ -66,6 +84,12 @@ class HomeActivity : AppCompatActivity() {
             .filterNotNull()
             .onEach(::showCrashReportDialog)
             .launchIn(lifecycleScope)
+    }
+
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 
     override fun onResume() {

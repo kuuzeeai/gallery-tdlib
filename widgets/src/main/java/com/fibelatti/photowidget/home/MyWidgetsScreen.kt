@@ -359,7 +359,7 @@ private fun MyWidgetsSourceFilter(
     onSourceSelect: (PhotoWidgetSource?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val options: List<PhotoWidgetSource?> = listOf(null) + PhotoWidgetSource.entries
+    val options: List<PhotoWidgetSource?> = listOf(null) + (PhotoWidgetSource.entries - PhotoWidgetSource.DIRECTORY)
 
     Row(
         modifier = modifier

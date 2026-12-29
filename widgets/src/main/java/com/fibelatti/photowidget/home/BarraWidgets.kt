@@ -23,6 +23,9 @@ object SelectorFotosAnfitrion {
 object EstiloAnfitrion {
     var cabecera: (@Composable () -> Unit)? = null
     var fondo: (@Composable () -> Modifier)? = null
+
+    /** Entrada y salida iguales a las pantallas de Gallery. */
+    var marco: (@Composable (visible: Boolean, contenido: @Composable () -> Unit) -> Unit)? = null
 }
 
 /** Cabecera de widgets. */

@@ -25,6 +25,7 @@ class App : Application(), androidx.work.Configuration.Provider {
         com.fibelatti.photowidget.home.SelectorFotosAnfitrion.pantalla = SelectorWidgetsActivity::class.java
         com.fibelatti.ui.theme.TemaExterno.esquema = { coloresWidgets() }
         com.fibelatti.photowidget.home.EstiloAnfitrion.cabecera = { CabeceraWidgets() }
+        com.fibelatti.photowidget.home.EstiloAnfitrion.marco = { visible, contenido -> Crece(visible) { contenido() } }
         com.fibelatti.photowidget.home.EstiloAnfitrion.fondo = { androidx.compose.ui.Modifier.fondoVivo() }
         com.fibelatti.photowidget.home.SelectorAnfitrion.contenido = { nombres, elegido, alElegir ->
             FiltroTipo(

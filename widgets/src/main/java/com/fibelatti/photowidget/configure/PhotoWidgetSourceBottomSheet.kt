@@ -112,7 +112,8 @@ private fun SourcePickerContent(
         val localResource = LocalResources.current
 
         RadioGroup(
-            items = PhotoWidgetSource.entries,
+            // Carpeta ya no se ofrece; solo sigue visible en un widget que ya la usaba
+            items = PhotoWidgetSource.entries.filter { it != PhotoWidgetSource.DIRECTORY || it == currentSource },
             itemSelected = { source -> source == selection },
             onItemClick = { source -> selection = source },
             itemTitle = { source -> localResource.getString(source.label) },
