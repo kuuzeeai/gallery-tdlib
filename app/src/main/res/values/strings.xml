@@ -362,13 +362,7 @@
     <string name="s_filter_expand">"Expanding"</string>
     <string name="s_new_welcome">"Welcome to 5.2.0"</string>
     <string name="s_w_widgets">"Widgets are here"</string>
-    <string name="s_w_widgets_text">"Put your photos on your home screen. Find them in Albums → Widgets."</string>
-    <string name="s_w_create">"Make your own"</string>
-    <string name="s_w_create_text">"Tap a shape, pick your photos and add it to your home screen. With several photos, they rotate on their own."</string>
-    <string name="s_w_board">"Everything in its bubble"</string>
-    <string name="s_w_board_text">"Albums holds Favorites, Organize, Private, Trash, Storage and Settings. Hold a bubble to move or resize it."</string>
-    <string name="s_w_swipe">"Swipe to filter"</string>
-    <string name="s_w_swipe_text">"In Widgets, swipe between All, Photos and GIF. Your widgets are also backed up to your channel."</string>
+    <string name="s_w_widgets_text">"Put your photos on your home screen: Albums → Widgets, tap a shape, pick your photos and add it."</string>
     <string name="s_w_credit">"With credit"</string>
     <string name="s_w_credit_text">"Widgets are based on Material Photo Widget, created by Filipe Belatti (Apache-2.0 license). Thank you! The link is in About."</string>
     <string name="s_w_theme">"New Perla theme"</string>

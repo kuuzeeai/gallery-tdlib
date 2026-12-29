@@ -362,13 +362,7 @@
     <string name="s_filter_expand">"Expandible"</string>
     <string name="s_new_welcome">"Bienvenido a la 5.2.0"</string>
     <string name="s_w_widgets">"Llegan los widgets"</string>
-    <string name="s_w_widgets_text">"Pon tus fotos en la pantalla de inicio. Están en Álbumes → Widgets."</string>
-    <string name="s_w_create">"Crea el tuyo"</string>
-    <string name="s_w_create_text">"Toca una forma, elige tus fotos y agrégalo al inicio. Con varias fotos, van cambiando solas."</string>
-    <string name="s_w_board">"Cada cosa en su burbuja"</string>
-    <string name="s_w_board_text">"En Álbumes están Favoritos, Organizar, Privado, Papelera, Espacio y Ajustes. Mantén presionada una burbuja para moverla o cambiar su tamaño."</string>
-    <string name="s_w_swipe">"Desliza para filtrar"</string>
-    <string name="s_w_swipe_text">"En Widgets pasa entre Todos, Fotos y GIF deslizando. Tus widgets también se copian en tu canal."</string>
+    <string name="s_w_widgets_text">"Pon tus fotos en la pantalla de inicio: Álbumes → Widgets, toca una forma, elige tus fotos y agrégalo."</string>
     <string name="s_w_credit">"Con reconocimiento"</string>
     <string name="s_w_credit_text">"Los widgets están basados en Material Photo Widget, creado por Filipe Belatti (licencia Apache-2.0). ¡Gracias! El enlace está en Acerca de."</string>
     <string name="s_w_theme">"Nuevo tema Perla"</string>

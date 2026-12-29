@@ -41,7 +41,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,7 +61,7 @@ internal object Novedades {
 internal fun PantallaNovedades(alTerminar: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
-    val paginas = 6
+    val paginas = 3
     val pager = rememberPagerState(pageCount = { paginas })
     val ultima = pager.currentPage == paginas - 1
     BackHandler(onBack = alTerminar)
@@ -85,8 +84,8 @@ internal fun PantallaNovedades(alTerminar: () -> Unit) {
                         Box(Modifier.padding(20.dp), contentAlignment = Alignment.Center) { Demo(p) }
                     }
                     Spacer(Modifier.height(28.dp))
-                    val titulo = listOf(R.string.s_w_widgets, R.string.s_w_create, R.string.s_w_board, R.string.s_w_swipe, R.string.s_w_credit, R.string.s_w_theme)[p]
-                    val texto = listOf(R.string.s_w_widgets_text, R.string.s_w_create_text, R.string.s_w_board_text, R.string.s_w_swipe_text, R.string.s_w_credit_text, R.string.s_w_theme_text)[p]
+                    val titulo = listOf(R.string.s_w_widgets, R.string.s_w_theme, R.string.s_w_credit)[p]
+                    val texto = listOf(R.string.s_w_widgets_text, R.string.s_w_theme_text, R.string.s_w_credit_text)[p]
                     Text(txt(titulo), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
                     Text(txt(texto), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -111,14 +110,14 @@ internal fun PantallaNovedades(alTerminar: () -> Unit) {
     }
 }
 
-/** Dibujos animados: 0 abrir Widgets, 1 crear uno, 2 mover burbujas, 3 deslizar filtros, 4 créditos, 5 tema Perla. */
+/** Dibujos animados: 0 abrir Widgets, 1 tema Perla, 2 créditos. */
 @Composable
 private fun Demo(cual: Int) {
     val c = MaterialTheme.colorScheme
     val t by rememberInfiniteTransition(label = "demo").animateFloat(
         0f, 1f, infiniteRepeatable(tween(4500, easing = LinearEasing)), label = "t"
     )
-    val colores = listOf(c.primary, c.tertiary, c.secondary, c.primaryContainer, c.tertiaryContainer)
+    val colores = listOf(c.primary, c.tertiary, c.secondary)
     Canvas(Modifier.fillMaxSize()) {
         // Sube y baja suavemente entre 0 y 1
         val v = ((1 - cos(t * 2 * PI)) / 2).toFloat()
@@ -148,61 +147,7 @@ private fun Demo(cual: Int) {
                 if (p >= 1f) repeat(3) { caja(hueco * 2 + it * (w * 0.32f), hueco * 2, w * 0.28f, h * 0.32f, colores[it]) }
                 if (t < 0.35f) dedo(Offset(mitad + hueco + mitad / 2, fila / 2))
             }
-            1 -> {
-                // Forma, fotos y el widget en el inicio
-                if (t < 0.3f) {
-                    repeat(3) { caja(it * (w * 0.36f), h * 0.2f, w * 0.32f, h * 0.55f, c.surface) }
-                    repeat(3) { caja(it * (w * 0.36f) + w * 0.06f, h * 0.3f, w * 0.2f, w * 0.2f, c.primary, if (it == 1) w * 0.1f else 12.dp.toPx()) }
-                    dedo(Offset(w * 0.52f, h * 0.5f))
-                } else if (t < 0.65f) {
-                    val lado = (w - 2 * hueco) / 3
-                    val elegidas = (tramo(0.32f, 0.6f) * 3).toInt()
-                    repeat(6) {
-                        val x = (it % 3) * (lado + hueco)
-                        val y = h * 0.1f + (it / 3) * (lado + hueco)
-                        caja(x, y, lado, lado, colores[it % 5])
-                        if (it < elegidas) drawCircle(c.surface, 8.dp.toPx(), Offset(x + lado - 14.dp.toPx(), y + 14.dp.toPx()))
-                    }
-                } else {
-                    val lado = (w - 3 * hueco) / 4
-                    repeat(4) { caja(it * (lado + hueco), h - lado, lado, lado, c.outlineVariant, lado / 2) }
-                    val e = tramo(0.65f, 0.75f)
-                    val an = h * 0.6f * (0.4f + 0.6f * e)
-                    caja((w - an) / 2, (h * 0.66f - an) / 2, an, an, colores[((t - 0.65f) * 12).toInt().coerceIn(0, 4) % 3], 28.dp.toPx())
-                }
-            }
             2 -> {
-                // Mantener presionada una burbuja y llevarla a otro sitio
-                val fila = (h - 2 * hueco) / 3
-                val p = tramo(0.3f, 0.6f)
-                caja(0f, 0f, mitad, fila, c.surface)
-                caja(mitad + hueco, 0f, mitad, fila, c.surface)
-                caja((mitad + hueco) * p, fila + hueco, mitad, fila, c.surface)
-                caja(0f, 2 * (fila + hueco), mitad, fila, c.surface)
-                val crece = tramo(0.7f, 0.85f)
-                val x = (mitad + hueco) * (1 - p)
-                val y = (fila + hueco) * (1 + p)
-                caja(x, y - fila * p * 0f, mitad + (w - mitad) * crece * (1 - p), fila, c.primary)
-                dedo(Offset(x + mitad / 2, y + fila / 2))
-            }
-            3 -> {
-                // La píldora del filtro sigue a las páginas al deslizar
-                val paso = tramo(0.2f, 0.35f) + tramo(0.6f, 0.75f)
-                val pes = w / 3
-                caja(0f, 0f, w, h * 0.14f, c.surface, h * 0.07f)
-                caja(pes * paso, 0f, pes, h * 0.14f, c.primary, h * 0.07f)
-                clipRect {
-                    repeat(3) { pagina ->
-                        val x0 = (pagina - paso) * (w + hueco)
-                        repeat(if (pagina == 0) 4 else 2) {
-                            caja(x0 + (it % 2) * (mitad + hueco), h * 0.22f + (it / 2) * (h * 0.4f), mitad, h * 0.36f, colores[(it + pagina) % 5])
-                        }
-                    }
-                }
-                if (t in 0.15f..0.35f) dedo(Offset(w * (0.8f - 0.6f * tramo(0.2f, 0.35f)), h * 0.6f))
-                if (t in 0.55f..0.75f) dedo(Offset(w * (0.8f - 0.6f * tramo(0.6f, 0.75f)), h * 0.6f))
-            }
-            4 -> {
                 // Un widget enmarcado con un corazón que late
                 val lado = h * 0.82f
                 caja((w - lado) / 2, (h - lado) / 2, lado, lado, c.surface, 40.dp.toPx())
