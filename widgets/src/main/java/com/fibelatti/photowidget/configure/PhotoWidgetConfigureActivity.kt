@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
@@ -84,8 +85,10 @@ class PhotoWidgetConfigureActivity : AppCompatActivity() {
             LaunchedEffect(cerrando) {
                 visible = !cerrando
                 if (!cerrando) delay(450)
-                if (!this@PhotoWidgetConfigureActivity.cerrando) {
+                if (!cerrando && !saliendo) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+                    // Opaca para el sistema: así oculta Widgets y deja ver el fondo de pantalla
+                    if (Build.VERSION.SDK_INT >= 30) setTranslucent(false)
                 }
             }
 
@@ -279,13 +282,18 @@ class PhotoWidgetConfigureActivity : AppCompatActivity() {
     }
 
     private var cerrando by mutableStateOf(false)
+    private var saliendo = false
 
     // Se encoge hacia donde se abrió antes de cerrar; sin la animación del sistema
     override fun finish() {
-        if (cerrando) return
-        cerrando = true
-        window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        if (saliendo) return
+        saliendo = true
+        // Primero vuelve a dejar ver lo de atrás y luego se encoge
+        if (Build.VERSION.SDK_INT >= 30) setTranslucent(true)
         lifecycleScope.launch {
+            delay(120)
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+            cerrando = true
             delay(250)
             super@PhotoWidgetConfigureActivity.finish()
             @Suppress("DEPRECATION")
