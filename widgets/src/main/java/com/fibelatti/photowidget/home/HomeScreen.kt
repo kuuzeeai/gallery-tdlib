@@ -393,7 +393,9 @@ fun HomeScreen(
     val customAspectRatioSheetState = rememberAppSheetState()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.then(EstiloAnfitrion.fondo?.invoke() ?: Modifier),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         topBar = {
             BarraWidgets(
                 currentDestination = currentDestination,
@@ -405,7 +407,6 @@ fun HomeScreen(
         AnimatedContent(
             targetState = currentDestination,
             modifier = Modifier
-                .background(color = MaterialTheme.colorScheme.background)
                 .fillMaxSize()
                 .padding(paddingValues),
             transitionSpec = {
@@ -418,19 +419,16 @@ fun HomeScreen(
         ) { destination ->
             when (destination) {
                 HomeNavigationDestination.NEW_WIDGET -> {
-                    NewWidgetScreen(
-                        onCreateNewWidgetClick = { aspectRatio ->
+                    NuevoWidget(
+                        alCrear = { aspectRatio ->
                             if (aspectRatio == PhotoWidgetAspectRatio.CUSTOM) {
                                 customAspectRatioSheetState.showBottomSheet()
                             } else {
                                 onCreateNewWidgetClick(aspectRatio, null, null)
                             }
                         },
-                        onCreateTransparentWidgetClick = onCreateTransparentWidgetClick,
-                        onHelpClick = helpSheetState::showBottomSheet,
-                        showBackgroundRestrictionHint = showBackgroundRestrictionHint,
-                        onBackgroundRestrictionClick = backgroundRestrictionSheetState::showBottomSheet,
-                        onDismissWarningClick = onDismissWarningClick,
+                        alCrearTransparente = onCreateTransparentWidgetClick,
+                        alAyuda = helpSheetState::showBottomSheet,
                     )
                 }
 

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.material3.toShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -372,17 +374,26 @@ private fun SettingsListItem(
     ListItem(
         headlineText = stringResource(id = label),
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.padding(vertical = 4.dp),
         supportingText = description?.let { stringResource(id = description) },
         leadingContent = {
-            Icon(
-                painter = icon,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
+            @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+            val forma = androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, forma),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
         },
-        shape = shape,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
     )
 }
 

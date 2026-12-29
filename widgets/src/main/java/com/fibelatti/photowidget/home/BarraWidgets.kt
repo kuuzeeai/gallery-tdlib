@@ -14,6 +14,12 @@ object SelectorAnfitrion {
     var contenido: (@Composable (nombres: List<String>, elegido: Int, alElegir: (Int) -> Unit) -> Unit)? = null
 }
 
+/** Cabecera y fondo que presta Gallery. */
+object EstiloAnfitrion {
+    var cabecera: (@Composable () -> Unit)? = null
+    var fondo: (@Composable () -> Modifier)? = null
+}
+
 /** Pestañas de widgets, arriba como en Organizar y Favoritos. */
 @Composable
 internal fun BarraWidgets(
@@ -22,7 +28,10 @@ internal fun BarraWidgets(
 ) {
     val destinos = HomeNavigationDestination.entries
     val nombres = destinos.map { stringResource(it.label) }
-    Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp)) {
-        SelectorAnfitrion.contenido?.invoke(nombres, currentDestination.ordinal) { onDestinationClick(destinos[it]) }
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+        EstiloAnfitrion.cabecera?.invoke()
+        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            SelectorAnfitrion.contenido?.invoke(nombres, currentDestination.ordinal) { onDestinationClick(destinos[it]) }
+        }
     }
 }

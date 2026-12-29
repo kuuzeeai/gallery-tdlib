@@ -22,6 +22,8 @@ class App : Application(), androidx.work.Configuration.Provider {
         ReporteError.instalar(this)
         com.fibelatti.photowidget.InicioWidgets.iniciar(this)
         com.fibelatti.ui.theme.TemaExterno.esquema = { coloresWidgets() }
+        com.fibelatti.photowidget.home.EstiloAnfitrion.cabecera = { CabeceraWidgets() }
+        com.fibelatti.photowidget.home.EstiloAnfitrion.fondo = { androidx.compose.ui.Modifier.fondoVivo() }
         com.fibelatti.photowidget.home.SelectorAnfitrion.contenido = { nombres, elegido, alElegir ->
             FiltroTipo(
                 Apariencia.estiloFiltro(androidx.compose.ui.platform.LocalContext.current), elegido, null,
