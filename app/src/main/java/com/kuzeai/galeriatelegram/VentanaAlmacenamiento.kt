@@ -85,7 +85,11 @@ fun PantallaAlmacenamiento(
     var datos by remember { mutableStateOf(Espacio.leer()) }
     var liberable by remember { mutableStateOf<Long?>(null) }
     val cambios = Liberar.cambios.intValue
-    val resumen = remember(elementos, visibles) { resumir(elementos ?: emptyList(), visibles ?: emptyList()) }
+    // Lo privado no se suma en Fotos ni Videos: tiene su propia tarjeta. El total sí lo incluye
+    val resumen = remember(elementos, visibles) {
+        val privados = Privada.leer(ctx)
+        resumir(elementos.orEmpty().filterNot { it.id in privados }, visibles ?: emptyList())
+    }
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
 
@@ -156,14 +160,19 @@ fun PantallaAlmacenamiento(
                 if (elementos == null) {
                     Text(txt(R.string.s_loading), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 } else {
-                    val n = resumen.fotos + resumen.videos
-                    val pesoTotal = resumen.pesoFotos + resumen.pesoVideos
+                    val enPrivado = remember(elementos) {
+                        val privados = Privada.leer(ctx)
+                        elementos.filter { it.id in privados }
+                    }
+                    val pesoPrivado = enPrivado.sumOf { it.tamano }
+                    val n = resumen.fotos + resumen.videos + enPrivado.size
+                    val pesoTotal = resumen.pesoFotos + resumen.pesoVideos + pesoPrivado
                     Text(
                         if (pesoTotal > 0L) txt(R.string.s_0_files_1, n, Formatter.formatShortFileSize(ctx, pesoTotal)) else txt(R.string.s_0_files2, n),
                         style = MaterialTheme.typography.headlineSmall
                     )
                     val usaPeso = resumen.pesoFotos > 0L && resumen.pesoVideos > 0L
-                    val base = if (usaPeso) (resumen.pesoFotos + resumen.pesoVideos).toFloat() else n.toFloat().coerceAtLeast(1f)
+                    val base = if (usaPeso) (resumen.pesoFotos + resumen.pesoVideos).toFloat() else (resumen.fotos + resumen.videos).toFloat().coerceAtLeast(1f)
                     val parteFotos = (if (usaPeso) resumen.pesoFotos.toFloat() else resumen.fotos.toFloat()) / base
                     val animada by animateFloatAsState(parteFotos, resorte, label = "parteFotos")
                     Row(Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(14.dp)).background(c.tertiary)) {
@@ -176,6 +185,8 @@ fun PantallaAlmacenamiento(
                         DatoTipo(Modifier.weight(1f), c.tertiary, R.drawable.ic_play, txt(R.string.s_videos), resumen.videos,
                             if (resumen.pesoVideos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoVideos) else null)
                     }
+                    DatoTipo(Modifier.fillMaxWidth(), c.secondary, R.drawable.ic_candado, txt(R.string.s_private_photos), enPrivado.size,
+                        if (pesoPrivado > 0L) Formatter.formatShortFileSize(ctx, pesoPrivado) else null)
                 }
             }
 

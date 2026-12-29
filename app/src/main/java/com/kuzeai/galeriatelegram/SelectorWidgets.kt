@@ -88,7 +88,10 @@ private fun SelectorFotos(actividad: Activity) {
                     runCatching {
                         val origen = Miniaturas.rutaArchivo(cliente, foto.archivoId) ?: return@mapNotNull null
                         val ext = foto.nombre.substringAfterLast('.', "jpg")
-                        File(origen).copyTo(File(carpeta, "${foto.id}.$ext"), overwrite = true).absolutePath
+                        val copia = File(origen).copyTo(File(carpeta, "${foto.id}.$ext"), overwrite = true).absolutePath
+                        // No se guarda también la descarga de Telegram (Gallery la vuelve a bajar si la abres)
+                        cliente.deleteFile(fileId = foto.archivoId)
+                        copia
                     }.onFailure { Miniaturas.ultimoError = "${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
                 }
             }
