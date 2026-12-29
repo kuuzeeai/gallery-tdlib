@@ -298,41 +298,6 @@ private fun SettingsScreen(
         }
 
         SettingsSectionHeader(
-            text = R.string.photo_widget_home_section_appearance,
-        )
-
-        SegmentedColumn {
-            item { shape: Shape ->
-                SettingsListItem(
-                    icon = rememberVectorPainter(AppIcons.Appearance),
-                    label = R.string.photo_widget_home_appearance,
-                    onClick = onAppearanceClick,
-                    shape = shape,
-                )
-            }
-
-            if (showDynamicColors) {
-                item { shape: Shape ->
-                    SettingsListItem(
-                        icon = rememberVectorPainter(AppIcons.DynamicColor),
-                        label = R.string.photo_widget_home_dynamic_colors,
-                        onClick = onColorsClick,
-                        shape = shape,
-                    )
-                }
-            }
-
-            item { shape: Shape ->
-                SettingsListItem(
-                    icon = rememberVectorPainter(AppIcons.Translation),
-                    label = R.string.photo_widget_home_translations,
-                    onClick = onAppLanguageClick,
-                    shape = shape,
-                )
-            }
-        }
-
-        SettingsSectionHeader(
             text = R.string.photo_widget_home_section_about,
         )
 
@@ -342,33 +307,6 @@ private fun SettingsScreen(
                     icon = rememberVectorPainter(AppIcons.Question),
                     label = R.string.photo_widget_home_help_settings,
                     onClick = onSendFeedbackClick,
-                    shape = shape,
-                )
-            }
-
-            item { shape: Shape ->
-                SettingsListItem(
-                    icon = rememberVectorPainter(AppIcons.Rate),
-                    label = R.string.photo_widget_home_rate,
-                    onClick = onRateClick,
-                    shape = shape,
-                )
-            }
-
-            item { shape: Shape ->
-                SettingsListItem(
-                    icon = rememberVectorPainter(AppIcons.Send),
-                    label = R.string.photo_widget_home_share,
-                    onClick = onShareClick,
-                    shape = shape,
-                )
-            }
-
-            item { shape: Shape ->
-                SettingsListItem(
-                    icon = rememberVectorPainter(AppIcons.PrivacyPolicy),
-                    label = R.string.photo_widget_home_privacy_policy,
-                    onClick = onPrivacyPolicyClick,
                     shape = shape,
                 )
             }
@@ -393,38 +331,6 @@ private fun SettingsFooter(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AutoSizeText(
-            text = stringResource(id = R.string.photo_widget_home_developer),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = FontFamily.Monospace,
-            maxLines = 1,
-            style = MaterialTheme.typography.labelLarge,
-        )
-
-        AutoSizeText(
-            text = remember(localResources) {
-                buildString {
-                    append(localResources.getString(R.string.photo_widget_home_version, BuildConfig.VERSION_NAME))
-                    append(" ")
-                    append("(${localResources.getString(R.string.photo_widget_home_changelog)})")
-                }
-            },
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(
-                    onClick = {
-                        localUriHandler.openUri("https://www.fibelatti.com/changelog/material-photo-widget")
-                    },
-                    role = Role.Button,
-                )
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = FontFamily.Monospace,
-            maxLines = 1,
-            style = MaterialTheme.typography.labelMedium,
-        )
-
         AutoSizeText(
             text = stringResource(id = R.string.photo_widget_home_view_licenses),
             modifier = Modifier
