@@ -226,6 +226,7 @@ internal suspend fun guardarEnTelefono(ctx: Context, item: ItemGaleria, alAvance
             alAvance(1f)
             true
         } catch (e: Exception) {
+            Miniaturas.ultimoError = "Al guardar: ${e.javaClass.simpleName}: ${e.message}"
             creado?.let { try { ctx.contentResolver.delete(it, null, null) } catch (_: Exception) {} }
             false
         }

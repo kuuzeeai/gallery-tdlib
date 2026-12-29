@@ -83,13 +83,21 @@ private fun SelectorFotos(actividad: Activity) {
                 val carpeta = File(actividad.cacheDir, "selector_widgets")
                 carpeta.deleteRecursively()
                 carpeta.mkdirs()
+                Miniaturas.ultimoError = ""
                 marcadas.mapNotNull { foto ->
                     runCatching {
                         val origen = Miniaturas.rutaArchivo(cliente, foto.archivoId) ?: return@mapNotNull null
                         val ext = foto.nombre.substringAfterLast('.', "jpg")
                         File(origen).copyTo(File(carpeta, "${foto.id}.$ext"), overwrite = true).absolutePath
-                    }.getOrNull()
+                    }.onFailure { Miniaturas.ultimoError = "${it.javaClass.simpleName}: ${it.message}" }.getOrNull()
                 }
+            }
+            if (rutas.size < marcadas.size) {
+                android.widget.Toast.makeText(
+                    actividad,
+                    "No se cargaron ${marcadas.size - rutas.size}: ${Miniaturas.ultimoError}",
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
             }
             actividad.setResult(Activity.RESULT_OK, Intent().putStringArrayListExtra("rutas", ArrayList(rutas)))
             actividad.finish()

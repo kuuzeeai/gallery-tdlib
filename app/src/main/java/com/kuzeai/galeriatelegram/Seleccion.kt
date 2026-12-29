@@ -153,6 +153,7 @@ private fun BarraSeleccion(
             tarea = txt(R.string.s_downloading)
             avance = 0f
             var ok = 0
+            Miniaturas.ultimoError = ""
             try {
                 for ((i, x) in items.withIndex()) {
                     detalle = txt(R.string.s_file_0_of_1, i + 1, items.size)
@@ -165,9 +166,9 @@ private fun BarraSeleccion(
                     Build.VERSION.SDK_INT < 29 -> txt(R.string.s_needs_android_10_or_later)
                     ok == items.size && ok == 1 -> txt(R.string.s_saved_to_phone_telegaler_a)
                     ok == items.size -> txt(R.string.s_0_saved_to_phone_telegaler_a, ok)
-                    else -> txt(R.string.s_saved_0_of_1, ok, items.size)
+                    else -> txt(R.string.s_saved_0_of_1, ok, items.size) + "\n" + Miniaturas.ultimoError
                 }
-                Toast.makeText(ctx, mensaje, Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, mensaje, Toast.LENGTH_LONG).show()
             }
             alSalir()
         }
