@@ -84,13 +84,6 @@ fun Ajustes(
                 MaterialShapes.Cookie9Sided.toShape()) { alAbrir("copia") }
 
             TituloSeccion(txt(R.string.s_customize))
-            FilaAbrir(txt(R.string.s_widgets), txt(R.string.s_widgets_resumen), R.drawable.ic_galeria,
-                MaterialShapes.Cookie9Sided.toShape()) {
-                App.contexto.startActivity(
-                    android.content.Intent(App.contexto, com.fibelatti.photowidget.home.HomeActivity::class.java)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
             FilaAbrir(txt(R.string.s_appearance), txt(R.string.s_theme_palette_background_and), R.drawable.ic_galeria,
                 MaterialShapes.Sunny.toShape()) { alAbrir("apariencia") }
             FilaAbrir(txt(R.string.s_playback), txt(R.string.s_video_and_viewer_gestures), R.drawable.ic_play,

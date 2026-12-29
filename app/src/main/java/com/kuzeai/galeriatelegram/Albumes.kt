@@ -171,7 +171,10 @@ private fun ListaAlbumes(
         "privada" to DatosCajon(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
         "papelera" to DatosCajon(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
         "almacen" to DatosCajon(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
-        "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
+        "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes),
+        "widgets" to DatosCajon(R.drawable.ic_galeria, txt(R.string.s_widgets), {
+            ctx.startActivity(android.content.Intent(ctx, com.fibelatti.photowidget.home.HomeActivity::class.java))
+        })
     )
     for (n in nombres) {
         datos["album:$n"] = DatosCajon(R.drawable.ic_album, n, { alAbrir(n) }) {

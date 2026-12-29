@@ -23,8 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fibelatti.photowidget.R
 import com.fibelatti.photowidget.model.PhotoWidgetAspectRatio
@@ -40,9 +38,9 @@ internal fun NuevoWidget(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         PhotoWidgetAspectRatio.entries.forEach { formato ->
-            Tarjeta(stringResource(formato.label), { alCrear(formato) }) { Forma(formato) }
+            Tarjeta(stringResource(formato.label), stringResource(formato.description), { alCrear(formato) }) { Forma(formato) }
         }
-        Tarjeta(stringResource(R.string.photo_widget_home_create_transparent), alCrearTransparente) {
+        Tarjeta(stringResource(R.string.gallery_transparente), "", alCrearTransparente) {
             Box(Modifier.size(52.dp).border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShapeForma))
         }
     }
@@ -51,14 +49,32 @@ internal fun NuevoWidget(
 private val CircleShapeForma = androidx.compose.foundation.shape.CircleShape
 
 @Composable
-private fun Tarjeta(nombre: String, alTocar: () -> Unit, forma: @Composable () -> Unit) {
+private fun Tarjeta(nombre: String, medida: String, alTocar: () -> Unit, forma: @Composable () -> Unit) {
     Surface(
         onClick = alTocar,
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.width(84.dp).height(112.dp).semantics { contentDescription = nombre },
+        modifier = Modifier.width(100.dp).height(152.dp),
     ) {
-        Box(contentAlignment = Alignment.Center) { forma() }
+        androidx.compose.foundation.layout.Column(
+            Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.height(70.dp), contentAlignment = Alignment.Center) { forma() }
+            androidx.compose.material3.Text(
+                nombre,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            androidx.compose.material3.Text(
+                medida,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+            )
+        }
     }
 }
 
