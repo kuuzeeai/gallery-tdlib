@@ -22,6 +22,12 @@ class App : Application(), androidx.work.Configuration.Provider {
         ReporteError.instalar(this)
         com.fibelatti.photowidget.InicioWidgets.iniciar(this)
         com.fibelatti.ui.theme.TemaExterno.esquema = { coloresWidgets() }
+        com.fibelatti.photowidget.home.SelectorAnfitrion.contenido = { nombres, elegido, alElegir ->
+            FiltroTipo(
+                Apariencia.estiloFiltro(androidx.compose.ui.platform.LocalContext.current), elegido, null,
+                nombres, listOf(R.drawable.ic_mas, R.drawable.ic_album, R.drawable.ic_ajustes), alElegir
+            )
+        }
         Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()
     }
 

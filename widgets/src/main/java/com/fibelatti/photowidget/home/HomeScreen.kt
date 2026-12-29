@@ -394,7 +394,7 @@ fun HomeScreen(
 
     Scaffold(
         modifier = modifier,
-        bottomBar = {
+        topBar = {
             BarraWidgets(
                 currentDestination = currentDestination,
                 onDestinationClick = { currentDestination = it },
