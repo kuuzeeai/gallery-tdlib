@@ -36,6 +36,9 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true">
         </activity>
+        <activity
+            android:name=".SelectorWidgetsActivity"
+            android:exported="false" />
         <activity-alias
             android:name=".IconoBuho"
             android:targetActivity=".MainActivity"

@@ -338,12 +338,12 @@ private fun PhotoPickerHeader(
                 Array(size = 2) { MutableInteractionSource() }
             }
 
-            OutlinedButton(
+            androidx.compose.material3.FilledTonalButton(
                 onClick = onPickFromSourceClick,
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(max = 36.dp),
+                    .heightIn(min = 44.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                 interactionSource = interactionSources[0],
             ) {
@@ -354,12 +354,12 @@ private fun PhotoPickerHeader(
                 )
             }
 
-            OutlinedButton(
+            androidx.compose.material3.FilledTonalButton(
                 onClick = onChangeSourceClick,
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(max = 36.dp),
+                    .heightIn(min = 44.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                 interactionSource = interactionSources[1],
             ) {

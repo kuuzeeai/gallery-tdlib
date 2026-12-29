@@ -5,6 +5,8 @@ import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -137,6 +139,19 @@ fun PhotoWidgetConfigureScreen(
         onResult = viewModel::photoPicked,
     )
 
+    val galleryPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val data = result.data ?: return@rememberLauncherForActivityResult
+        if (data.getBooleanExtra("telefono", false)) {
+            photoPickerLauncher.launchOrNotify(context = localContext, input = "image/*")
+        } else {
+            viewModel.photoPicked(
+                data.getStringArrayListExtra("rutas").orEmpty().map { android.net.Uri.fromFile(java.io.File(it)) },
+            )
+        }
+    }
+
     val dirPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
         onResult = viewModel::dirPicked,
@@ -177,7 +192,12 @@ fun PhotoWidgetConfigureScreen(
                         if (isLifecycleStateValid()) {
                             when (state.photoWidget.source) {
                                 PhotoWidgetSource.PHOTOS -> {
-                                    photoPickerLauncher.launchOrNotify(context = localContext, input = "image/*")
+                                    val propia = com.fibelatti.photowidget.home.SelectorFotosAnfitrion.pantalla
+                                    if (propia != null) {
+                                        galleryPickerLauncher.launch(android.content.Intent(localContext, propia))
+                                    } else {
+                                        photoPickerLauncher.launchOrNotify(context = localContext, input = "image/*")
+                                    }
                                 }
 
                                 PhotoWidgetSource.DIRECTORY -> {
@@ -657,8 +677,10 @@ private fun PhotoWidgetEditor(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(color = MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(contentWindowInsets),
+            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(color = MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(contentWindowInsets)
+            .padding(top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ConfigureTabs(
@@ -685,7 +707,8 @@ private fun PhotoWidgetEditor(
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .height(52.dp),
         ) {
             Text(
                 text = stringResource(

@@ -14,6 +14,11 @@ object SelectorAnfitrion {
     var contenido: (@Composable (nombres: List<String>, elegido: Int, alElegir: (Int) -> Unit) -> Unit)? = null
 }
 
+/** Gallery pone aquí su pantalla para elegir fotos. */
+object SelectorFotosAnfitrion {
+    var pantalla: Class<*>? = null
+}
+
 /** Cabecera y fondo que presta Gallery. */
 object EstiloAnfitrion {
     var cabecera: (@Composable () -> Unit)? = null

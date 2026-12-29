@@ -208,6 +208,8 @@
     <string name="s_videos">"Videos"</string>
     <string name="s_photos">"Photos"</string>
     <string name="s_all">"All"</string>
+    <string name="s_widget_from_phone">"From phone"</string>
+    <string name="s_widget_add_photos">"Add photos"</string>
     <string name="s_docs_tab">"Documents"</string>
     <string name="s_docs_reading">"Checking… %1$d left"</string>
     <string name="s_docs_empty">"No documents"</string>

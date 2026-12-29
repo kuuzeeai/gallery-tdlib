@@ -1,6 +1,12 @@
 package com.fibelatti.photowidget.configure
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,42 +58,27 @@ inline fun ConfigureTabs(
     var selectedTab: ConfigureTab by rememberSaveable { mutableStateOf(ConfigureTab.CONTENT) }
     // The restored tab may not be available yet, e.g. the screen saver tab before the widget loads
     val currentTab: ConfigureTab = if (selectedTab in tabs) selectedTab else tabs.first()
-    val selectedTabIndex: Int = tabs.indexOf(currentTab)
 
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = selectedTabIndex,
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = MaterialTheme.colorScheme.background,
-            edgePadding = 26.dp,
-            indicator = {
-                TabRowDefaults.PrimaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(selectedTabIndex, matchContentSize = true),
-                    width = 50.dp,
-                    shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 3.dp, bottomEnd = 3.dp),
-                )
-            },
-            divider = {},
-            minTabWidth = 105.dp,
+        // Pastillas como los filtros de Gallery
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             tabs.forEach { tab ->
-                Tab(
+                FilterChip(
                     selected = currentTab == tab,
                     onClick = { selectedTab = tab },
-                    modifier = Modifier
-                        .height(tabHeight)
-                        .clip(MaterialTheme.shapes.small),
-                ) {
-                    AutoSizeText(
-                        text = stringResource(tab.title),
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1,
-                    )
-                }
+                    modifier = Modifier.height(tabHeight - 8.dp),
+                    shape = CircleShape,
+                    label = { Text(text = stringResource(tab.title), maxLines = 1) },
+                )
             }
         }
 

@@ -8,8 +8,8 @@ import androidx.compose.ui.unit.dp
 
 object Shapes {
 
-    val GroupCornerRadius: Dp = 16.dp
-    val SeamCornerRadius: Dp = 4.dp
+    val GroupCornerRadius: Dp = 24.dp
+    val SeamCornerRadius: Dp = 8.dp
 
     private val mediumCornerSize: CornerSize = CornerSize(GroupCornerRadius)
     private val smallCornerSize: CornerSize = CornerSize(SeamCornerRadius)
