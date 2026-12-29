@@ -11,6 +11,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -145,21 +146,19 @@ private fun subtitulo(e: TelegramAuth.Estado): String = when (e) {
 
 /** Cada pestaña queda siempre lista; al cambiar solo se desvanece la nueva por encima de la anterior. */
 @Composable
-private fun CapaPestana(activa: Boolean, atras: Float = 0f, crece: Boolean = false, lado: Int = 1, contenido: @Composable () -> Unit) {
+private fun CapaPestana(activa: Boolean, atras: Float = 0f, lado: Int = 1, contenido: @Composable () -> Unit) {
     val t = animateFloatAsState(
         if (activa) 1f else 0f,
-        if (crece) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow) else tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "capa"
     )
-    var origen by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
-    if (crece) LaunchedEffect(activa) { if (activa) origen = OrigenToque.tomar() }
     Box(
         Modifier.fillMaxSize()
             .zIndex(if (activa) 1f else 0f)
             .graphicsLayer {
                 alpha = if (activa) t.value else if (t.value > 0f) 1f else 0f
                 // La pantalla nueva entra deslizándose desde su lado y subiendo un poco
-                if (!crece && activa) {
+                if (activa) {
                     translationX = (1f - t.value) * lado * size.width * 0.25f
                     translationY = (1f - t.value) * size.height * 0.04f
                 }
@@ -170,7 +169,6 @@ private fun CapaPestana(activa: Boolean, atras: Float = 0f, crece: Boolean = fal
                     scaleY = e
                 }
             }
-            .then(if (crece) Modifier.crecimiento({ t.value }, { origen }) else Modifier)
             .fondoVivo()
             .pointerInput(Unit) {}
     ) {
@@ -187,14 +185,15 @@ fun Pantalla() {
     // 0 = Galería (pantalla principal), 1 = Álbumes, 2 = Favoritos; Ajustes se abre desde la Galería
     var pestana by rememberSaveable { mutableIntStateOf(0) }
     var verAjustes by rememberSaveable { mutableStateOf(false) }
+    var verFavoritos by rememberSaveable { mutableStateOf(false) }
     var verIntro by rememberSaveable { mutableStateOf(!PerfilLocal.introHecha(ctx)) }
-    // Atrás con vista previa: desde Ajustes vuelve a donde estabas; desde Álbumes o Favoritos
-    // vuelve a la Galería; desde la Galería sale de la app
+    // Atrás con vista previa: desde Álbumes vuelve a la Galería; desde la Galería sale de la app.
+    // Favoritos y Ajustes son ventanas encima, como Organizar y Papelera
     var progresoAtras by remember { mutableFloatStateOf(0f) }
-    PredictiveBackHandler(enabled = verAjustes || pestana != 0) { eventos ->
+    PredictiveBackHandler(enabled = pestana != 0) { eventos ->
         try {
             eventos.collect { progresoAtras = it.progress }
-            if (verAjustes) { verAjustes = false } else { pestana = if (pestana == 2) 1 else 0 }
+            pestana = 0
         } catch (e: CancellationException) {
             // El gesto se canceló: la pantalla vuelve a su tamaño
         } finally {
@@ -371,7 +370,7 @@ fun Pantalla() {
     ) { _ ->
         Box(Modifier.fillMaxSize().fondoVivo()) {
             if (estado is TelegramAuth.Estado.Listo) {
-                CapaPestana(!verAjustes && pestana == 0, progresoAtras, lado = -1) {
+                CapaPestana(pestana == 0, progresoAtras, lado = -1) {
                     Galeria(
                         modifier = Modifier.fillMaxSize(),
                         elementos = visibles,
@@ -387,10 +386,10 @@ fun Pantalla() {
                         alPrivada = { busqueda = false; verPrivada = true }
                     )
                 }
-                CapaPestana(!verAjustes && pestana == 1, progresoAtras) {
+                CapaPestana(pestana == 1, progresoAtras) {
                     Albumes(
                         modifier = Modifier.fillMaxSize(),
-                        activa = !verAjustes && pestana == 1,
+                        activa = pestana == 1 && !verAjustes && !verFavoritos,
                         alGaleria = { pestana = 0 },
                         elementos = visibles,
                         alCargar = alCargarVisibles,
@@ -398,7 +397,7 @@ fun Pantalla() {
                         alFavorito = alFavorito,
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
-                        alFavoritos = { busqueda = false; pestana = 2 },
+                        alFavoritos = { busqueda = false; verFavoritos = true },
                         alCapturas = { verCapturas = true },
                         ordenBurbujas = ordenBurbujas,
                         alOrdenarBurbujas = { nuevo ->
@@ -417,31 +416,37 @@ fun Pantalla() {
                         alAjustes = { busqueda = false; verAjustes = true }
                     )
                 }
-                CapaPestana(!verAjustes && pestana == 2, progresoAtras, crece = true) {
-                    PantallaFavoritos(
-                        modifier = Modifier.fillMaxSize(),
-                        elementos = visibles,
-                        alCargar = alCargarVisibles,
-                        favoritos = favoritos,
-                        alFavorito = alFavorito,
-                        albumes = albumes,
-                        guardarAlbumes = guardarAlbumes,
-                        alVolver = { pestana = 1 }
-                    )
+                Crece(verFavoritos, Modifier.zIndex(3f)) {
+                    Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
+                        BackHandler(enabled = verFavoritos) { verFavoritos = false }
+                        PantallaFavoritos(
+                            modifier = Modifier.fillMaxSize(),
+                            elementos = visibles,
+                            alCargar = alCargarVisibles,
+                            favoritos = favoritos,
+                            alFavorito = alFavorito,
+                            albumes = albumes,
+                            guardarAlbumes = guardarAlbumes,
+                            alVolver = { verFavoritos = false }
+                        )
+                    }
                 }
-                CapaPestana(verAjustes, progresoAtras, crece = true) {
-                    Ajustes(
-                        Modifier.fillMaxSize(),
-                        alVolver = { verAjustes = false },
-                        alAbrir = { ajusteAbierto = it }
-                    )
+                Crece(verAjustes, Modifier.zIndex(3f)) {
+                    Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
+                        BackHandler(enabled = verAjustes) { verAjustes = false }
+                        Ajustes(
+                            Modifier.fillMaxSize(),
+                            alVolver = { verAjustes = false },
+                            alAbrir = { ajusteAbierto = it }
+                        )
+                    }
                 }
                 // La burbuja se quita en Favoritos, Organizar, Papelera, Espacio y Privada
-                if (pestana != 2 && !verCapturas && !verPapelera && !verAlmacen && !verPrivada) BarraInferior(
-                    seleccion = if (verAjustes) -1 else if (pestana == 2) 1 else pestana,
-                    mostrarBusqueda = pestana != 2 && !verAjustes,
+                if (!verFavoritos && !verAjustes && !verCapturas && !verPapelera && !verAlmacen && !verPrivada) BarraInferior(
+                    seleccion = pestana,
+                    mostrarBusqueda = true,
                     busquedaActiva = busqueda,
-                    alElegir = { busqueda = false; verAjustes = false; pestana = it },
+                    alElegir = { busqueda = false; pestana = it },
                     // Desde Álbumes lleva a la galería con el buscador abierto
                     alBuscar = { if (pestana == 0) busqueda = !busqueda else { pestana = 0; busqueda = true } },
                     modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f)
