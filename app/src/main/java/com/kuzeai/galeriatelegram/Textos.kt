@@ -21,6 +21,7 @@ class App : Application(), androidx.work.Configuration.Provider {
         }
         ReporteError.instalar(this)
         com.fibelatti.photowidget.InicioWidgets.iniciar(this)
+        CopiaWidgetsCanal.vigilar(this)
         com.fibelatti.photowidget.home.SelectorFotosAnfitrion.pantalla = SelectorWidgetsActivity::class.java
         com.fibelatti.ui.theme.TemaExterno.esquema = { coloresWidgets() }
         com.fibelatti.photowidget.home.EstiloAnfitrion.cabecera = { CabeceraWidgets() }

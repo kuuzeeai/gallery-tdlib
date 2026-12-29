@@ -312,6 +312,7 @@ fun Pantalla() {
     var datosListos by remember { mutableStateOf(false) }
     LaunchedEffect(estado) {
         if (estado !is TelegramAuth.Estado.Listo) return@LaunchedEffect
+        CopiaWidgetsCanal.sincronizar(ctx)
         val prefs = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
         if (prefs.getBoolean("datos_restaurados", false) || favoritos.isNotEmpty() || albumes.isNotEmpty() || privados.isNotEmpty()) {
             prefs.edit().putBoolean("datos_restaurados", true).apply()

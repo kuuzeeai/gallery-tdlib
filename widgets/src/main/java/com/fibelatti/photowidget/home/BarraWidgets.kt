@@ -38,8 +38,5 @@ internal fun BarraWidgets(
     }
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         EstiloAnfitrion.cabecera?.invoke()
-        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            SelectorAnfitrion.contenido?.invoke(nombres, destinos.indexOf(currentDestination).coerceAtLeast(0)) { onDestinationClick(destinos[it]) }
-        }
     }
 }
