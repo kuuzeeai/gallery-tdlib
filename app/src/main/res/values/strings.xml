@@ -585,4 +585,6 @@
     <string name="s_lens_translate">"Translate"</string>
     <string name="s_lens_find">"Search"</string>
     <string name="s_lens_image">"Search image"</string>
+    <string name="s_widgets">Widgets</string>
+    <string name="s_widgets_resumen">Photos on your home screen</string>
 </resources>

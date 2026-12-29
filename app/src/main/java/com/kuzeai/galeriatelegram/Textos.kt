@@ -5,7 +5,11 @@ import android.content.Context
 import androidx.annotation.StringRes
 
 /** Da acceso a los textos desde cualquier sitio (pantallas, servicios y trabajos). */
-class App : Application() {
+@dagger.hilt.android.HiltAndroidApp
+class App : Application(), androidx.work.Configuration.Provider {
+    override val workManagerConfiguration: androidx.work.Configuration
+        get() = com.fibelatti.photowidget.InicioWidgets.configuracionTrabajos(this)
+
     override fun onCreate() {
         super.onCreate()
         contexto = this
@@ -16,6 +20,7 @@ class App : Application() {
             icono.edit().putBoolean("gris", true).apply()
         }
         ReporteError.instalar(this)
+        com.fibelatti.photowidget.InicioWidgets.iniciar(this)
         Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()
     }
 

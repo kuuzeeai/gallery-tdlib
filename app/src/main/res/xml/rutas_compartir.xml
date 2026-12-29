@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="compartir" path="compartir/" />
+    <files-path name="widgets" path="widgets/" />
+    <files-path name="logs" path="logs/" />
+    <cache-path name="crop" path="crop/" />
 </paths>
