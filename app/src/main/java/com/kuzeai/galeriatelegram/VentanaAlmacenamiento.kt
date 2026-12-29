@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,10 +86,12 @@ fun PantallaAlmacenamiento(
     var datos by remember { mutableStateOf(Espacio.leer()) }
     var liberable by remember { mutableStateOf<Long?>(null) }
     val cambios = Liberar.cambios.intValue
-    // Lo privado no se suma en Fotos ni Videos: tiene su propia tarjeta. El total sí lo incluye
-    val resumen = remember(elementos, visibles) {
-        val privados = Privada.leer(ctx)
-        resumir(elementos.orEmpty().filterNot { it.id in privados }, visibles ?: emptyList())
+    // Lo privado y la papelera no se suman en Fotos ni Videos: tienen su propia tarjeta. El total sí los incluye
+    Papelera.iniciar(ctx)
+    val papelera by Papelera.estado.collectAsState()
+    val resumen = remember(elementos, visibles, papelera) {
+        val aparte = Privada.leer(ctx) + papelera.keys
+        resumir(elementos.orEmpty().filterNot { it.id in aparte }, visibles ?: emptyList())
     }
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
@@ -160,13 +163,15 @@ fun PantallaAlmacenamiento(
                 if (elementos == null) {
                     Text(txt(R.string.s_loading), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 } else {
-                    val enPrivado = remember(elementos) {
+                    val enPapelera = remember(elementos, papelera) { elementos.filter { it.id in papelera } }
+                    val enPrivado = remember(elementos, papelera) {
                         val privados = Privada.leer(ctx)
-                        elementos.filter { it.id in privados }
+                        elementos.filter { it.id in privados && it.id !in papelera }
                     }
                     val pesoPrivado = enPrivado.sumOf { it.tamano }
-                    val n = resumen.fotos + resumen.videos + enPrivado.size
-                    val pesoTotal = resumen.pesoFotos + resumen.pesoVideos + pesoPrivado
+                    val pesoPapelera = enPapelera.sumOf { it.tamano }
+                    val n = resumen.fotos + resumen.videos + enPrivado.size + enPapelera.size
+                    val pesoTotal = resumen.pesoFotos + resumen.pesoVideos + pesoPrivado + pesoPapelera
                     Text(
                         if (pesoTotal > 0L) txt(R.string.s_0_files_1, n, Formatter.formatShortFileSize(ctx, pesoTotal)) else txt(R.string.s_0_files2, n),
                         style = MaterialTheme.typography.headlineSmall
@@ -187,6 +192,8 @@ fun PantallaAlmacenamiento(
                     }
                     DatoTipo(Modifier.fillMaxWidth(), c.secondary, R.drawable.ic_candado, txt(R.string.s_private_photos), enPrivado.size,
                         if (pesoPrivado > 0L) Formatter.formatShortFileSize(ctx, pesoPrivado) else null)
+                    DatoTipo(Modifier.fillMaxWidth(), c.error, R.drawable.ic_borrar, txt(R.string.s_trash), enPapelera.size,
+                        if (pesoPapelera > 0L) Formatter.formatShortFileSize(ctx, pesoPapelera) else null)
                 }
             }
 
