@@ -150,6 +150,7 @@ private fun ListaAlbumes(
     var nombre by remember { mutableStateOf("") }
     val nombres = albumes.keys.toList()
     val ctx = LocalContext.current
+    val vista = androidx.compose.ui.platform.LocalView.current
     val huellasCambios = Duplicados.cambios.intValue
     // Copias de más ya confirmadas
     val repetidos = remember(elementos, huellasCambios) {
@@ -173,7 +174,14 @@ private fun ListaAlbumes(
         "almacen" to DatosCajon(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
         "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes),
         "widgets" to DatosCajon(R.drawable.ic_galeria, txt(R.string.s_widgets), {
-            ctx.startActivity(android.content.Intent(ctx, com.fibelatti.photowidget.home.HomeActivity::class.java))
+            // Crece desde la burbuja tocada, como las demás pantallas
+            val o = OrigenToque.tomar()
+            val opciones = if (o != androidx.compose.ui.geometry.Offset.Unspecified) {
+                val p = IntArray(2)
+                vista.getLocationInWindow(p)
+                android.app.ActivityOptions.makeScaleUpAnimation(vista, o.x.toInt() - p[0], o.y.toInt() - p[1], 0, 0).toBundle()
+            } else null
+            ctx.startActivity(android.content.Intent(ctx, com.fibelatti.photowidget.home.HomeActivity::class.java), opciones)
         })
     )
     for (n in nombres) {

@@ -25,17 +25,9 @@ object EstiloAnfitrion {
     var fondo: (@Composable () -> Modifier)? = null
 }
 
-/** Pestañas de widgets, arriba como en Organizar y Favoritos. */
+/** Cabecera de widgets. */
 @Composable
-internal fun BarraWidgets(
-    currentDestination: HomeNavigationDestination,
-    onDestinationClick: (HomeNavigationDestination) -> Unit,
-) {
-    // "Mis widgets" ya se ve debajo de las formas
-    val destinos = HomeNavigationDestination.entries.filter { it != HomeNavigationDestination.MY_WIDGETS }
-    val nombres = destinos.map {
-        if (it == HomeNavigationDestination.NEW_WIDGET) "Widgets" else stringResource(it.label)
-    }
+internal fun BarraWidgets() {
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         EstiloAnfitrion.cabecera?.invoke()
     }

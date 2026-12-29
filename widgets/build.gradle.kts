@@ -77,6 +77,5 @@ dependencies {
     implementation("sh.calvin.reorderable:reorderable:3.1.0")
     implementation("com.github.skydoves:colorpicker-compose:1.3.0")
     implementation("net.engawapg.lib:zoomable:2.17.0")
-    implementation("com.mikepenz:aboutlibraries-compose-m3:15.3.0")
     implementation("com.jakewharton.timber:timber:5.0.1")
 }

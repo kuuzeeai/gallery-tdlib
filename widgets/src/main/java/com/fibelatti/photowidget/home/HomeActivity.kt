@@ -50,15 +50,12 @@ class HomeActivity : AppCompatActivity() {
 
         setContent {
             AppTheme {
-                HomeScreenNavDisplay(
+                HomeScreen(
                     homeViewModel = homeViewModel,
                     preparedIntent = preparedIntent,
                     onIntentConsume = { preparedIntent = null },
                     onCreateNewWidgetClick = ::createNewWidget,
                     onCreateTransparentWidgetClick = ::createTransparentWidget,
-                    onRestoreWidgetClick = ::restoreWidget,
-                    onAppLanguageClick = ::showTranslationsDialog,
-                    onShareClick = ::shareApp,
                 )
             }
         }
@@ -153,38 +150,6 @@ class HomeActivity : AppCompatActivity() {
         }
 
         startActivity(PhotoWidgetConfigureActivity.newTransparentWidgetIntent(context = this))
-    }
-
-    private fun restoreWidget(photoWidget: PhotoWidget) {
-        val intent: Intent = PhotoWidgetConfigureActivity.importWidgetIntent(
-            context = this,
-            photoWidget = photoWidget,
-        )
-        startActivity(intent)
-    }
-
-    private fun showTranslationsDialog() {
-        showMaterialAlertDialog {
-            setTitle(R.string.translations_dialog_title)
-            setMessage(R.string.translations_dialog_body)
-            setPositiveButton(R.string.translations_dialog_positive_action) { _, _ ->
-                startActivity(Intent(Intent.ACTION_VIEW, "https://crowdin.com/project/material-photo-widget".toUri()))
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                setNeutralButton(R.string.translations_dialog_neutral_action) { _, _ ->
-                    startActivity(appLocaleSettingsIntent(context = this@HomeActivity))
-                }
-            }
-            setNegativeButton(R.string.translations_dialog_negative_action) { _, _ -> }
-        }
-    }
-
-    private fun shareApp() {
-        ShareCompat.IntentBuilder(this)
-            .setType("text/plain")
-            .setChooserTitle(R.string.share_title)
-            .setText(getString(R.string.share_text, APP_URL))
-            .startChooser()
     }
 
     private fun showCrashReportDialog(pendingReport: PendingReport) {

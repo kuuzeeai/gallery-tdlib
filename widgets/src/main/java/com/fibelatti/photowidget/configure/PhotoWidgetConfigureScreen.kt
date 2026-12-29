@@ -327,14 +327,7 @@ private fun PhotoWidgetConfigureHomeScreen(
                     modifier = tabContentModifier,
                 )
             },
-            screenSaverTab = ifOrNull(state.isScreenSaverSource) {
-                {
-                    PhotoWidgetConfigureScreenSaverTab(
-                        viewModel = viewModel,
-                        modifier = tabContentModifier,
-                    )
-                }
-            },
+            screenSaverTab = null,
             isUpdating = isUpdating,
             onAddToHomeClick = viewModel::addNewWidget,
         )

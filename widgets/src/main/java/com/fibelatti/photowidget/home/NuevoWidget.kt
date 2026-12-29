@@ -22,6 +22,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fibelatti.photowidget.R
@@ -33,15 +34,19 @@ internal fun NuevoWidget(
     alCrear: (PhotoWidgetAspectRatio) -> Unit,
     alCrearTransparente: () -> Unit,
 ) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        PhotoWidgetAspectRatio.entries.forEach { formato ->
-            Tarjeta(stringResource(formato.label), stringResource(formato.description), { alCrear(formato) }) { Forma(formato) }
-        }
-        Tarjeta(stringResource(R.string.gallery_transparente), "", alCrearTransparente) {
-            Box(Modifier.size(52.dp).border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShapeForma))
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Se ven dos formas y la mitad de la siguiente
+        val ancho = (maxWidth - 16.dp - 20.dp) / 2.5f
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            PhotoWidgetAspectRatio.entries.forEach { formato ->
+                Tarjeta(ancho, stringResource(formato.label), stringResource(formato.description), { alCrear(formato) }) { Forma(formato) }
+            }
+            Tarjeta(ancho, stringResource(R.string.gallery_transparente), "", alCrearTransparente) {
+                Box(Modifier.size(52.dp).border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShapeForma))
+            }
         }
     }
 }
@@ -49,18 +54,20 @@ internal fun NuevoWidget(
 private val CircleShapeForma = androidx.compose.foundation.shape.CircleShape
 
 @Composable
-private fun Tarjeta(nombre: String, medida: String, alTocar: () -> Unit, forma: @Composable () -> Unit) {
+private fun Tarjeta(ancho: androidx.compose.ui.unit.Dp, nombre: String, medida: String, alTocar: () -> Unit, forma: @Composable () -> Unit) {
     Surface(
         onClick = alTocar,
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.width(100.dp).height(152.dp),
+        modifier = Modifier.width(ancho).height(206.dp),
     ) {
         androidx.compose.foundation.layout.Column(
             Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.height(70.dp), contentAlignment = Alignment.Center) { forma() }
+            Box(Modifier.height(116.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.graphicsLayer { scaleX = 1.6f; scaleY = 1.6f }) { forma() }
+            }
             androidx.compose.material3.Text(
                 nombre,
                 style = MaterialTheme.typography.labelLarge,
