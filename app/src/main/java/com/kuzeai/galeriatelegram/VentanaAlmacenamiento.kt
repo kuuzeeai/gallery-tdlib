@@ -85,7 +85,11 @@ fun PantallaAlmacenamiento(
     var datos by remember { mutableStateOf(Espacio.leer()) }
     var liberable by remember { mutableStateOf<Long?>(null) }
     val cambios = Liberar.cambios.intValue
-    val resumen = remember(elementos, visibles) { resumir(elementos ?: emptyList(), visibles ?: emptyList()) }
+    // Las fotos privadas no se suman en "Fotos": se muestran aparte
+    val resumen = remember(elementos, visibles) {
+        val privados = Privada.leer(ctx)
+        resumir(elementos.orEmpty().filterNot { !it.esVideo && it.id in privados }, visibles ?: emptyList())
+    }
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
 
