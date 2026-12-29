@@ -123,6 +123,32 @@ class PhotoWidgetConfigureViewModel @Inject constructor(
                 )
             }
 
+            // MIUI opens this screen for the just pinned widget: save what was being pinned
+            val pinned: Pair<PhotoWidget, Int>? = pinningCache.peek()
+            if (pinned != null &&
+                appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID &&
+                appWidgetId !in knownWidgets &&
+                pinningCache.claim()
+            ) {
+                withContext(NonCancellable) {
+                    try {
+                        savePhotoWidgetUseCase(
+                            draftWidgetId = pinned.second,
+                            appWidgetId = appWidgetId,
+                            photoWidget = pinned.first,
+                        )
+                    } finally {
+                        pinningCache.clear()
+                    }
+                }
+                _state += PhotoWidgetConfigureState.Message.AddWidget(
+                    appWidgetId = appWidgetId,
+                    transparent = pinned.first.transparent,
+                )
+                PhotoWidgetConfigureActivity.notifyWidgetPinned(appWidgetId = appWidgetId)
+                return@launch
+            }
+
             val sourceWidget: PhotoWidget? = checkForSourceWidget(
                 duplicateFromId = duplicateFromId,
                 restoreFromId = restoreFromId,

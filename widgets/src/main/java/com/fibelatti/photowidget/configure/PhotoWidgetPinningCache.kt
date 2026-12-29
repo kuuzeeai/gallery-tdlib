@@ -33,10 +33,19 @@ class PhotoWidgetPinningCache @Inject constructor() {
     var pendingDraftId: Int? = null
         private set
 
+    private var claimed: Boolean = false
+
+    /**
+     * Only the first caller (pinned callback or configure screen) gets to save the pending widget.
+     */
+    @Synchronized
+    fun claim(): Boolean = !claimed.also { claimed = true }
+
     /**
      * Sets the data corresponding to the widget that's being pinned.
      */
     fun populate(pendingWidget: PhotoWidget, draftWidgetId: Int) {
+        claimed = false
         this.pendingWidget = pendingWidget
         this.pendingDraftId = draftWidgetId
     }

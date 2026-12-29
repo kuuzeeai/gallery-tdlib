@@ -25,6 +25,9 @@ class PhotoWidgetPinnedReceiver : EntryPointBroadcastReceiver() {
         // The widget data is missing, it's impossible to continue
         val (photoWidget: PhotoWidget, draftWidgetId: Int) = pinningCache.peek() ?: return
 
+        // The configure screen may have already saved it (MIUI opens it for the new widget)
+        if (!pinningCache.claim()) return
+
         // A transparent widget is bound to its own provider, so the Samsung id-recovery workaround
         // and the final update below must target the matching provider.
         val providerIds: List<Int> = if (photoWidget.transparent) {
