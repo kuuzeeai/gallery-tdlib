@@ -280,16 +280,6 @@ private fun SettingsScreen(
         SegmentedColumn {
             item { shape: Shape ->
                 SettingsListItem(
-                    icon = rememberVectorPainter(AppIcons.HardDrive),
-                    label = R.string.photo_widget_home_data_saver,
-                    onClick = onDataSaverClick,
-                    description = R.string.photo_widget_home_data_saver_description,
-                    shape = shape,
-                )
-            }
-
-            item { shape: Shape ->
-                SettingsListItem(
                     icon = rememberVectorPainter(AppIcons.Backup),
                     label = R.string.photo_widget_home_backup,
                     onClick = onBackupClick,

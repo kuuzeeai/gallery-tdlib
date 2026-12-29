@@ -419,17 +419,6 @@ fun HomeScreen(
         ) { destination ->
             when (destination) {
                 HomeNavigationDestination.NEW_WIDGET -> {
-                    androidx.compose.foundation.layout.Column {
-                    NuevoWidget(
-                        alCrear = { aspectRatio ->
-                            if (aspectRatio == PhotoWidgetAspectRatio.CUSTOM) {
-                                customAspectRatioSheetState.showBottomSheet()
-                            } else {
-                                onCreateNewWidgetClick(aspectRatio, null, null)
-                            }
-                        },
-                        alCrearTransparente = onCreateTransparentWidgetClick,
-                    )
                     MyWidgetsScreen(
                         widgets = currentWidgets,
                         onWidgetClick = onWidgetClick,
@@ -439,9 +428,19 @@ fun HomeScreen(
                         },
                         highlightTransparentWidgets = highlightTransparentWidgets,
                         onHighlightTransparentWidgetsChange = onHighlightTransparentWidgetsChange,
-                        modifier = Modifier.weight(1f),
+                        encabezado = {
+                            NuevoWidget(
+                                alCrear = { aspectRatio ->
+                                    if (aspectRatio == PhotoWidgetAspectRatio.CUSTOM) {
+                                        customAspectRatioSheetState.showBottomSheet()
+                                    } else {
+                                        onCreateNewWidgetClick(aspectRatio, null, null)
+                                    }
+                                },
+                                alCrearTransparente = onCreateTransparentWidgetClick,
+                            )
+                        },
                     )
-                    }
                 }
 
                 HomeNavigationDestination.MY_WIDGETS -> {

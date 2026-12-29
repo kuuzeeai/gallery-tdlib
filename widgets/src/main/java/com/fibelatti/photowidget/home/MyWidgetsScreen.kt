@@ -16,6 +16,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -90,7 +92,55 @@ fun MyWidgetsScreen(
     highlightTransparentWidgets: Boolean,
     onHighlightTransparentWidgetsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    encabezado: (@Composable () -> Unit)? = null,
 ) {
+    if (encabezado != null) {
+        // Todo se desliza junto: formas, filtro y widgets
+        var fuente: PhotoWidgetSource? by rememberSaveable { mutableStateOf(null) }
+        val visibles = widgets.filter { (_, widget) ->
+            fuente == null || (widget.source == fuente && !widget.transparent)
+        }
+        Column(
+            modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
+        ) {
+            encabezado()
+            MyWidgetsSourceFilter(selectedSource = fuente, onSourceSelect = { fuente = it })
+            if (visibles.isEmpty()) {
+                EmptyGridPlaceholder(
+                    selectedSource = fuente,
+                    showCreateWidget = showCreateWidget,
+                    onCreateWidgetClick = onCreateWidgetClick,
+                )
+            } else {
+                visibles.chunked(2).forEach { fila ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        fila.forEach { (id, widget) ->
+                            WidgetGridItem(
+                                widget = widget,
+                                onClick = { onWidgetClick(id, widget) },
+                                enforcedShape = RoundedCornerShape(28.dp),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (fila.size == 1) Box(Modifier.weight(1f))
+                    }
+                }
+            }
+            if (fuente == null && widgets.any { (_, w) -> w.transparent && w.status == PhotoWidgetStatus.ACTIVE }) {
+                BooleanListItem(
+                    headlineText = stringResource(R.string.photo_widget_home_highlight_transparent_title),
+                    currentValue = highlightTransparentWidgets,
+                    onValueChange = onHighlightTransparentWidgetsChange,
+                    modifier = Modifier.padding(all = 16.dp),
+                    supportingText = stringResource(R.string.photo_widget_home_highlight_transparent_subtitle),
+                )
+            }
+        }
+        return
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,

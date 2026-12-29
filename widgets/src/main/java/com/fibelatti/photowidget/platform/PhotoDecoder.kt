@@ -62,7 +62,14 @@ class PhotoDecoder @Inject constructor(
             version = version,
         )
         val request: ImageRequest = ImageRequest.Builder(context)
-            .data(if (data.toString().contains(context.packageName)) File(data.toString()) else data)
+            .data(
+                when {
+                    // Una dirección file:// ya lleva la ruta; convertir el texto entero en File no abre nada
+                    data is android.net.Uri && data.scheme == "file" -> File(data.path.orEmpty())
+                    data.toString().contains(context.packageName) -> File(data.toString())
+                    else -> data
+                },
+            )
             .apply {
                 if (maxDimension != null && maxDimension > 0) {
                     if (cropAspectRatio != null) {
