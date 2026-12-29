@@ -59,7 +59,7 @@ private fun Tarjeta(ancho: androidx.compose.ui.unit.Dp, nombre: String, medida: 
         onClick = alTocar,
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.width(ancho).height(206.dp),
+        modifier = Modifier.width(ancho).height(206.dp).then(EstiloAnfitrion.toque),
     ) {
         androidx.compose.foundation.layout.Column(
             Modifier.padding(horizontal = 6.dp, vertical = 10.dp),

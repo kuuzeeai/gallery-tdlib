@@ -26,11 +26,12 @@ class App : Application(), androidx.work.Configuration.Provider {
         com.fibelatti.ui.theme.TemaExterno.esquema = { coloresWidgets() }
         com.fibelatti.photowidget.home.EstiloAnfitrion.cabecera = { CabeceraWidgets() }
         com.fibelatti.photowidget.home.EstiloAnfitrion.marco = { visible, contenido -> Crece(visible) { contenido() } }
+        com.fibelatti.photowidget.home.EstiloAnfitrion.toque = androidx.compose.ui.Modifier.registraToque()
         com.fibelatti.photowidget.home.EstiloAnfitrion.fondo = { androidx.compose.ui.Modifier.fondoVivo() }
         com.fibelatti.photowidget.home.SelectorAnfitrion.contenido = { nombres, elegido, alElegir ->
             FiltroTipo(
                 Apariencia.estiloFiltro(androidx.compose.ui.platform.LocalContext.current), elegido, null,
-                nombres, listOf(R.drawable.ic_galeria, R.drawable.ic_ajustes), alElegir
+                nombres, listOf(R.drawable.ic_filtro_todo, R.drawable.ic_foto, R.drawable.ic_video), alElegir
             )
         }
         Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()

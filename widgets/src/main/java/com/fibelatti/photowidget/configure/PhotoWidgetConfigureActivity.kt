@@ -14,8 +14,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.fibelatti.photowidget.home.EstiloAnfitrion
+import kotlinx.coroutines.delay
 import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,8 +65,7 @@ class PhotoWidgetConfigureActivity : AppCompatActivity() {
         // Let the system composite the real wallpaper (including live wallpapers) behind the
         // window so the widget preview can be shown directly on top of it. A transparent window
         // background is required, otherwise the opaque windowBackground paints over the wallpaper.
-        // Only the preview area is left transparent; every other screen keeps an opaque background.
-        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        // only once the entrance ends, so Widgets stays visible while this screen grows.
         window.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
 
         // When launched by the system widget picker there is no `transparent` extra, only the bound
@@ -75,17 +80,29 @@ class PhotoWidgetConfigureActivity : AppCompatActivity() {
         }
 
         setContent {
-            AppTheme {
-                val state: PhotoWidgetConfigureState by viewModel.state.collectAsStateWithLifecycle()
+            var visible by remember { mutableStateOf(false) }
+            LaunchedEffect(cerrando) {
+                visible = !cerrando
+                if (!cerrando) delay(450)
+                if (!this@PhotoWidgetConfigureActivity.cerrando) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+                }
+            }
 
-                PhotoWidgetConfigureScreen(
-                    viewModel = viewModel,
-                    isUpdating = intent.appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID,
-                    onBack = ::handleBackPress,
-                )
+            val marco = EstiloAnfitrion.marco ?: { _, contenido -> contenido() }
+            marco(visible) {
+                AppTheme {
+                    val state: PhotoWidgetConfigureState by viewModel.state.collectAsStateWithLifecycle()
 
-                SideEffect(state.messages) {
-                    state.messages.firstOrNull()?.let(::handleMessage)
+                    PhotoWidgetConfigureScreen(
+                        viewModel = viewModel,
+                        isUpdating = intent.appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID,
+                        onBack = ::handleBackPress,
+                    )
+
+                    SideEffect(state.messages) {
+                        state.messages.firstOrNull()?.let(::handleMessage)
+                    }
                 }
             }
         }
@@ -261,11 +278,19 @@ class PhotoWidgetConfigureActivity : AppCompatActivity() {
         finish()
     }
 
-    // La ventana muestra el fondo de pantalla: la animación del sistema la dejaba encima de Widgets
+    private var cerrando by mutableStateOf(false)
+
+    // Se encoge hacia donde se abrió antes de cerrar; sin la animación del sistema
     override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+        if (cerrando) return
+        cerrando = true
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        lifecycleScope.launch {
+            delay(250)
+            super@PhotoWidgetConfigureActivity.finish()
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
     }
 
     private fun requestPin(transparent: Boolean) {

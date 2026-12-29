@@ -12,6 +12,13 @@
         <item name="android:colorBackground">@color/color_background</item>
     </style>
 
+    <!-- Editor: translúcido y sin animación del sistema para crecer sobre Widgets -->
+    <style name="AppTheme.Editor">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="AppTheme.Widgets">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>

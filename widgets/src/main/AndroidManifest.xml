@@ -50,7 +50,7 @@
 
         <activity
             android:name=".configure.PhotoWidgetConfigureActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Editor"
             android:enableOnBackInvokedCallback="false"
             android:exported="true">
 

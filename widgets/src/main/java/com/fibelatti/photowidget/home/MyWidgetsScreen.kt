@@ -44,7 +44,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -96,40 +98,57 @@ fun MyWidgetsScreen(
 ) {
     if (encabezado != null) {
         // Todo se desliza junto: formas, filtro y widgets
-        var fuente: PhotoWidgetSource? by rememberSaveable { mutableStateOf(null) }
-        val visibles = widgets.filter { (_, widget) ->
-            fuente == null || (widget.source == fuente && !widget.transparent)
-        }
+        val fuentes: List<PhotoWidgetSource?> = listOf(null) + (PhotoWidgetSource.entries - PhotoWidgetSource.DIRECTORY)
+        val paginas = androidx.compose.foundation.pager.rememberPagerState { fuentes.size }
+        val alcance = androidx.compose.runtime.rememberCoroutineScope()
         Column(
             modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
         ) {
             encabezado()
-            MyWidgetsSourceFilter(selectedSource = fuente, onSourceSelect = { fuente = it })
-            if (visibles.isEmpty()) {
-                EmptyGridPlaceholder(
-                    selectedSource = fuente,
-                    showCreateWidget = showCreateWidget,
-                    onCreateWidgetClick = onCreateWidgetClick,
-                )
-            } else {
-                visibles.chunked(2).forEach { fila ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        fila.forEach { (id, widget) ->
-                            WidgetGridItem(
-                                widget = widget,
-                                onClick = { onWidgetClick(id, widget) },
-                                enforcedShape = RoundedCornerShape(28.dp),
-                                modifier = Modifier.weight(1f),
-                            )
+            MyWidgetsSourceFilter(
+                selectedSource = fuentes[paginas.targetPage],
+                onSourceSelect = { alcance.launch { paginas.animateScrollToPage(fuentes.indexOf(it)) } },
+            )
+            // Se pasa de un filtro a otro deslizando, como en Favoritos y Organizar
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = paginas,
+                modifier = Modifier.fillMaxWidth(),
+                beyondViewportPageCount = 2,
+                verticalAlignment = Alignment.Top,
+            ) { pagina ->
+                val fuente = fuentes[pagina]
+                val visibles = widgets.filter { (_, widget) ->
+                    fuente == null || (widget.source == fuente && !widget.transparent)
+                }
+                // Alto mínimo para poder deslizar también en el espacio vacío
+                Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 460.dp)) {
+                    if (visibles.isEmpty()) {
+                        EmptyGridPlaceholder(
+                            selectedSource = fuente,
+                            showCreateWidget = showCreateWidget,
+                            onCreateWidgetClick = onCreateWidgetClick,
+                        )
+                    } else {
+                        visibles.chunked(2).forEach { fila ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                fila.forEach { (id, widget) ->
+                                    WidgetGridItem(
+                                        widget = widget,
+                                        onClick = { onWidgetClick(id, widget) },
+                                        enforcedShape = RoundedCornerShape(28.dp),
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                if (fila.size == 1) Box(Modifier.weight(1f))
+                            }
                         }
-                        if (fila.size == 1) Box(Modifier.weight(1f))
                     }
                 }
             }
-            if (fuente == null && widgets.any { (_, w) -> w.transparent && w.status == PhotoWidgetStatus.ACTIVE }) {
+            if (paginas.currentPage == 0 && widgets.any { (_, w) -> w.transparent && w.status == PhotoWidgetStatus.ACTIVE }) {
                 BooleanListItem(
                     headlineText = stringResource(R.string.photo_widget_home_highlight_transparent_title),
                     currentValue = highlightTransparentWidgets,
@@ -253,6 +272,7 @@ private fun WidgetGridItem(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
+            .then(EstiloAnfitrion.toque)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -360,6 +380,16 @@ private fun MyWidgetsSourceFilter(
     modifier: Modifier = Modifier,
 ) {
     val options: List<PhotoWidgetSource?> = listOf(null) + (PhotoWidgetSource.entries - PhotoWidgetSource.DIRECTORY)
+
+    // Con Gallery, el filtro usa el estilo elegido en Ajustes
+    val anfitrion = SelectorAnfitrion.contenido
+    if (anfitrion != null) {
+        val nombres = options.map { stringResource(it?.label ?: R.string.photo_widget_home_filter_all) }
+        Box(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            anfitrion(nombres, options.indexOf(selectedSource)) { onSourceSelect(options[it]) }
+        }
+        return
+    }
 
     Row(
         modifier = modifier

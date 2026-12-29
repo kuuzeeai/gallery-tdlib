@@ -26,6 +26,9 @@ object EstiloAnfitrion {
 
     /** Entrada y salida iguales a las pantallas de Gallery. */
     var marco: (@Composable (visible: Boolean, contenido: @Composable () -> Unit) -> Unit)? = null
+
+    /** Recuerda dónde se tocó, para que la pantalla que se abra crezca desde ahí. */
+    var toque: Modifier = Modifier
 }
 
 /** Cabecera de widgets. */
