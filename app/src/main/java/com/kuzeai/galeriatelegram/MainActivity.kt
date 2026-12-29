@@ -127,19 +127,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 fun AppTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val modo = Apariencia.modo(context)
-    val paleta = Apariencia.paleta(context)
-    val oscuro = when (modo) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
-    val colores = if (paleta > 0) {
-        esquemaPaleta(PALETAS[paleta].tono, oscuro)
-    } else if (Build.VERSION.SDK_INT >= 31) {
-        if (oscuro) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        if (oscuro) darkColorScheme() else lightColorScheme()
-    }
     androidx.compose.material3.MaterialExpressiveTheme(
-        colorScheme = if (oscuro && modo == 3) colores.negroPuro() else colores,
+        colorScheme = coloresGallery(),
         motionScheme = MotionScheme.expressive(),
         content = content
     )

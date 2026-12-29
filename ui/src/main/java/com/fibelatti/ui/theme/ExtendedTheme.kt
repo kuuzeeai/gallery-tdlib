@@ -13,6 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+/** La app anfitriona (Gallery) pone aquí sus colores. */
+object TemaExterno {
+    var esquema: (@Composable () -> ColorScheme)? = null
+}
+
 @Composable
 fun ExtendedTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -20,7 +25,7 @@ fun ExtendedTheme(
     useTrueBlack: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme: ColorScheme = when {
+    val colorScheme: ColorScheme = TemaExterno.esquema?.invoke() ?: when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) {

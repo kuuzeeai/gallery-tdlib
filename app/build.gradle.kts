@@ -49,6 +49,7 @@ android {
 
 dependencies {
     implementation(project(":widgets"))
+    implementation(project(":ui"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("com.google.dagger:hilt-android:2.61")
     ksp("com.google.dagger:hilt-compiler:2.61")

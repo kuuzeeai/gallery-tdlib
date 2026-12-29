@@ -21,6 +21,7 @@ class App : Application(), androidx.work.Configuration.Provider {
         }
         ReporteError.instalar(this)
         com.fibelatti.photowidget.InicioWidgets.iniciar(this)
+        com.fibelatti.ui.theme.TemaExterno.esquema = { coloresWidgets() }
         Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()
     }
 
