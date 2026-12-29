@@ -27,7 +27,7 @@ class App : Application(), androidx.work.Configuration.Provider {
         com.fibelatti.photowidget.home.SelectorAnfitrion.contenido = { nombres, elegido, alElegir ->
             FiltroTipo(
                 Apariencia.estiloFiltro(androidx.compose.ui.platform.LocalContext.current), elegido, null,
-                nombres, listOf(R.drawable.ic_mas, R.drawable.ic_album, R.drawable.ic_ajustes), alElegir
+                nombres, listOf(R.drawable.ic_galeria, R.drawable.ic_ajustes), alElegir
             )
         }
         Thread { try { java.io.File(cacheDir, "compartir").deleteRecursively() } catch (_: Exception) {} }.start()

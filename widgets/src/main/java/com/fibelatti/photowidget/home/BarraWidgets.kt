@@ -26,12 +26,15 @@ internal fun BarraWidgets(
     currentDestination: HomeNavigationDestination,
     onDestinationClick: (HomeNavigationDestination) -> Unit,
 ) {
-    val destinos = HomeNavigationDestination.entries
-    val nombres = destinos.map { stringResource(it.label) }
+    // "Mis widgets" ya se ve debajo de las formas
+    val destinos = HomeNavigationDestination.entries.filter { it != HomeNavigationDestination.MY_WIDGETS }
+    val nombres = destinos.map {
+        if (it == HomeNavigationDestination.NEW_WIDGET) "Widgets" else stringResource(it.label)
+    }
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         EstiloAnfitrion.cabecera?.invoke()
         Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            SelectorAnfitrion.contenido?.invoke(nombres, currentDestination.ordinal) { onDestinationClick(destinos[it]) }
+            SelectorAnfitrion.contenido?.invoke(nombres, destinos.indexOf(currentDestination).coerceAtLeast(0)) { onDestinationClick(destinos[it]) }
         }
     }
 }
