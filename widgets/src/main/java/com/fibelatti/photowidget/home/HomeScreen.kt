@@ -544,7 +544,7 @@ private fun HomeNavigation(
     }
 }
 
-private enum class HomeNavigationDestination(
+internal enum class HomeNavigationDestination(
     @StringRes val label: Int,
     val icon: ImageVector,
     val iconSelected: ImageVector,
