@@ -75,7 +75,8 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
                 val format: ImageFormat = imageFormatDetector.getImageFormat(context = context, imageUri = source)
                 val extension: String = if (format == ImageFormat.JPEG) "jpg" else "png"
                 val newPhotoName = "${UUID.randomUUID()}.$extension"
-                val dataSaver: Boolean = userPreferencesStorage.dataSaver
+                // Siempre reducida a tamaño de pantalla para ocupar menos
+                val dataSaver = true
 
                 Timber.d("Data saver: $dataSaver")
 
@@ -109,6 +110,10 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
                         }
                     }
                 }
+            }.also { photo ->
+                // La copia temporal del selector de Gallery ya no hace falta
+                val path = source.path.orEmpty()
+                if (photo != null && "/selector_widgets/" in path) File(path).delete()
             }.onFailure { ensureActive() }.getOrNull()
         }
     }
@@ -182,6 +187,22 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
      *
      * @return the new [photo][LocalPhoto], or null if [write] couldn't complete
      */
+    /**
+     * La foto sin recortar es un enlace al original: no ocupa una segunda copia. Recortar reemplaza
+     * el enlace por un archivo propio. Si el enlace falla, se copia como antes.
+     */
+    private fun linkCroppedPhoto(originalPhoto: File, croppedPhoto: File) {
+        val temp: File = newInProgressFile(directory = checkNotNull(croppedPhoto.parentFile))
+        try {
+            temp.delete()
+            runCatching { android.system.Os.symlink("$ORIGINAL_DIR_NAME/${originalPhoto.name}", temp.path) }
+                .onFailure { originalPhoto.copyTo(target = temp, overwrite = true) }
+            check(temp.renameTo(croppedPhoto)) { "Failed to rename ${temp.name}" }
+        } finally {
+            temp.delete()
+        }
+    }
+
     private suspend fun newLocalPhoto(
         widgetDir: File,
         photoName: String,
@@ -192,19 +213,16 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
         val croppedPhoto = File(widgetDir, photoName)
 
         val tempOriginalPhoto: File = newInProgressFile(directory = widgetDir)
-        val tempCroppedPhoto: File = newInProgressFile(directory = widgetDir)
 
         try {
-            write(listOf(tempOriginalPhoto, tempCroppedPhoto))
+            write(listOf(tempOriginalPhoto))
 
-            if (tempOriginalPhoto.length() == 0L || tempCroppedPhoto.length() == 0L) return null
+            if (tempOriginalPhoto.length() == 0L) return null
 
-            // The cropped photo is moved first since without its original it is not listed or restored
-            check(tempCroppedPhoto.renameTo(croppedPhoto)) { "Failed to rename ${tempCroppedPhoto.name}" }
-            if (!tempOriginalPhoto.renameTo(originalPhoto)) {
-                croppedPhoto.delete()
-                error("Failed to rename ${tempOriginalPhoto.name}")
-            }
+            check(tempOriginalPhoto.renameTo(originalPhoto)) { "Failed to rename ${tempOriginalPhoto.name}" }
+            runCatching { linkCroppedPhoto(originalPhoto, croppedPhoto) }
+                .onFailure { originalPhoto.delete() }
+                .getOrThrow()
 
             return LocalPhoto(
                 photoId = photoName,
@@ -213,7 +231,6 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
             )
         } finally {
             tempOriginalPhoto.delete()
-            tempCroppedPhoto.delete()
         }
     }
 
@@ -339,14 +356,8 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
 
     private fun restoreCroppedPhoto(originalPhoto: File, croppedPhoto: File): Boolean {
         val restored: Boolean = runCatching {
-            val tempFile: File = newInProgressFile(directory = checkNotNull(croppedPhoto.parentFile))
-
-            runCatching {
-                originalPhoto.copyTo(target = tempFile, overwrite = true)
-                check(tempFile.renameTo(croppedPhoto)) {
-                    "Failed to rename ${tempFile.name} when restoring"
-                }
-            }.onFailure { tempFile.delete() }.getOrThrow()
+            check(originalPhoto.isFile) { "Original photo not found" }
+            linkCroppedPhoto(originalPhoto, croppedPhoto)
         }.onFailure {
             Timber.e(it, "Failed to restore the cropped photo")
         }.isSuccess
@@ -383,9 +394,8 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
             with(File("$originalPhotosDir/$photoId")) {
                 if (exists()) delete()
             }
-            with(File("$widgetDir/$photoId")) {
-                if (exists()) delete()
-            }
+            // Sin exists(): un enlace cuyo original ya se borró también se elimina
+            File("$widgetDir/$photoId").delete()
         }
     }
 
@@ -779,7 +789,9 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
         val addedFiles: MutableList<File> = mutableListOf()
 
         try {
-            for (croppedPhoto in listPhotoFiles(dir = sourceDir)) {
+            val sinRecorte = listPhotoFiles(dir = sourceDir).filter { Files.isSymbolicLink(it.toPath()) }
+
+            for (croppedPhoto in listPhotoFiles(dir = sourceDir) - sinRecorte.toSet()) {
                 copyWidgetFile(
                     source = croppedPhoto,
                     target = File(targetDir, croppedPhoto.name),
@@ -795,6 +807,15 @@ class PhotoWidgetInternalFileStorage @Inject constructor(
                     tempDir = targetDir,
                     addedFiles = addedFiles,
                 )
+            }
+
+            for (link in sinRecorte) {
+                val original = File(targetOriginalPhotosDir, link.name)
+                if (!original.isFile) continue
+                val target = File(targetDir, link.name)
+                val isNewFile = !target.exists()
+                linkCroppedPhoto(original, target)
+                if (isNewFile) addedFiles.add(target)
             }
         } catch (throwable: Throwable) {
             Timber.w("Deleting the photos of a failed copy %s", mapOf("targetDir" to targetDir.name))

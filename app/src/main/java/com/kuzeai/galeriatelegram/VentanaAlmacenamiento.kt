@@ -176,6 +176,14 @@ fun PantallaAlmacenamiento(
                         DatoTipo(Modifier.weight(1f), c.tertiary, R.drawable.ic_play, txt(R.string.s_videos), resumen.videos,
                             if (resumen.pesoVideos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoVideos) else null)
                     }
+                    val enPrivado = remember(elementos) {
+                        val privados = Privada.leer(ctx)
+                        elementos.orEmpty().count { !it.esVideo && it.id in privados }
+                    }
+                    Text(
+                        "${txt(R.string.s_private_photos)}: $enPrivado",
+                        style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant
+                    )
                 }
             }
 
