@@ -171,12 +171,7 @@ private fun ListaAlbumes(
         "privada" to DatosCajon(R.drawable.ic_candado, txt(R.string.s_private), alPrivada),
         "papelera" to DatosCajon(R.drawable.ic_borrar, txt(R.string.s_trash), alPapelera),
         "almacen" to DatosCajon(R.drawable.ic_almacen, txt(R.string.s_storage), alAlmacen),
-        "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes),
-        "widgets" to DatosCajon(R.drawable.ic_galeria, txt(R.string.s_widgets), {
-            // Sin animación del sistema: la pantalla crece sola desde la burbuja, como las demás
-            val opciones = android.app.ActivityOptions.makeCustomAnimation(ctx, 0, 0).toBundle()
-            ctx.startActivity(android.content.Intent(ctx, com.fibelatti.photowidget.home.HomeActivity::class.java), opciones)
-        })
+        "ajustes" to DatosCajon(R.drawable.ic_ajustes, txt(R.string.s_settings), alAjustes)
     )
     for (n in nombres) {
         datos["album:$n"] = DatosCajon(R.drawable.ic_album, n, { alAbrir(n) }) {

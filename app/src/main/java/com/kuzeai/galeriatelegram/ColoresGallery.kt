@@ -16,7 +16,7 @@ import androidx.core.view.WindowCompat
 
 private fun esOscuro(modo: Int, sistema: Boolean) = when (modo) { 1 -> false; 2, 3 -> true; else -> sistema }
 
-/** Colores elegidos en Apariencia; los usan Gallery y las pantallas de widgets. */
+/** Colores elegidos en Apariencia. */
 @Composable
 fun coloresGallery(): ColorScheme {
     val context = LocalContext.current
@@ -31,19 +31,4 @@ fun coloresGallery(): ColorScheme {
         if (oscuro) darkColorScheme() else lightColorScheme()
     }
     return if (modo == 3) colores.negroPuro() else colores
-}
-
-/** Igual, ajustando además los iconos de las barras del sistema (pantallas de widgets). */
-@Composable
-fun coloresWidgets(): ColorScheme {
-    val view = LocalView.current
-    val oscuro = esOscuro(Apariencia.modo(LocalContext.current), isSystemInDarkTheme())
-    SideEffect {
-        val ventana = (view.context as? Activity)?.window ?: return@SideEffect
-        WindowCompat.getInsetsController(ventana, view).apply {
-            isAppearanceLightStatusBars = !oscuro
-            isAppearanceLightNavigationBars = !oscuro
-        }
-    }
-    return coloresGallery()
 }

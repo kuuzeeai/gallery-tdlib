@@ -208,8 +208,6 @@
     <string name="s_videos">"Videos"</string>
     <string name="s_photos">"Photos"</string>
     <string name="s_all">"All"</string>
-    <string name="s_widget_from_phone">"From phone"</string>
-    <string name="s_widget_add_photos">"Add photos"</string>
     <string name="s_docs_tab">"Documents"</string>
     <string name="s_docs_reading">"Checking… %1$d left"</string>
     <string name="s_docs_empty">"No documents"</string>
@@ -360,13 +358,17 @@
     <string name="s_filter_capsule">"Capsule"</string>
     <string name="s_filter_text">"Text"</string>
     <string name="s_filter_expand">"Expanding"</string>
-    <string name="s_new_welcome">"Welcome to 5.2.0"</string>
-    <string name="s_w_widgets">"Widgets are here"</string>
-    <string name="s_w_widgets_text">"Put your photos on your home screen: Albums → Widgets, tap a shape, pick your photos and add it."</string>
-    <string name="s_w_credit">"With credit"</string>
-    <string name="s_w_credit_text">"Widgets are based on Material Photo Widget, created by Filipe Belatti (Apache-2.0 license). Thank you! The link is in About."</string>
-    <string name="s_w_theme">"New Perla theme"</string>
-    <string name="s_w_theme_text">"White and soft gray. Turn it on in Settings → Appearance → Palette → Perla."</string>
+    <string name="s_new_welcome">"Welcome to 5.1.0"</string>
+    <string name="s_new_lens">"Text, QR and images"</string>
+    <string name="s_new_lens_text">"Hold an open photo: drag to copy its text, tap a QR to open it or search the image with Google."</string>
+    <string name="s_new_docs">"Documents apart"</string>
+    <string name="s_new_docs_text">"The app reads the text in your photos and groups documents and PDFs apart. See them in Organize."</string>
+    <string name="s_new_autodel">"Delete after upload"</string>
+    <string name="s_new_autodel_text">"When on, what is already uploaded to Telegram is deleted from your phone to free up space. Find it in the backup settings."</string>
+    <string name="s_new_screens">"Refreshed screens"</string>
+    <string name="s_new_screens_text">"Favorites, Organize and Trash have a new design that is easier to browse."</string>
+    <string name="s_new_covers">"Album cover"</string>
+    <string name="s_new_covers_text">"Pick a cover photo when you create an album, or change it when you edit it."</string>
     <string name="s_tiles_top">"Move above albums"</string>
     <string name="s_tiles_bottom">"Move below albums"</string>
     <string name="s_if_you_forget_it_it_can_t_be">"If you forget it, it can’t be recovered."</string>
@@ -583,7 +585,5 @@
     <string name="s_lens_translate">"Translate"</string>
     <string name="s_lens_find">"Search"</string>
     <string name="s_lens_image">"Search image"</string>
-    <string name="s_widgets">Widgets</string>
-    <string name="s_widgets_resumen">Photos on your home screen</string>
     <string name="s_private_photos">Private</string>
 </resources>

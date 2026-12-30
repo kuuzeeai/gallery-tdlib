@@ -73,9 +73,6 @@ internal fun PantallaAcerca(alCerrar: () -> Unit, cerrarSesion: suspend () -> St
             FilaAcerca(R.drawable.ic_compartir, txt(R.string.s_code_on_github), txt(R.string.s_kuuzeeai_gallery_tdlib_give)) {
                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
             }
-            FilaAcerca(R.drawable.ic_galeria, "Widgets", "Material Photo Widget · Filipe Belatti · Apache-2.0") {
-                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/fibelatti/photo-widget"))) }
-            }
             FilaAcerca(R.drawable.ic_info, txt(R.string.s_report_error), txt(R.string.s_report_error_sub)) { ReporteError.abrir(ctx) }
         }
         SeccionAjuste(txt(R.string.s_account), indice = 1) {

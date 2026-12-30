@@ -1,15 +1,12 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
-    id("com.google.dagger.hilt.android")
 }
 
 android {
     androidResources { generateLocaleConfig = true }
     namespace = "com.kuzeai.galeriatelegram"
     compileSdk = 37
-    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.kuzeai.galeriatelegram"
@@ -43,17 +40,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        isCoreLibraryDesugaringEnabled = true
     }
 }
 
 dependencies {
-    implementation(project(":widgets"))
-    implementation(project(":ui"))
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("com.google.dagger:hilt-android:2.61")
-    ksp("com.google.dagger:hilt-compiler:2.61")
-    ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.16.0")

@@ -105,14 +105,6 @@ internal data class Tablero(val cajones: List<Cajon>) {
                 val alFinal = p.getBoolean("tablero_arriba", false)
                 lista.add(if (alFinal) lista.size else 0, Cajon("crear", 2, 3))
             }
-            // Widgets encima de Privado: se aplica una sola vez, también a un tablero ya personalizado
-            if (!p.getBoolean("widgets_sobre_privada", false)) {
-                val widgets = lista.first { it.id == "widgets" }
-                lista.remove(widgets)
-                lista.add(lista.indexOfFirst { it.id == "privada" }.coerceAtLeast(0), widgets)
-                Tablero(lista).guardar(ctx)
-                p.edit().putBoolean("widgets_sobre_privada", true).apply()
-            }
             return Tablero(lista)
         }
     }

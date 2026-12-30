@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "GaleriaTelegram"
-include(":app", ":widgets", ":ui")
+include(":app")
