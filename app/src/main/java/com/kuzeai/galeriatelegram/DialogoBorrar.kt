@@ -43,7 +43,7 @@ internal fun DialogoBorrar(titulo: String, alCancelar: () -> Unit, alConfirmar: 
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(checked = definitivo, onCheckedChange = null)
+                    androidx.compose.material3.RadioButton(selected = definitivo, onClick = null)
                     Spacer(Modifier.width(12.dp))
                     Text(txt(R.string.s_delete_permanently))
                 }

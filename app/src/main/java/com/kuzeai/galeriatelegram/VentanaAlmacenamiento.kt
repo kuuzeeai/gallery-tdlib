@@ -190,10 +190,12 @@ fun PantallaAlmacenamiento(
                         DatoTipo(Modifier.weight(1f), c.tertiary, R.drawable.ic_play, txt(R.string.s_videos), resumen.videos,
                             if (resumen.pesoVideos > 0L) Formatter.formatShortFileSize(ctx, resumen.pesoVideos) else null)
                     }
-                    DatoTipo(Modifier.fillMaxWidth(), c.secondary, R.drawable.ic_candado, txt(R.string.s_private_photos), enPrivado.size,
-                        if (pesoPrivado > 0L) Formatter.formatShortFileSize(ctx, pesoPrivado) else null)
-                    DatoTipo(Modifier.fillMaxWidth(), c.error, R.drawable.ic_borrar, txt(R.string.s_trash), enPapelera.size,
-                        if (pesoPapelera > 0L) Formatter.formatShortFileSize(ctx, pesoPapelera) else null)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        DatoTipo(Modifier.weight(1f), c.secondary, R.drawable.ic_candado, txt(R.string.s_private_photos), enPrivado.size,
+                            if (pesoPrivado > 0L) Formatter.formatShortFileSize(ctx, pesoPrivado) else null)
+                        DatoTipo(Modifier.weight(1f), c.error, R.drawable.ic_borrar, txt(R.string.s_trash), enPapelera.size,
+                            if (pesoPapelera > 0L) Formatter.formatShortFileSize(ctx, pesoPapelera) else null)
+                    }
                 }
             }
 
