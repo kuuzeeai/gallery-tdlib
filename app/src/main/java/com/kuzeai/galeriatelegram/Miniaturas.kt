@@ -195,16 +195,11 @@ object Miniaturas {
         return r
     }
 
-    /** Último motivo por el que falló una descarga, para mostrarlo en el aviso. */
-    @Volatile var ultimoError: String = ""
-
     suspend fun rutaArchivo(c: TdlClient, fileId: Int): String? {
         val r = c.downloadFile(
             fileId = fileId, priority = 1, offset = 0L, limit = 0L, synchronous = true
         )
-        if (r is TdlResult.Failure) ultimoError = "Telegram ${r.code}: ${r.message}"
         if (r !is TdlResult.Success) return null
-        if (r.result.local.path.isEmpty()) ultimoError = "Telegram no entregó el archivo"
         return r.result.local.path.ifEmpty { null }
     }
 
