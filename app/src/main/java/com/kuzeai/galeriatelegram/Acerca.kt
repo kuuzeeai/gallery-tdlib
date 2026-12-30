@@ -35,7 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-internal const val REPO_URL = "https://github.com/kuuzeeai/gallery-tdlib"
+internal const val REPO_URL = "https://github.com/kuzeOfc/gallery-tdlib"
 
 @Composable
 private fun FilaAcerca(icono: Int, titulo: String, resumen: String, peligro: Boolean = false, alTocar: (() -> Unit)? = null) {

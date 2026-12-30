@@ -44,7 +44,7 @@ internal object ReporteError {
         val cuerpo = "**¿Qué pasó?**\n(escribe aquí)\n\n---\n" +
             "App: ${BuildConfig.VERSION_NAME}\nTeléfono: ${Build.MANUFACTURER} ${Build.MODEL}\nAndroid: ${Build.VERSION.RELEASE}\n\n" +
             "Último cierre:\n```\n$error\n```\n\nTransmitir a TV:\n```\n${tv()}\n```"
-        val url = Uri.parse("https://github.com/kuuzeeai/gallery-tdlib/issues/new").buildUpon()
+        val url = Uri.parse("https://github.com/kuzeOfc/gallery-tdlib/issues/new").buildUpon()
             .appendQueryParameter("title", "Error: ")
             .appendQueryParameter("body", cuerpo)
             .build()
