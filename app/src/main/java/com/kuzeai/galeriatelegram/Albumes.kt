@@ -198,6 +198,7 @@ private fun ListaAlbumes(
     if (creando) {
         DialogoApp(
             onDismissRequest = { creando = false },
+            rigidez = 150f,
             title = { Text(txt(R.string.s_create_album)) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -206,13 +207,14 @@ private fun ListaAlbumes(
                         value = nombre,
                         onValueChange = { nombre = it },
                         singleLine = true,
+                        isError = nombre.trim() in albumes, // nombre repetido
                         label = { Text(txt(R.string.s_album_name)) }
                     )
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = nombre.isNotBlank(),
+                    enabled = nombre.isNotBlank() && nombre.trim() !in albumes,
                     onClick = { alCrear(nombre.trim(), portadaNueva); creando = false }
                 ) { Text(txt(R.string.s_create)) }
             },

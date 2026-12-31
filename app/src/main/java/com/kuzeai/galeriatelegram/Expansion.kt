@@ -102,8 +102,8 @@ internal fun <T : Any> SubeSelector(valor: T?, modifier: Modifier = Modifier, co
     AnimatedVisibility(
         visible = valor != null,
         modifier = modifier.fillMaxSize(),
-        enter = slideInVertically(spring(0.85f, 180f)) { it } + fadeIn(tween(350)),
-        exit = slideOutVertically(tween(420)) { it } + fadeOut(tween(420))
+        enter = slideInVertically(spring(0.9f, 70f)) { it } + fadeIn(tween(600)),
+        exit = slideOutVertically(tween(700)) { it } + fadeOut(tween(700))
     ) {
         ultimo?.let { contenido(it) }
     }

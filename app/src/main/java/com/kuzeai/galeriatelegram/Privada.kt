@@ -549,6 +549,7 @@ private fun ContenidoPrivada(
     if (creando) {
         DialogoApp(
             onDismissRequest = { creando = false },
+            rigidez = 150f,
             title = { Text(txt(R.string.s_create_album)) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -557,6 +558,7 @@ private fun ContenidoPrivada(
                         value = nombreNueva,
                         onValueChange = { nombreNueva = it.replace("|", "") },
                         singleLine = true,
+                        isError = nombreNueva.trim() in carpetas.keys, // nombre repetido
                         label = { Text(txt(R.string.s_album_name)) }
                     )
                 }

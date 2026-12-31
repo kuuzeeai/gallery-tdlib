@@ -38,11 +38,12 @@ internal fun DialogoApp(
     modifier: Modifier = Modifier,
     dismissButton: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
-    text: @Composable (() -> Unit)? = null
+    text: @Composable (() -> Unit)? = null,
+    rigidez: Float = Spring.StiffnessMediumLow
 ) {
     val c = MaterialTheme.colorScheme
     val p = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { p.animateTo(1f, spring(0.62f, Spring.StiffnessMediumLow)) }
+    LaunchedEffect(Unit) { p.animateTo(1f, spring(0.62f, rigidez)) }
     Dialog(onDismissRequest = onDismissRequest, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         MaterialExpressiveTheme(
             colorScheme = c,
