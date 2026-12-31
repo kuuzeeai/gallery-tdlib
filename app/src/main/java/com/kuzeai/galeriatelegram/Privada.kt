@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -428,9 +429,11 @@ private fun ContenidoPrivada(
             Modifier.fillMaxWidth()
                 .windowInsetsTopHeight(WindowInsets.statusBars)
         )
+        val nombresCarpetas = carpetas.keys.sorted()
         val cabecera: @Composable () -> Unit = {
+          Column {
             Row(
-                Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 40.dp, bottom = 12.dp),
+                Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 40.dp),
                 verticalAlignment = Alignment.Top
             ) {
                 Column(Modifier.weight(1f)) {
@@ -440,22 +443,6 @@ private fun ContenidoPrivada(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    val nombresCarpetas = carpetas.keys.sorted()
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) {
-                            FiltroTipo(
-                                estilo = Apariencia.estiloFiltro(ctx),
-                                filtro = carpetaSel?.let { nombresCarpetas.indexOf(it) + 1 } ?: 0,
-                                cantidad = null,
-                                nombres = listOf("Todas") + nombresCarpetas,
-                                iconos = listOf(R.drawable.ic_filtro_todo) + nombresCarpetas.map { R.drawable.ic_album },
-                                alFiltrar = { i -> carpetaSel = if (i == 0) null else nombresCarpetas[i - 1] }
-                            )
-                        }
-                        FilledTonalIconButton(onClick = { creando = true }, modifier = Modifier.size(44.46.dp)) {
-                            Icon(pintor(R.drawable.ic_agregar), contentDescription = "Nueva carpeta", modifier = Modifier.size(20.52.dp))
-                        }
-                    }
                 }
                 FilledTonalIconButton(onClick = { cambiarClave = true }, modifier = Modifier.size(44.46.dp)) {
                     Icon(
@@ -481,8 +468,41 @@ private fun ContenidoPrivada(
                     )
                 }
             }
+            Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    FiltroTipo(
+                        estilo = Apariencia.estiloFiltro(ctx),
+                        filtro = carpetaSel?.let { nombresCarpetas.indexOf(it) + 1 } ?: 0,
+                        cantidad = null,
+                        nombres = listOf("Todas") + nombresCarpetas,
+                        iconos = listOf(R.drawable.ic_filtro_todo) + nombresCarpetas.map { R.drawable.ic_album },
+                        alFiltrar = { i -> carpetaSel = if (i == 0) null else nombresCarpetas[i - 1] }
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                FilledTonalIconButton(onClick = { creando = true }, modifier = Modifier.size(44.46.dp)) {
+                    Icon(pintor(R.drawable.ic_album), contentDescription = "Nueva carpeta", modifier = Modifier.size(20.52.dp))
+                }
+            }
+          }
         }
-        Box(Modifier.fillMaxSize()) {
+        // Deslizar a un lado u otro cambia de carpeta, como en Favoritos y la galería
+        Box(Modifier.fillMaxSize().pointerInput(nombresCarpetas) {
+            var total = 0f
+            val umbral = 80.dp.toPx()
+            detectHorizontalDragGestures(
+                onDragStart = { total = 0f },
+                onDragCancel = { total = 0f },
+                onDragEnd = {
+                    val actual = carpetaSel?.let { nombresCarpetas.indexOf(it) + 1 } ?: 0
+                    val i = if (total < -umbral) minOf(nombresCarpetas.size, actual + 1)
+                    else if (total > umbral) maxOf(0, actual - 1)
+                    else actual
+                    carpetaSel = if (i == 0) null else nombresCarpetas[i - 1]
+                    total = 0f
+                }
+            ) { _, dx -> total += dx }
+        }) {
             if (lista.isEmpty()) {
                 Column(Modifier.fillMaxSize()) {
                     cabecera()
