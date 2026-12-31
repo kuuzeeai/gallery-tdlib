@@ -246,7 +246,9 @@ private fun BarraSeleccion(
                 }
             }
             if (alCarpeta != null) {
-                TextButton(onClick = { alCarpeta(elegidos); alSalir() }, enabled = !ocupado) { Text("Carpeta") }
+                IconButton(onClick = { alCarpeta(elegidos); alSalir() }, enabled = !ocupado) {
+                    Icon(pintor(R.drawable.ic_album), contentDescription = "Mover a carpeta")
+                }
             }
             if (alPortada != null && elegidos.size == 1) {
                 TextButton(

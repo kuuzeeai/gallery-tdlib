@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
@@ -30,12 +29,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -440,33 +440,21 @@ private fun ContenidoPrivada(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = carpetaSel == null,
-                            onClick = { carpetaSel = null },
-                            shape = CircleShape,
-                            label = { Text("Todas") }
-                        )
-                        carpetas.keys.sorted().forEach { n ->
-                            FilterChip(
-                                selected = carpetaSel == n,
-                                onClick = { carpetaSel = n },
-                                shape = CircleShape,
-                                label = { Text(n) }
+                    val nombresCarpetas = carpetas.keys.sorted()
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) {
+                            FiltroTipo(
+                                estilo = Apariencia.estiloFiltro(ctx),
+                                filtro = carpetaSel?.let { nombresCarpetas.indexOf(it) + 1 } ?: 0,
+                                cantidad = null,
+                                nombres = listOf("Todas") + nombresCarpetas,
+                                iconos = listOf(R.drawable.ic_filtro_todo) + nombresCarpetas.map { R.drawable.ic_album },
+                                alFiltrar = { i -> carpetaSel = if (i == 0) null else nombresCarpetas[i - 1] }
                             )
                         }
-                        FilterChip(
-                            selected = false,
-                            onClick = { creando = true },
-                            shape = CircleShape,
-                            label = { Text("Nueva carpeta") },
-                            leadingIcon = {
-                                Icon(pintor(R.drawable.ic_agregar), contentDescription = null, modifier = Modifier.size(18.dp))
-                            }
-                        )
+                        FilledTonalIconButton(onClick = { creando = true }, modifier = Modifier.size(44.46.dp)) {
+                            Icon(pintor(R.drawable.ic_agregar), contentDescription = "Nueva carpeta", modifier = Modifier.size(20.52.dp))
+                        }
                     }
                 }
                 FilledTonalIconButton(onClick = { cambiarClave = true }, modifier = Modifier.size(44.46.dp)) {
@@ -541,15 +529,15 @@ private fun ContenidoPrivada(
     }
 
     if (creando) {
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { creando = false },
             title = { Text("Nueva carpeta") },
             text = {
-                TextField(
+                OutlinedTextField(
                     value = nombreNueva,
                     onValueChange = { nombreNueva = it.replace("|", "") },
                     singleLine = true,
-                    placeholder = { Text("Nombre") }
+                    label = { Text("Nombre") }
                 )
             },
             confirmButton = {
@@ -562,7 +550,7 @@ private fun ContenidoPrivada(
                         nombreNueva = ""
                         creando = false
                     }
-                ) { Text(txt(R.string.s_save)) }
+                ) { Text(txt(R.string.s_create)) }
             },
             dismissButton = { TextButton(onClick = { creando = false }) { Text(txt(R.string.s_cancel)) } }
         )
@@ -570,25 +558,32 @@ private fun ContenidoPrivada(
 
     eligiendo?.let { sel ->
         val ids = sel.map { it.id }.toSet()
-        AlertDialog(
+        DialogoApp(
             onDismissRequest = { eligiendo = null },
             title = { Text("Mover a carpeta") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = {
-                        guardarCarpetas(carpetas.mapValues { it.value - ids })
-                        eligiendo = null
-                    }) { Text("Sin carpeta") }
-                    carpetas.keys.sorted().forEach { n ->
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (sel.any { it.id in carpetas.values.flatten() }) {
                         TextButton(onClick = {
-                            guardarCarpetas(carpetas.mapValues { (k, v) -> if (k == n) v + ids else v - ids })
+                            guardarCarpetas(carpetas.mapValues { it.value - ids })
                             eligiendo = null
-                        }) { Text(n) }
+                        }) { Text("Quitar de carpeta", color = MaterialTheme.colorScheme.error) }
+                    }
+                    carpetas.keys.sorted().forEach { n ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                guardarCarpetas(carpetas.mapValues { (k, v) -> if (k == n) v + ids else v - ids })
+                                eligiendo = null
+                            }.padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(pintor(R.drawable.ic_album), contentDescription = null)
+                            Text(n, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
+                        }
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { eligiendo = null }) { Text(txt(R.string.s_cancel)) } }
+            confirmButton = { TextButton(onClick = { eligiendo = null }) { Text(txt(R.string.s_cancel)) } }
         )
     }
 
