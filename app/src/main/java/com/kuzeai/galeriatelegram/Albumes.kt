@@ -88,6 +88,7 @@ fun Albumes(
                     // La portada es solo portada: el álbum nace vacío
                     guardarAlbumes(albumes + (n to emptySet<Long>()))
                     if (portada != null) alPortada(n, portada)
+                    alAgregar(n) // enseguida se eligen las fotos de la galería
                 }
             }
         )
@@ -222,7 +223,7 @@ private fun ListaAlbumes(
 
 /** Cuadro de portada con su rótulo; al tocarlo se elige o cambia la foto. */
 @Composable
-private fun CajaPortada(elementos: List<ItemGaleria>?, id: Long?, alElegir: (Long) -> Unit) {
+internal fun CajaPortada(elementos: List<ItemGaleria>?, id: Long?, alElegir: (Long) -> Unit) {
     var eligiendo by remember { mutableStateOf(false) }
     val foto = elementos?.firstOrNull { it.id == id }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -392,7 +393,7 @@ private fun TarjetaCrear(alTocar: () -> Unit) {
 }
 
 @Composable
-private fun DetalleAlbum(
+internal fun DetalleAlbum(
     modifier: Modifier,
     nombre: String,
     elementos: List<ItemGaleria>?,
@@ -406,7 +407,8 @@ private fun DetalleAlbum(
     portada: Long?,
     alRenombrar: (String, Long?) -> Unit,
     alEliminar: () -> Unit,
-    alPortada: (Long) -> Unit = {}
+    alPortada: (Long) -> Unit = {},
+    elementosPortada: List<ItemGaleria>? = elementos
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val estado = rememberLazyGridState()
@@ -485,7 +487,7 @@ private fun DetalleAlbum(
             title = { Text(txt(R.string.s_edit_album)) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CajaPortada(elementos, portadaEditada ?: portada) { portadaEditada = it }
+                    CajaPortada(elementosPortada, portadaEditada ?: portada) { portadaEditada = it }
                     OutlinedTextField(
                         value = texto,
                         onValueChange = { texto = it },

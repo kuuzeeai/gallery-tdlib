@@ -9,11 +9,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -49,15 +45,6 @@ private val ICONOS_FILTRO = listOf(R.drawable.ic_filtro_todo, R.drawable.ic_foto
 
 private fun nombresFiltro() = listOf(txt(R.string.s_all), txt(R.string.s_photos), txt(R.string.s_videos))
 
-/** Desplaza la fila para que se vea la opción elegida (al deslizar entre muchas). */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun aLaVista(activo: Boolean): Modifier {
-    val pedido = remember { BringIntoViewRequester() }
-    LaunchedEffect(activo) { if (activo) pedido.bringIntoView() }
-    return Modifier.bringIntoViewRequester(pedido)
-}
-
 /** Filtro Todo / Fotos / Videos. Estilos: 0 actual, 1 cápsula, 2 texto, 3 expandible. */
 @Composable
 internal fun FiltroTipo(
@@ -73,20 +60,18 @@ internal fun FiltroTipo(
     when (estilo) {
         0 -> Row(margen.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             nombres.forEachIndexed { i, t ->
-                FilterChip(selected = filtro == i, onClick = { alFiltrar(i) }, modifier = aLaVista(filtro == i), shape = CircleShape, label = { Text(t) })
+                FilterChip(selected = filtro == i, onClick = { alFiltrar(i) }, shape = CircleShape, label = { Text(t) })
             }
         }
         1 -> BoxWithConstraints(margen.clip(CircleShape).background(c.surfaceContainerHigh).padding(5.dp).height(44.dp)) {
-            // Con más de tres (carpetas) cada una conserva su ancho y la fila se desliza
-            val ancho = maxWidth / nombres.size.coerceAtMost(3)
+            val ancho = maxWidth / nombres.size
             val x by animateDpAsState(ancho * filtro, spring(0.75f, 400f), label = "pastilla")
-            Box(Modifier.horizontalScroll(rememberScrollState())) {
             Box(Modifier.offset(x = x).width(ancho).fillMaxHeight().background(c.primary, CircleShape))
             Row {
                 nombres.forEachIndexed { i, t ->
                     val color = if (filtro == i) c.onPrimary else c.onSurfaceVariant
                     Row(
-                        aLaVista(filtro == i).width(ancho).fillMaxHeight().clip(CircleShape).clickable { alFiltrar(i) },
+                        Modifier.width(ancho).fillMaxHeight().clip(CircleShape).clickable { alFiltrar(i) },
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -97,11 +82,10 @@ internal fun FiltroTipo(
                 }
             }
         }
-            }
-        2 -> Row(margen.padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
+        2 -> Row(margen.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
             nombres.forEachIndexed { i, t ->
                 val activo = filtro == i
-                Column(aLaVista(activo).clip(CircleShape).clickable { alFiltrar(i) }.animateContentSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.clip(CircleShape).clickable { alFiltrar(i) }.animateContentSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         t,
                         style = if (activo) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
@@ -112,14 +96,14 @@ internal fun FiltroTipo(
                 }
             }
         }
-        else -> Row(margen.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        else -> Row(margen, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             nombres.forEachIndexed { i, t ->
                 val activo = filtro == i
                 val fondo by animateColorAsState(if (activo) c.primary else c.surfaceContainerHigh, spring(stiffness = 250f), label = "fondo")
                 val color by animateColorAsState(if (activo) c.onPrimary else c.onSurfaceVariant, spring(stiffness = 250f), label = "color")
                 val lado by animateDpAsState(if (activo) 24.dp else 12.dp, spring(0.7f, 250f), label = "lado")
                 Row(
-                    aLaVista(activo).height(44.dp).clip(CircleShape).background(fondo).clickable { alFiltrar(i) }
+                    Modifier.height(44.dp).clip(CircleShape).background(fondo).clickable { alFiltrar(i) }
                         .widthIn(min = 44.dp).padding(horizontal = lado),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically

@@ -60,12 +60,12 @@ private fun esAlbum(id: String) = id == "crear" || id.startsWith("album:")
 private fun altoMinimo(id: String) = if (esAlbum(id)) 2 else 1
 private fun altoMaximo(id: String) = if (esAlbum(id)) 6 else 3
 
-internal data class Tablero(val cajones: List<Cajon>) {
+internal data class Tablero(val cajones: List<Cajon>, val clave: String = "tablero2") {
     fun guardar(ctx: Context) {
         val datos = org.json.JSONArray()
         cajones.forEach { datos.put(org.json.JSONArray().put(it.id).put(it.w).put(it.h)) }
         ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).edit()
-            .putString("tablero2", datos.toString()).apply()
+            .putString(clave, datos.toString()).apply()
     }
 
     /** Quita los álbumes que ya no existen y pone los nuevos antes de "Crear álbum". */
@@ -74,10 +74,27 @@ internal data class Tablero(val cajones: List<Cajon>) {
         val lista = cajones.filter { !it.id.startsWith("album:") || it.id in ids }.toMutableList()
         val nuevos = ids.filter { id -> lista.none { it.id == id } }.map { Cajon(it, 2, 3) }
         lista.addAll(lista.indexOfFirst { it.id == "crear" }.coerceAtLeast(0), nuevos)
-        return Tablero(lista)
+        return copy(cajones = lista)
     }
 
     companion object {
+        /** Los cajones de la carpeta privada: solo sus álbumes y "Crear álbum", guardados aparte. */
+        fun leerPrivado(ctx: Context): Tablero {
+            val clave = "tableroPrivado"
+            val texto = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).getString(clave, null)
+            val guardados = texto?.let {
+                runCatching {
+                    val a = org.json.JSONArray(it)
+                    (0 until a.length()).map { i ->
+                        val x = a.getJSONArray(i)
+                        Cajon(x.getString(0), x.getInt(1).coerceIn(1, 4), x.getInt(2).coerceIn(2, 6))
+                    }
+                }.getOrNull()
+            }.orEmpty().distinctBy { it.id }
+            val crear = if (guardados.any { it.id == "crear" }) emptyList() else listOf(Cajon("crear", 2, 3))
+            return Tablero(guardados + crear, clave)
+        }
+
         fun leer(ctx: Context, ordenBurbujas: List<String>): Tablero {
             val base = listOf(Cajon("favoritos", 2, 3), Cajon("organizar", 2, 3)) +
                 (ordenBurbujas + OrdenBurbujas.porDefecto).distinct().map { Cajon(it, 2, 1) }

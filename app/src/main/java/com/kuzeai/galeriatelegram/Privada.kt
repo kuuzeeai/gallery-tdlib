@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,6 +95,16 @@ object Privada {
 
     fun guardarCarpetas(ctx: Context, carpetas: Map<String, Set<Long>>) {
         prefs(ctx).edit().putStringSet("carpetasPrivadas", carpetas.map { (n, ids) -> n + "|" + ids.joinToString(",") }.toSet()).apply()
+    }
+
+    fun leerPortadas(ctx: Context): Map<String, Long> =
+        prefs(ctx).getStringSet("portadasPrivadas", emptySet())!!.mapNotNull { e ->
+            val p = e.split("|", limit = 2)
+            p.getOrNull(1)?.toLongOrNull()?.let { p[0] to it }
+        }.toMap()
+
+    fun guardarPortadas(ctx: Context, portadas: Map<String, Long>) {
+        prefs(ctx).edit().putStringSet("portadasPrivadas", portadas.map { (n, id) -> "$n|$id" }.toSet()).apply()
     }
 
     fun tieneClave(ctx: Context): Boolean = prefs(ctx).getString("privada_hash", null) != null
@@ -411,25 +420,44 @@ private fun ContenidoPrivada(
     var agregando by remember { mutableStateOf(false) }
     var cambiarClave by remember { mutableStateOf(false) }
     var carpetas by remember { mutableStateOf(Privada.leerCarpetas(ctx)) }
-    var carpetaSel by remember { mutableStateOf<String?>(null) }
+    var portadas by remember { mutableStateOf(Privada.leerPortadas(ctx)) }
+    var abiertoAlbum by remember { mutableStateOf<String?>(null) }
+    var llenando by remember { mutableStateOf<String?>(null) } // álbum al que se le eligen fotos
     var creando by remember { mutableStateOf(false) }
     var nombreNueva by remember { mutableStateOf("") }
-    var eligiendo by remember { mutableStateOf<List<ItemGaleria>?>(null) }
+    var portadaNueva by remember { mutableStateOf<Long?>(null) }
+    var tableroGuardado by remember { mutableStateOf(Tablero.leerPrivado(ctx)) }
+    var editando by remember { mutableStateOf(false) }
     val guardarCarpetas = { nuevo: Map<String, Set<Long>> ->
         carpetas = nuevo
         Privada.guardarCarpetas(ctx, nuevo)
     }
-    val lista = remember(elementos, privados, carpetas, carpetaSel) {
-        val sel = carpetaSel
-        elementos?.filter { it.id in privados && (sel == null || it.id in carpetas[sel].orEmpty()) } ?: emptyList()
+    val ponerPortada = { n: String, id: Long ->
+        portadas = if (id < 0) portadas - n else portadas + (n to id)
+        Privada.guardarPortadas(ctx, portadas)
     }
+    val lista = remember(elementos, privados) {
+        elementos?.filter { it.id in privados } ?: emptyList()
+    }
+    val actual = abiertoAlbum?.takeIf { it in carpetas }
+    var ultimo by remember { mutableStateOf("") }
+    if (actual != null) ultimo = actual
 
     Column(Modifier.fillMaxSize()) {
         Spacer(
             Modifier.fillMaxWidth()
                 .windowInsetsTopHeight(WindowInsets.statusBars)
         )
-        val nombresCarpetas = carpetas.keys.sorted()
+        val datos = mutableMapOf(
+            "crear" to DatosCajon(R.drawable.ic_agregar, txt(R.string.s_create_album), { nombreNueva = ""; portadaNueva = null; creando = true })
+        )
+        for (n in carpetas.keys) {
+            datos["album:$n"] = DatosCajon(R.drawable.ic_album, n, { abiertoAlbum = n }) {
+                val fotos = remember(lista, carpetas[n]) { lista.filter { it.id in carpetas[n].orEmpty() } }
+                CollageAlbum(n, fotos, lista.firstOrNull { it.id == portadas[n] })
+            }
+        }
+        val tablero = tableroGuardado.completar(carpetas.keys.toList())
         val cabecera: @Composable () -> Unit = {
           Column {
             Row(
@@ -468,41 +496,12 @@ private fun ContenidoPrivada(
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    FiltroTipo(
-                        estilo = Apariencia.estiloFiltro(ctx),
-                        filtro = carpetaSel?.let { nombresCarpetas.indexOf(it) + 1 } ?: 0,
-                        cantidad = null,
-                        nombres = listOf("Todas") + nombresCarpetas,
-                        iconos = listOf(R.drawable.ic_filtro_todo) + nombresCarpetas.map { R.drawable.ic_album },
-                        alFiltrar = { i -> carpetaSel = if (i == 0) null else nombresCarpetas[i - 1] }
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                FilledTonalIconButton(onClick = { creando = true }, modifier = Modifier.size(44.46.dp)) {
-                    Icon(pintor(R.drawable.ic_album), contentDescription = "Nueva carpeta", modifier = Modifier.size(20.52.dp))
-                }
+            Box(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp)) {
+                TableroAccesos(tablero, datos, editando, { editando = it }, { tableroGuardado = it })
             }
           }
         }
-        // Deslizar a un lado u otro cambia de carpeta, como en Favoritos y la galería
-        Box(Modifier.fillMaxSize().pointerInput(nombresCarpetas) {
-            var total = 0f
-            val umbral = 80.dp.toPx()
-            detectHorizontalDragGestures(
-                onDragStart = { total = 0f },
-                onDragCancel = { total = 0f },
-                onDragEnd = {
-                    val actual = carpetaSel?.let { nombresCarpetas.indexOf(it) + 1 } ?: 0
-                    val i = if (total < -umbral) minOf(nombresCarpetas.size, actual + 1)
-                    else if (total > umbral) maxOf(0, actual - 1)
-                    else actual
-                    carpetaSel = if (i == 0) null else nombresCarpetas[i - 1]
-                    total = 0f
-                }
-            ) { _, dx -> total += dx }
-        }) {
+        Box(Modifier.fillMaxSize()) {
             if (lista.isEmpty()) {
                 Column(Modifier.fillMaxSize()) {
                     cabecera()
@@ -528,10 +527,9 @@ private fun ContenidoPrivada(
                     favoritos = favoritos,
                     elementos = elementos,
                     alCargar = alCargar,
-                    albumes = albumes,
-                    guardarAlbumes = guardarAlbumes,
+                    albumes = carpetas,
+                    guardarAlbumes = guardarCarpetas,
                     cabecera = cabecera,
-                    alCarpeta = { eligiendo = it },
                     alSacar = { sacados ->
                         val ids = sacados.map { it.id }.toSet()
                         alCambiarPrivados(privados - ids)
@@ -551,14 +549,17 @@ private fun ContenidoPrivada(
     if (creando) {
         DialogoApp(
             onDismissRequest = { creando = false },
-            title = { Text("Nueva carpeta") },
+            title = { Text(txt(R.string.s_create_album)) },
             text = {
-                OutlinedTextField(
-                    value = nombreNueva,
-                    onValueChange = { nombreNueva = it.replace("|", "") },
-                    singleLine = true,
-                    label = { Text("Nombre") }
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CajaPortada(lista, portadaNueva) { portadaNueva = it }
+                    OutlinedTextField(
+                        value = nombreNueva,
+                        onValueChange = { nombreNueva = it.replace("|", "") },
+                        singleLine = true,
+                        label = { Text(txt(R.string.s_album_name)) }
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
@@ -566,9 +567,9 @@ private fun ContenidoPrivada(
                     onClick = {
                         val n = nombreNueva.trim()
                         guardarCarpetas(carpetas + (n to emptySet()))
-                        carpetaSel = n
-                        nombreNueva = ""
+                        portadaNueva?.let { ponerPortada(n, it) }
                         creando = false
+                        llenando = n
                     }
                 ) { Text(txt(R.string.s_create)) }
             },
@@ -576,34 +577,61 @@ private fun ContenidoPrivada(
         )
     }
 
-    eligiendo?.let { sel ->
-        val ids = sel.map { it.id }.toSet()
-        DialogoApp(
-            onDismissRequest = { eligiendo = null },
-            title = { Text("Mover a carpeta") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (sel.any { it.id in carpetas.values.flatten() }) {
-                        TextButton(onClick = {
-                            guardarCarpetas(carpetas.mapValues { it.value - ids })
-                            eligiendo = null
-                        }) { Text("Quitar de carpeta", color = MaterialTheme.colorScheme.error) }
+    // El álbum abierto es la misma pantalla de los álbumes normales, solo con fotos privadas
+    BackHandler(enabled = actual != null) { abiertoAlbum = null }
+    Crece(actual != null) {
+        Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
+            DetalleAlbum(
+                modifier = Modifier,
+                nombre = ultimo,
+                elementos = elementos,
+                alCargar = alCargar,
+                favoritos = favoritos,
+                alFavorito = alFavorito,
+                albumes = carpetas,
+                guardarAlbumes = guardarCarpetas,
+                atras = { abiertoAlbum = null },
+                alAgregar = { llenando = ultimo },
+                portada = portadas[ultimo],
+                alPortada = { id -> ponerPortada(ultimo, id) },
+                elementosPortada = lista,
+                alRenombrar = { n, portadaElegida ->
+                    if (n.isNotBlank() && "|" !in n && (n == ultimo || n !in carpetas)) {
+                        val viejo = ultimo
+                        val foto = portadaElegida ?: portadas[viejo]
+                        guardarCarpetas(carpetas.entries.associate { (k, v) -> (if (k == viejo) n else k) to v })
+                        if (n != viejo) ponerPortada(viejo, -1L)
+                        foto?.let { ponerPortada(n, it) }
+                        abiertoAlbum = n
                     }
-                    carpetas.keys.sorted().forEach { n ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                guardarCarpetas(carpetas.mapValues { (k, v) -> if (k == n) v + ids else v - ids })
-                                eligiendo = null
-                            }.padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(pintor(R.drawable.ic_album), contentDescription = null)
-                            Text(n, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
-                        }
-                    }
+                },
+                alEliminar = {
+                    guardarCarpetas(carpetas - ultimo)
+                    ponerPortada(ultimo, -1L)
+                    abiertoAlbum = null
                 }
+            )
+        }
+    }
+
+    llenando?.takeIf { it in carpetas }?.let { n ->
+        SelectorPrivada(
+            elementos = lista,
+            privados = carpetas[n].orEmpty(),
+            favoritos = favoritos,
+            titulo = txt(R.string.s_add_to_0, n),
+            subtitulo = txt(R.string.s_tap_the_photos_and_videos_yo),
+            boton = txt(R.string.s_add),
+            alAgregar = { ids ->
+                guardarCarpetas(carpetas + (n to (carpetas[n].orEmpty() + ids)))
+                llenando = null
+                Toast.makeText(
+                    ctx,
+                    if (ids.size == 1) txt(R.string.s_added_to_album) else txt(R.string.s_0_added_to_the_album, ids.size),
+                    Toast.LENGTH_SHORT
+                ).show()
             },
-            confirmButton = { TextButton(onClick = { eligiendo = null }) { Text(txt(R.string.s_cancel)) } }
+            alCerrar = { llenando = null }
         )
     }
 
@@ -620,13 +648,13 @@ private fun ContenidoPrivada(
             },
             favoritos = favoritos,
             alFavorito = alFavorito,
-            carpetas = albumes,
+            carpetas = carpetas,
             alAlternar = { n, x ->
-                val dentro = albumes[n] ?: emptySet()
-                guardarAlbumes(albumes + (n to (if (x.id in dentro) dentro - x.id else dentro + x.id)))
+                val dentro = carpetas[n] ?: emptySet()
+                guardarCarpetas(carpetas + (n to (if (x.id in dentro) dentro - x.id else dentro + x.id)))
             },
             alNueva = { n, x ->
-                guardarAlbumes(albumes + (n to ((albumes[n] ?: emptySet()) + x.id)))
+                guardarCarpetas(carpetas + (n.replace("|", "") to ((carpetas[n] ?: emptySet()) + x.id)))
             }
         ) { abierto = null }
     }
