@@ -60,7 +60,7 @@ private fun esAlbum(id: String) = id == "crear" || id.startsWith("album:")
 private fun altoMinimo(id: String) = if (esAlbum(id)) 2 else 1
 private fun altoMaximo(id: String) = if (esAlbum(id)) 6 else 3
 
-internal data class Tablero(val cajones: List<Cajon>, val clave: String = "tablero2") {
+internal data class Tablero(val cajones: List<Cajon>, val clave: String = "tablero2", val columnas: Int = 4) {
     fun guardar(ctx: Context) {
         val datos = org.json.JSONArray()
         cajones.forEach { datos.put(org.json.JSONArray().put(it.id).put(it.w).put(it.h)) }
@@ -72,7 +72,7 @@ internal data class Tablero(val cajones: List<Cajon>, val clave: String = "table
     fun completar(albumes: List<String>): Tablero {
         val ids = albumes.map { "album:$it" }
         val lista = cajones.filter { !it.id.startsWith("album:") || it.id in ids }.toMutableList()
-        val nuevos = ids.filter { id -> lista.none { it.id == id } }.map { Cajon(it, 2, 3) }
+        val nuevos = ids.filter { id -> lista.none { it.id == id } }.map { Cajon(it, 2, if (columnas == 6) 2 else 3) }
         lista.addAll(lista.indexOfFirst { it.id == "crear" }.coerceAtLeast(0), nuevos)
         return copy(cajones = lista)
     }
@@ -80,19 +80,19 @@ internal data class Tablero(val cajones: List<Cajon>, val clave: String = "table
     companion object {
         /** Los cajones de la carpeta privada: solo sus álbumes y "Crear álbum", guardados aparte. */
         fun leerPrivado(ctx: Context): Tablero {
-            val clave = "tableroPrivado"
+            val clave = "tableroPrivado3" // 6 columnas: tres álbumes por fila
             val texto = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE).getString(clave, null)
             val guardados = texto?.let {
                 runCatching {
                     val a = org.json.JSONArray(it)
                     (0 until a.length()).map { i ->
                         val x = a.getJSONArray(i)
-                        Cajon(x.getString(0), x.getInt(1).coerceIn(1, 4), x.getInt(2).coerceIn(2, 6))
+                        Cajon(x.getString(0), x.getInt(1).coerceIn(1, 6), x.getInt(2).coerceIn(2, 6))
                     }
                 }.getOrNull()
             }.orEmpty().distinctBy { it.id }
-            val crear = if (guardados.any { it.id == "crear" }) emptyList() else listOf(Cajon("crear", 2, 3))
-            return Tablero(guardados + crear, clave)
+            val crear = if (guardados.any { it.id == "crear" }) emptyList() else listOf(Cajon("crear", 2, 2))
+            return Tablero(guardados + crear, clave, 6)
         }
 
         fun leer(ctx: Context, ordenBurbujas: List<String>): Tablero {
@@ -135,13 +135,13 @@ internal data class DatosCajon(
 )
 
 /** Coloca cada cajón en el primer hueco libre; devuelve (columna, fila) por id. */
-private fun acomodar(cajones: List<Cajon>): Map<String, Pair<Int, Int>> {
+private fun acomodar(cajones: List<Cajon>, columnas: Int): Map<String, Pair<Int, Int>> {
     val usadas = HashSet<Pair<Int, Int>>()
     return cajones.associate { c ->
         var fila = 0
         var col = -1
         while (col < 0) {
-            col = (0..4 - c.w).firstOrNull { x ->
+            col = (0..columnas - c.w).firstOrNull { x ->
                 (x until x + c.w).all { i -> (fila until fila + c.h).all { j -> (i to j) !in usadas } }
             } ?: -1
             if (col < 0) fila++
@@ -179,13 +179,13 @@ internal fun TableroAccesos(
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val hueco = 8.dp
-            val columna = (maxWidth - hueco * 3) / 4
+            val columna = (maxWidth - hueco * (tablero.columnas - 1)) / tablero.columnas
             val fila = 52.dp
             val d = LocalDensity.current
             val pasoX = with(d) { (columna + hueco).toPx() }
             val pasoY = with(d) { (fila + hueco).toPx() }
             val huecoPx = with(d) { hueco.toPx() }
-            val sitios = acomodar(tablero.cajones)
+            val sitios = acomodar(tablero.cajones, tablero.columnas)
             val filas = tablero.cajones.maxOfOrNull { sitios.getValue(it.id).second + it.h } ?: 0
             val altoTotal by animateDpAsState((fila + hueco) * filas - hueco, spring(0.8f, 400f), label = "alto")
 
@@ -233,7 +233,7 @@ internal fun TableroAccesos(
                                         onDragStart = {
                                             vibrar.performHapticFeedback(HapticFeedbackType.LongPress)
                                             alEditar(true)
-                                            val s = acomodar(actual.cajones).getValue(c.id)
+                                            val s = acomodar(actual.cajones, actual.columnas).getValue(c.id)
                                             punto = Offset(s.first * px, s.second * py)
                                             moviendo = c.id
                                         },
@@ -244,7 +244,7 @@ internal fun TableroAccesos(
                                             punto += delta
                                             val lista = actual.cajones
                                             val yo = lista.first { it.id == c.id }
-                                            val s = acomodar(lista)
+                                            val s = acomodar(lista, actual.columnas)
                                             // Casilla bajo el centro del cajón que se arrastra
                                             val cx = ((punto.x + yo.w * px / 2) / px).toInt()
                                             val cy = ((punto.y + yo.h * py / 2) / py).toInt()
@@ -281,10 +281,10 @@ internal fun TableroAccesos(
                                             onDrag = { cambio, delta ->
                                                 cambio.consume()
                                                 punto = Offset(
-                                                    (punto.x + delta.x).coerceIn(px - huecoPx, px * 4 - huecoPx),
+                                                    (punto.x + delta.x).coerceIn(px - huecoPx, px * actual.columnas - huecoPx),
                                                     (punto.y + delta.y).coerceIn(py * altoMinimo(c.id) - huecoPx, py * altoMaximo(c.id) - huecoPx)
                                                 )
-                                                val w = ((punto.x + huecoPx) / px).roundToInt().coerceIn(1, 4)
+                                                val w = ((punto.x + huecoPx) / px).roundToInt().coerceIn(1, actual.columnas)
                                                 val h = ((punto.y + huecoPx) / py).roundToInt().coerceIn(altoMinimo(c.id), altoMaximo(c.id))
                                                 val yo = actual.cajones.first { it.id == c.id }
                                                 if (w != yo.w || h != yo.h) {

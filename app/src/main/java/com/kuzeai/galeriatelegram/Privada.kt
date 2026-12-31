@@ -461,7 +461,7 @@ private fun ContenidoPrivada(
         val cabecera: @Composable () -> Unit = {
           Column {
             Row(
-                Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 40.dp),
+                Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 28.dp),
                 verticalAlignment = Alignment.Top
             ) {
                 Column(Modifier.weight(1f)) {
