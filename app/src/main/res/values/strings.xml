@@ -358,7 +358,7 @@
     <string name="s_filter_capsule">"Capsule"</string>
     <string name="s_filter_text">"Text"</string>
     <string name="s_filter_expand">"Expanding"</string>
-    <string name="s_new_welcome">"Welcome to 5.1.4"</string>
+    <string name="s_new_welcome">"Welcome to 5.2.3"</string>
     <string name="s_new_private_move">"Send photos to Private"</string>
     <string name="s_new_private_move_text">"Select photos in Gallery and tap the lock to keep them in Private."</string>
     <string name="s_new_private_albums">"Albums in Private"</string>

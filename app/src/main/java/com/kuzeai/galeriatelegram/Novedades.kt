@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** Subir este número cuando haya novedades que enseñar. */
-private const val NOVEDADES = 5
+private const val NOVEDADES = 6
 
 internal object Novedades {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("galeria", Context.MODE_PRIVATE)
