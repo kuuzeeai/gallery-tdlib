@@ -73,6 +73,8 @@ internal fun CuadriculaSeleccionable(
     alPortada: ((ItemGaleria) -> Unit)? = null,
     mosaico: Boolean = false,
     alPdf: ((List<ItemGaleria>) -> Unit)? = null,
+    alPrivada: ((List<ItemGaleria>) -> Unit)? = null,
+    alCarpeta: ((List<ItemGaleria>) -> Unit)? = null,
     alTocar: (ItemGaleria) -> Unit
 ) {
     var marcados by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -115,6 +117,8 @@ internal fun CuadriculaSeleccionable(
                 alSacar = alSacar,
                 alPortada = alPortada,
                 alPdf = alPdf,
+                alPrivada = alPrivada,
+                alCarpeta = alCarpeta,
                 alTodo = { marcados = lista.map { it.id }.toSet() },
                 alSalir = { marcados = emptySet() }
             )
@@ -134,6 +138,8 @@ private fun BarraSeleccion(
     alSacar: ((List<ItemGaleria>) -> Unit)?,
     alPortada: ((ItemGaleria) -> Unit)?,
     alPdf: ((List<ItemGaleria>) -> Unit)?,
+    alPrivada: ((List<ItemGaleria>) -> Unit)?,
+    alCarpeta: ((List<ItemGaleria>) -> Unit)?,
     alTodo: () -> Unit,
     alSalir: () -> Unit
 ) {
@@ -233,6 +239,14 @@ private fun BarraSeleccion(
             }
             if (alPdf != null) {
                 TextButton(onClick = { alPdf(elegidos); alSalir() }, enabled = !ocupado) { Text("PDF") }
+            }
+            if (alPrivada != null) {
+                IconButton(onClick = { alPrivada(elegidos); alSalir() }, enabled = !ocupado) {
+                    Icon(pintor(R.drawable.ic_candado), contentDescription = txt(R.string.s_private))
+                }
+            }
+            if (alCarpeta != null) {
+                TextButton(onClick = { alCarpeta(elegidos); alSalir() }, enabled = !ocupado) { Text("Carpeta") }
             }
             if (alPortada != null && elegidos.size == 1) {
                 TextButton(

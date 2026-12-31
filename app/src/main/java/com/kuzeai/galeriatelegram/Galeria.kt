@@ -175,7 +175,8 @@ fun Galeria(
     alFavorito: (ItemGaleria) -> Unit,
     albumes: Map<String, Set<Long>>,
     guardarAlbumes: (Map<String, Set<Long>>) -> Unit,
-    alPrivada: () -> Unit = {}
+    alPrivada: () -> Unit = {},
+    alAgregarPrivada: (List<ItemGaleria>) -> Unit = {}
 ) {
     val ctx = LocalContext.current
     var abierto by remember { mutableStateOf<ItemGaleria?>(null) }
@@ -369,7 +370,8 @@ fun Galeria(
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
                         cabecera = cabecera,
-                        margenCabecera = 4.dp
+                        margenCabecera = 4.dp,
+                        alPrivada = alAgregarPrivada
                     ) {
                         // Una foto del carrusel puede no estar en la lista de «Videos»
                         navegables = if (it in visibles) visibles else elementos.filter { x -> !x.esVideo }

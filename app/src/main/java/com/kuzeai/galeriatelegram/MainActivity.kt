@@ -389,7 +389,8 @@ fun Pantalla() {
                         alFavorito = alFavorito,
                         albumes = albumes,
                         guardarAlbumes = guardarAlbumes,
-                        alPrivada = { busqueda = false; verPrivada = true }
+                        alPrivada = { busqueda = false; verPrivada = true },
+                        alAgregarPrivada = { lista -> guardarPrivados(privados + lista.map { it.id }) }
                     )
                 }
                 CapaPestana(pestana == 1, progresoAtras) {

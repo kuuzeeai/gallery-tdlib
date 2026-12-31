@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -81,6 +84,17 @@ object Privada {
 
     fun guardar(ctx: Context, ids: Set<Long>) {
         prefs(ctx).edit().putStringSet("privados", ids.map { it.toString() }.toSet()).apply()
+    }
+
+    /** Carpetas dentro de la privada: nombre -> fotos y videos que contiene. */
+    fun leerCarpetas(ctx: Context): Map<String, Set<Long>> =
+        prefs(ctx).getStringSet("carpetasPrivadas", emptySet())!!.mapNotNull { e ->
+            val p = e.split("|", limit = 2)
+            if (p.size < 2) null else p[0] to p[1].split(",").mapNotNull { it.toLongOrNull() }.toSet()
+        }.toMap()
+
+    fun guardarCarpetas(ctx: Context, carpetas: Map<String, Set<Long>>) {
+        prefs(ctx).edit().putStringSet("carpetasPrivadas", carpetas.map { (n, ids) -> n + "|" + ids.joinToString(",") }.toSet()).apply()
     }
 
     fun tieneClave(ctx: Context): Boolean = prefs(ctx).getString("privada_hash", null) != null
@@ -395,8 +409,18 @@ private fun ContenidoPrivada(
     var navegables by remember { mutableStateOf<List<ItemGaleria>>(emptyList()) }
     var agregando by remember { mutableStateOf(false) }
     var cambiarClave by remember { mutableStateOf(false) }
-    val lista = remember(elementos, privados) {
-        elementos?.filter { it.id in privados } ?: emptyList()
+    var carpetas by remember { mutableStateOf(Privada.leerCarpetas(ctx)) }
+    var carpetaSel by remember { mutableStateOf<String?>(null) }
+    var creando by remember { mutableStateOf(false) }
+    var nombreNueva by remember { mutableStateOf("") }
+    var eligiendo by remember { mutableStateOf<List<ItemGaleria>?>(null) }
+    val guardarCarpetas = { nuevo: Map<String, Set<Long>> ->
+        carpetas = nuevo
+        Privada.guardarCarpetas(ctx, nuevo)
+    }
+    val lista = remember(elementos, privados, carpetas, carpetaSel) {
+        val sel = carpetaSel
+        elementos?.filter { it.id in privados && (sel == null || it.id in carpetas[sel].orEmpty()) } ?: emptyList()
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -441,6 +465,16 @@ private fun ContenidoPrivada(
                     )
                 }
             }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(selected = carpetaSel == null, onClick = { carpetaSel = null }, label = { Text("Todas") })
+                carpetas.keys.sorted().forEach { n ->
+                    FilterChip(selected = carpetaSel == n, onClick = { carpetaSel = n }, label = { Text(n) })
+                }
+                AssistChip(onClick = { creando = true }, label = { Text("+ Carpeta") })
+            }
         }
         Box(Modifier.fillMaxSize()) {
             if (lista.isEmpty()) {
@@ -471,8 +505,11 @@ private fun ContenidoPrivada(
                     albumes = albumes,
                     guardarAlbumes = guardarAlbumes,
                     cabecera = cabecera,
+                    alCarpeta = { eligiendo = it },
                     alSacar = { sacados ->
-                        alCambiarPrivados(privados - sacados.map { it.id }.toSet())
+                        val ids = sacados.map { it.id }.toSet()
+                        alCambiarPrivados(privados - ids)
+                        guardarCarpetas(carpetas.mapValues { it.value - ids })
                         Toast.makeText(
                             ctx,
                             if (sacados.size == 1) txt(R.string.s_removed_from_private_folder)
@@ -483,6 +520,58 @@ private fun ContenidoPrivada(
                 ) { navegables = lista; abierto = it }
             }
         }
+    }
+
+    if (creando) {
+        AlertDialog(
+            onDismissRequest = { creando = false },
+            title = { Text("Nueva carpeta") },
+            text = {
+                TextField(
+                    value = nombreNueva,
+                    onValueChange = { nombreNueva = it.replace("|", "") },
+                    singleLine = true,
+                    placeholder = { Text("Nombre") }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = nombreNueva.isNotBlank() && nombreNueva.trim() !in carpetas.keys,
+                    onClick = {
+                        val n = nombreNueva.trim()
+                        guardarCarpetas(carpetas + (n to emptySet()))
+                        carpetaSel = n
+                        nombreNueva = ""
+                        creando = false
+                    }
+                ) { Text(txt(R.string.s_save)) }
+            },
+            dismissButton = { TextButton(onClick = { creando = false }) { Text(txt(R.string.s_cancel)) } }
+        )
+    }
+
+    eligiendo?.let { sel ->
+        val ids = sel.map { it.id }.toSet()
+        AlertDialog(
+            onDismissRequest = { eligiendo = null },
+            title = { Text("Mover a carpeta") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        guardarCarpetas(carpetas.mapValues { it.value - ids })
+                        eligiendo = null
+                    }) { Text("Sin carpeta") }
+                    carpetas.keys.sorted().forEach { n ->
+                        TextButton(onClick = {
+                            guardarCarpetas(carpetas.mapValues { (k, v) -> if (k == n) v + ids else v - ids })
+                            eligiendo = null
+                        }) { Text(n) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { eligiendo = null }) { Text(txt(R.string.s_cancel)) } }
+        )
     }
 
     abierto?.let { item ->
