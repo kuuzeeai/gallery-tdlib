@@ -358,7 +358,11 @@
     <string name="s_filter_capsule">"Capsule"</string>
     <string name="s_filter_text">"Text"</string>
     <string name="s_filter_expand">"Expanding"</string>
-    <string name="s_new_welcome">"Welcome to 5.1.0"</string>
+    <string name="s_new_welcome">"Welcome to 5.1.4"</string>
+    <string name="s_new_private_move">"Send photos to Private"</string>
+    <string name="s_new_private_move_text">"Select photos in Gallery and tap the lock to keep them in Private."</string>
+    <string name="s_new_private_albums">"Albums in Private"</string>
+    <string name="s_new_private_albums_text">"Create albums inside Private and choose which photos go in each one."</string>
     <string name="s_new_lens">"Text, QR and images"</string>
     <string name="s_new_lens_text">"Hold an open photo: drag to copy its text, tap a QR to open it or search the image with Google."</string>
     <string name="s_new_docs">"Documents apart"</string>
