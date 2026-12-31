@@ -590,4 +590,12 @@
     <string name="s_lens_find">"Buscar"</string>
     <string name="s_lens_image">"Buscar imagen"</string>
     <string name="s_private_photos">Privado</string>
+    <string name="s_demo_select">"1. Selecciona fotos"</string>
+    <string name="s_demo_lock">"2. Toca el candado"</string>
+    <string name="s_demo_in_private">"3. Ya están en Privado"</string>
+    <string name="s_demo_tap_create">"1. Toca Crear álbum"</string>
+    <string name="s_demo_name">"2. Ponle nombre"</string>
+    <string name="s_demo_pick">"3. Elige las fotos"</string>
+    <string name="s_demo_done">"Álbum listo"</string>
+    <string name="s_demo_album_name">"Viaje"</string>
 </resources>
