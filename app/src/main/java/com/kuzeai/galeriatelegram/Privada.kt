@@ -30,11 +30,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -440,6 +440,34 @@ private fun ContenidoPrivada(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = carpetaSel == null,
+                            onClick = { carpetaSel = null },
+                            shape = CircleShape,
+                            label = { Text("Todas") }
+                        )
+                        carpetas.keys.sorted().forEach { n ->
+                            FilterChip(
+                                selected = carpetaSel == n,
+                                onClick = { carpetaSel = n },
+                                shape = CircleShape,
+                                label = { Text(n) }
+                            )
+                        }
+                        FilterChip(
+                            selected = false,
+                            onClick = { creando = true },
+                            shape = CircleShape,
+                            label = { Text("Nueva carpeta") },
+                            leadingIcon = {
+                                Icon(pintor(R.drawable.ic_agregar), contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                        )
+                    }
                 }
                 FilledTonalIconButton(onClick = { cambiarClave = true }, modifier = Modifier.size(44.46.dp)) {
                     Icon(
@@ -464,16 +492,6 @@ private fun ContenidoPrivada(
                         modifier = Modifier.size(20.52.dp)
                     )
                 }
-            }
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(selected = carpetaSel == null, onClick = { carpetaSel = null }, label = { Text("Todas") })
-                carpetas.keys.sorted().forEach { n ->
-                    FilterChip(selected = carpetaSel == n, onClick = { carpetaSel = n }, label = { Text(n) })
-                }
-                AssistChip(onClick = { creando = true }, label = { Text("+ Carpeta") })
             }
         }
         Box(Modifier.fillMaxSize()) {
