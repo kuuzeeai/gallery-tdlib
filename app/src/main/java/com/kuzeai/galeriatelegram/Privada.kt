@@ -579,7 +579,7 @@ private fun ContenidoPrivada(
 
     // El álbum abierto es la misma pantalla de los álbumes normales, solo con fotos privadas
     BackHandler(enabled = actual != null) { abiertoAlbum = null }
-    Crece(actual != null) {
+    Crece(actual != null, rigidez = 150f, salida = 360) {
         Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
             DetalleAlbum(
                 modifier = Modifier,
@@ -614,10 +614,11 @@ private fun ContenidoPrivada(
         }
     }
 
-    llenando?.takeIf { it in carpetas }?.let { n ->
+    SubeSelector(llenando?.takeIf { it in carpetas }) { n ->
+        val yaDentro = remember { carpetas[n].orEmpty() }
         SelectorPrivada(
             elementos = lista,
-            privados = carpetas[n].orEmpty(),
+            privados = yaDentro,
             favoritos = favoritos,
             titulo = txt(R.string.s_add_to_0, n),
             subtitulo = txt(R.string.s_tap_the_photos_and_videos_yo),
@@ -659,10 +660,11 @@ private fun ContenidoPrivada(
         ) { abierto = null }
     }
 
-    if (agregando) {
+    SubeSelector(if (agregando) true else null) { _ ->
+        val yaDentro = remember { privados }
         SelectorPrivada(
             elementos = elementos,
-            privados = privados,
+            privados = yaDentro,
             favoritos = favoritos,
             alAgregar = { ids ->
                 alCambiarPrivados(privados + ids)

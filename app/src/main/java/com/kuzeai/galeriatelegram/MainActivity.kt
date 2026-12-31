@@ -465,7 +465,7 @@ fun Pantalla() {
                             .padding(bottom = 74.dp).zIndex(2f)
                     )
                 }
-                Crece(verPrivada, Modifier.zIndex(3f)) {
+                Crece(verPrivada, Modifier.zIndex(3f), rigidez = 150f, salida = 360) {
                     PantallaPrivada(
                         modifier = Modifier,
                         elementos = sinPapelera,
@@ -479,11 +479,11 @@ fun Pantalla() {
                         alCerrar = { verPrivada = false }
                     )
                 }
-                agregarAAlbum?.takeIf { it in albumes }?.let { n ->
-                    Box(Modifier.fillMaxSize().zIndex(3f)) {
+                SubeSelector(agregarAAlbum?.takeIf { it in albumes }, Modifier.zIndex(3f)) { n ->
+                        val yaDentro = remember { albumes[n] ?: emptySet() }
                         SelectorPrivada(
                             elementos = visibles,
-                            privados = albumes[n] ?: emptySet(),
+                            privados = yaDentro,
                             favoritos = favoritos,
                             titulo = txt(R.string.s_add_to_0, n),
                             subtitulo = txt(R.string.s_tap_the_photos_and_videos_yo),
@@ -499,7 +499,6 @@ fun Pantalla() {
                             },
                             alCerrar = { agregarAAlbum = null }
                         )
-                    }
                 }
                 Crece(verCapturas, Modifier.zIndex(3f)) {
                     PantallaCapturas(

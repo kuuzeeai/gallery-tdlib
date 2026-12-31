@@ -92,7 +92,7 @@ fun Albumes(
                 }
             }
         )
-        Crece(actual != null) {
+        Crece(actual != null, rigidez = 150f, salida = 360) {
         Box(Modifier.fillMaxSize().fondoVivo().pointerInput(Unit) {}) {
         DetalleAlbum(
             modifier = modifier,

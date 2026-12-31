@@ -1,5 +1,10 @@
 package com.kuzeai.galeriatelegram
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -63,7 +68,13 @@ internal fun Modifier.crecimiento(progreso: () -> Float, origen: () -> Offset): 
 
 /** Pantalla encima de todo que crece desde la burbuja tocada al abrirse y se encoge al cerrarse. */
 @Composable
-internal fun Crece(visible: Boolean, modifier: Modifier = Modifier, contenido: @Composable () -> Unit) {
+internal fun Crece(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    rigidez: Float = Spring.StiffnessMediumLow,
+    salida: Int = 240,
+    contenido: @Composable () -> Unit
+) {
     val p = remember { Animatable(if (visible) 1f else 0f) }
     var montado by remember { mutableStateOf(visible) }
     var origen by remember { mutableStateOf(Offset.Unspecified) }
@@ -71,14 +82,30 @@ internal fun Crece(visible: Boolean, modifier: Modifier = Modifier, contenido: @
         if (visible) {
             origen = OrigenToque.tomar()
             montado = true
-            p.animateTo(1f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow))
+            p.animateTo(1f, spring(Spring.DampingRatioNoBouncy, rigidez))
         } else {
-            p.animateTo(0f, tween(240))
+            p.animateTo(0f, tween(salida))
             montado = false
         }
     }
     if (montado) {
         Box(modifier.fillMaxSize().crecimiento({ p.value }, { origen })) { contenido() }
+    }
+}
+
+/** El selector de fotos sube desde abajo al abrirse y baja al cerrarse o al agregar. */
+@Composable
+internal fun <T : Any> SubeSelector(valor: T?, modifier: Modifier = Modifier, contenido: @Composable (T) -> Unit) {
+    // Se conserva lo último para que siga dibujado mientras sale
+    var ultimo by remember { mutableStateOf(valor) }
+    if (valor != null) ultimo = valor
+    AnimatedVisibility(
+        visible = valor != null,
+        modifier = modifier.fillMaxSize(),
+        enter = slideInVertically(spring(0.85f, 180f)) { it } + fadeIn(tween(350)),
+        exit = slideOutVertically(tween(420)) { it } + fadeOut(tween(420))
+    ) {
+        ultimo?.let { contenido(it) }
     }
 }
 
